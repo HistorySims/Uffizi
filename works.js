@@ -923,7 +923,7 @@ window.WORKS = [
     meet:"Mickalene Thomas grew up in New Jersey and makes her art in New York. Her own mother was a model, and was the first person she loved to make pictures of. The Newark Museum asked her to make this portrait of Tracey Norman, who grew up in Newark.",
     intro:"You've met Tracey. Now let's look closely at all the pieces of her room.",
     src:"images/isnt-she-lovely.jpg", tiles:"images/isnt-she-lovely.jpg", thumbPos:"60% 25%",
-    music:"audio/isnt-she-lovely-quartet.mp3",
+    music:"audio/isnt-she-lovely-guitar.mp3",
     prompts:[
       "Just look. This is Tracey Norman, sitting in a room full of color.",
       "How many different patterns can you count? Stripes, flowers, checks, zigzags...",
