@@ -1,6 +1,6 @@
 # A bossa nova band (acoustic bass, brushes, Rhodes) under the guitar of an "Isn't She Lovely" cover.
 # Times are seconds on the original recording's own timeline; the chords come from its bass line.
-import json, random, sys, mido
+import json, math, random, sys, mido
 random.seed(11)
 J = json.load(open("chords.json"))
 K = 0.49999                      # one beat (the recording is locked to 120 bpm)
@@ -80,13 +80,17 @@ for i, (n, r) in enumerate(chart):
     for e in clave: ev["drums"].append((hum(at(n, e / 2), 4), 0.2, 37, int(random.randint(62, 70) * lvl)))
     for beat, v in ((0, 34), (1.5, 22), (2, 30), (3.5, 20)): ev["drums"].append((hum(at(n, beat), 3), 0.3, 35, int(v * lvl)))   # felt more than heard
     for beat in (1, 3): ev["drums"].append((hum(at(n, beat), 3), 0.2, 44, int(38 * lvl)))
-def write(name, evs, ch, program, bank=0, pan=64, rev=40):
+def write(name, evs, ch, program, bank=0, pan=64, rev=40, attack=None):
     m = mido.MidiFile(ticks_per_beat=TPB); tr = mido.MidiTrack(); m.tracks.append(tr)
     tr.append(mido.MetaMessage("set_tempo", tempo=int(round(K * 1e6)), time=0))
     if bank is not None: tr.append(mido.Message("control_change", channel=ch, control=0, value=bank, time=0))
     tr += [mido.Message("program_change", channel=ch, program=program, time=0),
            mido.Message("control_change", channel=ch, control=10, value=pan, time=0), mido.Message("control_change", channel=ch, control=91, value=rev, time=0),
            mido.Message("control_change", channel=ch, control=93, value=0, time=0), mido.Message("control_change", channel=ch, control=7, value=110, time=0)]
+    if attack:   # a slower fade-in for every note: an NRPN on the volume envelope's attack (SoundFont generator 34)
+        tc = 1200 * math.log2(attack) + 12000          # added to the instrument's own attack, which is FluidR3's default 1 ms
+        data = 8192 + int(round(tc / 2))               # FluidSynth reads this NRPN in steps of 2 timecents
+        tr += [mido.Message("control_change", channel=ch, control=c, value=v, time=0) for c, v in ((99, 120), (98, 34), (38, data & 127), (6, data >> 7))]
     raw = []
     for t, d, p, v in evs:
         raw.append((int(round(t / K * TPB)), 1, p, max(1, min(127, v)))); raw.append((int(round((t + d) / K * TPB)), 0, p, 0))
@@ -94,7 +98,7 @@ def write(name, evs, ch, program, bank=0, pan=64, rev=40):
     for tk, on, p, v in raw:
         tr.append(mido.Message("note_on", channel=ch, note=p, velocity=v if on else 0, time=max(0, tk - last))); last = max(last, tk)
     m.save(name + ".mid")
-write("bass", ev["bass"], 0, 32, pan=64, rev=20)
+write("bass", ev["bass"], 0, 32, pan=64, rev=20, attack=0.030)   # each pluck fades in over 30 ms instead of 1 ms: no click
 write("rhodes", ev["rhodes"], 1, 4, pan=44, rev=55)
 write("drums", ev["drums"], 9, 40, bank=None, pan=70, rev=35)   # channel 10 is the drum channel: program 40 there is the Brush kit
 print("bars", len(chart), "ends at %.2f s" % (bar_t(last) + 8 * K))
