@@ -878,7 +878,7 @@ window.WORKS = [
     meet:"John Singer Sargent was an American who grew up traveling all over Europe with his family. He became the most popular portrait painter of his time. Rich and famous people in London, Paris and New York lined up to have him paint them.",
     intro:"You've met Mrs. Thursby. Now let's look closely, from her shoes to her eyebrows.",
     src:"images/mrs-charles-thursby.jpg", tiles:"images/mrs-charles-thursby.dzi", thumbPos:"50% 26%",
-    music:"audio/salut-d-amour.mp3",
+    music:"audio/study-in-velvet-and-ivory.mp3",
     prompts:[
       "Just look. This is Mrs. Thursby. She has been looking back at people for more than a hundred years.",
       "How is she sitting? Is she resting, or is she about to jump up?",
