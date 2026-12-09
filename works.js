@@ -777,7 +777,7 @@ window.WORKS = [
     ]
   },
   {
-    id:"okeeffe", museum:"whitney", onView:false, title:"Music, Pink and Blue No. 2", artist:"Georgia O'Keeffe",
+    id:"okeeffe", museum:"whitney", title:"Music, Pink and Blue No. 2", artist:"Georgia O'Keeffe",
     role:"The Color Cloud",
     card:"Soft breathing curves & visual music.",
     subtitle:"No people, no places. Just color, curving like music.",
