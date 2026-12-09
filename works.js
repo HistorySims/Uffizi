@@ -1023,8 +1023,30 @@ window.WORKS = [
       "Look at the light. What time of day do you think it is?",
       "If you could step into this painting, where would you stand? What would you hear?"
     ],
-    stops:[],
-    done:[]
+    stops:[
+      {find:"Can you find an animal by the water?", cx:0.6, cy:0.86, box:{x:0.565, y:0.8, w:0.075, h:0.105}, title:"One small deer", body:"A deer has come down to the lake for a drink. It's the only living creature in the whole painting, and it's tiny! Next to it, the trees and mountains look enormous. Bierstadt put it there to show you how big everything else is."},
+      {find:"Can you find the rocky shore at the very bottom?", cx:0.56, cy:0.94, box:{x:0.34, y:0.88, w:0.5, h:0.12}, title:"Where you're standing", body:"This is your spot. Bierstadt puts you down low, right at the water's edge, so you have to look up at the mountains. How small do you feel standing here?"},
+      {find:"Find the place where your eye can travel the deepest into the painting.", cx:0.665, cy:0.49, box:{x:0.6, y:0.4, w:0.14, h:0.18}, title:"Through the notch", body:"The two mountainsides slope down into a V, and your eye slides right through it, far, far away. A gap between mountains like this is called a notch. That's how Franconia Notch got its name."},
+      {find:"Can you find the mountains a second time?", cx:0.3, cy:0.76, box:{x:0.02, y:0.66, w:0.56, h:0.22}, title:"Upside down", body:"The lake is so still it works like a mirror. The mountains, the sky and the trees show up again, upside down in the water. Now the mountains look twice as tall!"},
+      {find:"Can you find one tree that has turned gold?", cx:0.885, cy:0.41, box:{x:0.855, y:0.33, w:0.065, h:0.16}, title:"A touch of fall", body:"Most of the trees are dark pines, but this one is turning yellow. It tells you the season: early fall in the mountains, when the leaves start to change."},
+      {find:"Look at the trees. Draw a circle around some trees that are close to you.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.74, y:0.08, w:0.26, h:0.66}], hint:{x:0.87, y:0.46},
+          start:"Draw a circle with your finger around trees that are close.",
+          say:{ good:"Yes! You can almost count the branches.", miss:"Hmm, those look far away. Look for trees where you can see every branch.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just a few close trees." } },
+        title:"Close: big, dark and sharp", body:"Trees close to you are tall and dark, and Bierstadt painted their branches and needles one by one. You could almost count them."},
+      {find:"Now draw a circle around some trees that are far, far away.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.26, y:0.36, w:0.42, h:0.26}, {x:0.56, y:0.3, w:0.2, h:0.33}], hint:{x:0.5, y:0.48},
+          start:"Draw a circle with your finger around trees that are far away.",
+          say:{ good:"Yes! Way, way off in the distance.", miss:"Those look pretty close. Look deep into the painting, where the mountains turn pale and soft.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just a few far-away trees." } },
+        title:"Far: pale, soft and blue", body:"Far-away trees melt into a smooth blur, and they turn paler and bluer, because there's so much air between you and them. Bierstadt used this trick to push the mountains far back, and that makes them feel huge."}
+    ],
+    done:[
+      "Albert Bierstadt painted Lake at Franconia Notch in the 1860s. Franconia Notch is a real pass between the mountains of New Hampshire, and its lakes are still there today.",
+      "He used tricks to make you feel small: one tiny deer, a low spot on the shore, a lake like a mirror, and far-away mountains painted pale and soft. The real painting is small, painted on paper, but the place feels enormous.",
+      "At the Bruce, find O'Keeffe's White Flower on Red Earth too. Bierstadt fit a whole mountain valley onto a small sheet. O'Keeffe made one little flower fill a big canvas. Which one makes you feel smaller?"
+    ]
   },
   {
     id:"whiteflower", museum:"bruce", title:"White Flower on Red Earth, No. 1", artist:"Georgia O'Keeffe",
