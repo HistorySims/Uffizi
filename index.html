@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-09d";
+  window.APP_VERSION = "2026-12-09e";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-09d"></script>
+<script src="works.js?v=2026-12-09e"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -4087,12 +4087,13 @@
     var w = currentPainting; state.meeting = meet;
     $("findIntroEyebrow").classList.toggle("hidden", !meet);
     $("findIntroEyebrow").textContent = w.meetLabel || "Meet the artist";
-    $("findIntroTitle").textContent = meet ? w.artist : "Let's go exploring";
-    $("findIntroText").textContent = meet ? w.meet : w.intro;
-    $("startFindBtn").textContent = meet ? "Next" : "First clue";
+    var none = !meet && !w.stops.length;   // a work still being built: its clues aren't written yet
+    $("findIntroTitle").textContent = meet ? w.artist : none ? "More coming soon" : "Let's go exploring";
+    $("findIntroText").textContent = meet ? w.meet : none ? "The clues for this one aren't ready yet. Keep looking as long as you like." : w.intro;
+    $("startFindBtn").textContent = meet ? "Next" : none ? "Back to the paintings" : "First clue";
     updateGuides();
   }
-  $("startFindBtn").addEventListener("click", function(){ if(state.meeting){ setFindIntro(false); } else { beginSeeking(0); } });
+  $("startFindBtn").addEventListener("click", function(){ if(state.meeting){ setFindIntro(false); } else if(!STOPS.length){ stopBgAudio(); showGallery(); } else { beginSeeking(0); } });
   $("showMeBtn").addEventListener("click", function(){ revealStop(state.findIndex, false); });
   $("nextFindBtn").addEventListener("click", nextFind);
   $("actCanvas").addEventListener("pointerdown", activityDown);

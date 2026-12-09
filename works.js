@@ -9,13 +9,13 @@ window.MUSEUMS = [
   {
     id:"whitney", name:"The Whitney", city:"New York",
     card:"A brass band at night, a sleepy street, a counter full of pie, and a glowing bridge.",
-    intro:"American art from the last hundred years. Follow the numbers for the whole visit, from the street band to the bridge, or pick any one.",
+    intro:"American art from the last hundred years. Pick one to look at slowly.",
     cover:"images/early-sunday-morning.jpg"
   },
   {
     // a special exhibit: American Stories from Sargent to O'Keeffe (works on loan from the Newark Museum of Art)
     id:"bruce", name:"The Bruce", city:"Greenwich, Connecticut",
-    card:"American Stories from Sargent to O'Keeffe: two bold portraits, an arch in Rome and a square in Paris.",
+    card:"American Stories from Sargent to O'Keeffe: two bold portraits, an arch in Rome, a square in Paris, a mountain lake and a giant flower.",
     intro:"A special exhibit of American art, on loan from the Newark Museum of Art. It's at the Bruce until October 10, 2027.",
     cover:"images/mrs-charles-thursby.jpg", coverPos:"50% 26%"
   }
@@ -1007,6 +1007,42 @@ window.WORKS = [
       "The real buildings all match: red brick, gray roofs, stone arches. Davis kept the shapes but changed the colors, and he left out the people, the trees and the fountain. He painted how the square felt to him: bright, simple and sunny.",
       "At the Bruce, it hangs near the big, shadowy Arch of Titus. Two Americans visiting Europe, about sixty years apart. Look from one to the other. Which place would you rather visit?"
     ]
+  },
+  {
+    id:"bierstadt", museum:"bruce", title:"Lake at Franconia Notch, White Mountains", artist:"Albert Bierstadt",
+    card:"A still mountain lake, tall pine trees, and one small visitor on the shore.",
+    subtitle:"A quiet lake in the mountains of New Hampshire.",
+    alt:"Lake at Franconia Notch, White Mountains by Albert Bierstadt: a calm lake between wooded mountains under a pale sky, tall dark pine trees on the right, and a small deer standing on the rocky shore in front",
+    meet:"Albert Bierstadt was born in Germany and grew up in Massachusetts. He became famous for huge paintings of the mountains out West, some as wide as a classroom wall. His two brothers were photographers, and they took pictures of these same mountains in New Hampshire.",
+    intro:"You've stood by the lake for a while. Now let's look closely along the shore.",
+    src:"images/lake-at-franconia-notch.jpg", tiles:"images/lake-at-franconia-notch.jpg",
+    prompts:[
+      "Just look. This is a lake high in the mountains, on a very still day.",
+      "Listen with your eyes. Is this place loud or quiet?",
+      "Find where the mountains meet the water. Can you tell where the real ones stop and the reflection starts?",
+      "Look at the light. What time of day do you think it is?",
+      "If you could step into this painting, where would you stand? What would you hear?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"whiteflower", museum:"bruce", title:"White Flower on Red Earth, No. 1", artist:"Georgia O'Keeffe",
+    card:"One giant white flower, so close you could almost fall into it.",
+    subtitle:"A desert flower, painted much bigger than life.",
+    alt:"White Flower on Red Earth, No. 1 by Georgia O'Keeffe: one huge white flower with soft, rounded petals fills almost the whole canvas, with a green and yellow center, gray-green spiky leaves at the edges and red earth behind",
+    meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and her husband, the photographer Alfred Stieglitz, wrote its name on a label on the back.",
+    intro:"You've let the flower open up in front of you. Now let's look even closer.",
+    src:"images/white-flower-on-red-earth.jpg", tiles:"images/white-flower-on-red-earth.jpg",
+    prompts:[
+      "Just look. One flower, painted much, much bigger than a real one.",
+      "Pretend you're a tiny bee flying into the middle. Where would you land?",
+      "How many petals can you count? Do they look soft or stiff?",
+      "Look at the edges. What's peeking out from behind the flower?",
+      "Why do you think she painted it so big? How does it make you feel?"
+    ],
+    stops:[],
+    done:[]
   }
 ];
 
@@ -1055,5 +1091,5 @@ window.PAIRS = [
         say:{a:"It does look just like the real arch. Is looking right the same as being true?", b:"The colors are made up, but maybe the feeling is real. Can a feeling be true?", both:"Maybe there's more than one way to tell the truth about a place.", neither:"Maybe every painting is partly made up. Even a careful one leaves things out."}}
     ],
     end:{title:"Two ways to tell the truth", body:"There was no wrong answer to that last one. One painting shows how a place looked. The other shows how a place felt. Think of somewhere you love. Would you paint how it looks, or how it feels?"}
-  }
+  },
 ];
