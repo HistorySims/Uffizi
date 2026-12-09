@@ -1040,7 +1040,10 @@ window.WORKS = [
           start:"Draw a circle with your finger around trees that are far away.",
           say:{ good:"Yes! Way, way off in the distance.", miss:"Those look pretty close. Look deep into the painting, where the mountains turn pale and soft.",
                 hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just a few far-away trees." } },
-        title:"Far: pale, soft and blue", body:"Far-away trees melt into a smooth blur, and they turn paler and bluer, because there's so much air between you and them. Bierstadt used this trick to push the mountains far back, and that makes them feel huge."}
+        title:"Far: pale, soft and blue", body:"Far-away trees melt into a smooth blur, and they turn paler and bluer, because there's so much air between you and them. Bierstadt used this trick to push the mountains far back, and that makes them feel huge."},
+      {find:"Now you be the artist! Drag the deer anywhere and make it any size you like. Try a giant deer on top of a mountain!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        deer:{ sprite:"images/bierstadt-deer.png", bg:"images/lake-at-franconia-notch-nodeer.jpg", box:{x:0.5667, y:0.8075, w:0.068, h:0.1002}, min:0.5, max:9, real:"Bierstadt's" },
+        title:"Why such a little deer?", body:"Slide across to see Bierstadt's deer. With a giant deer, the mountains shrink into hills and the lake turns into a puddle. Bierstadt chose a tiny one, so the mountains look enormous, and you feel small standing in front of them. Which one feels more like really being there?"}
     ],
     done:[
       "Albert Bierstadt painted Lake at Franconia Notch in the 1860s. Franconia Notch is a real pass between the mountains of New Hampshire, and its lakes are still there today.",
