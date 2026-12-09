@@ -1016,6 +1016,7 @@ window.WORKS = [
     meet:"Albert Bierstadt was born in Germany and grew up in Massachusetts. He became famous for huge paintings of the mountains out West, some as wide as a classroom wall. His two brothers were photographers, and they took pictures of these same mountains in New Hampshire.",
     intro:"You've stood by the lake for a while. Now let's look closely along the shore.",
     src:"images/lake-at-franconia-notch.jpg", tiles:"images/lake-at-franconia-notch.jpg",
+    music:"audio/moldau.mp3", musicStart:45,
     prompts:[
       "Just look. This is a lake high in the mountains, on a very still day.",
       "Listen with your eyes. Is this place loud or quiet?",
