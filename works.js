@@ -281,47 +281,198 @@ window.WORKS = [
 
   /* ---------- The Whitney, New York: in visit order (works off view are listed after) ---------- */
   {
-    id:"motley", museum:"whitney", title:"Gettin' Religion", artist:"Archibald J. Motley Jr.",
-    role:"The Hook",
-    card:"A blue night, a brass band, and a whole street dancing.",
-    subtitle:"It's night, the band is playing, and everybody's out.",
-    alt:"Gettin' Religion by Archibald J. Motley Jr.: a crowded street at night in deep blue light, with brass musicians, dancers, and neighbors watching from porches and windows",
-    meet:"Archibald Motley Jr. was born in New Orleans and grew up in Chicago, where he went to art school. He loved jazz and city nights, and he painted the people of his city's Black neighborhoods having a good time.",
-    intro:"You've soaked up the whole noisy night. Now let's find the people and the tiny details hiding in the blue.",
-    src:"images/gettin-religion.jpg", tiles:"images/gettin-religion.jpg",
-    music:"audio/canal-street-blues.mp3",
+    id:"sevenam", museum:"whitney", title:"Seven A.M.", artist:"Edward Hopper",
+    card:"A shop at dawn, a clock on the wall, and nobody there yet.",
+    subtitle:"Early light, an empty shop, and a clock that tells you the time.",
+    alt:"Seven A.M. by Edward Hopper: a white corner shop with a clock and a few bottles in the window, next to a dark green wood, in early morning light",
+    meet:"Edward Hopper grew up in a little town on the Hudson River, where he loved to draw boats. He was tall and very quiet, and he sometimes thought about a painting for months before he picked up a brush.",
+    intro:"You've watched the morning light. Now let's look closely at this quiet little shop.",
+    src:"images/seven-am.jpg", tiles:"images/seven-am.jpg",
+    music:"audio/appalachian-spring.mp3",
     prompts:[
-      "Just look. It's nighttime, and the whole street is full of people. Can you almost hear it?",
-      "Everything is blue and purple, like the night is glowing. Where is the brightest light?",
-      "Find someone making music. What instrument are they playing?",
-      "Find someone dancing, someone walking, and someone just watching. Is everyone here for the same reason?",
-      "If you could step into this painting, what would you do first?"
+      "Just look. It's very early. The sun is just coming up, and nobody is here yet.",
+      "Where is the light coming from? Find the brightest spot, and the darkest.",
+      "Look at the trees next to the shop. How do they feel: friendly, or a little mysterious?",
+      "Look in the shop window. What's for sale? Can you tell what kind of shop this is?",
+      "Who do you think will be the first person to walk in today?"
     ],
     stops:[
-      {find:"Can you find the glowing streetlamp?", cx:0.63, cy:0.06, box:{x:0.58, y:0.0, w:0.1, h:0.13}, title:"The streetlamp", body:"The streetlamp glows like a little moon, and the whole street is bathed in its blue light. Motley was famous for his night scenes, painted in deep blues and purples, so the darkness feels warm and alive instead of scary."},
-      {find:"Can you find someone playing a shiny trumpet?", cx:0.37, cy:0.48, box:{x:0.3, y:0.42, w:0.14, h:0.14}, title:"The trumpet", body:"Here's a man blowing hard on his trumpet, cheeks full of air. A brass band is marching right down the middle of the street, and the music pulls everyone along with it."},
-      {find:"Can you find a tambourine?", cx:0.59, cy:0.71, box:{x:0.54, y:0.67, w:0.1, h:0.08}, title:"Shake, shake", body:"Someone is holding a tambourine, ready to shake it in time with the band. Look how many ways people make music here: trumpets, a trombone, a tambourine, and voices."},
-      {find:"Can you find a little dog trotting through the crowd?", cx:0.57, cy:0.95, box:{x:0.51, y:0.9, w:0.12, h:0.1}, title:"The little dog", body:"Down at everyone's feet, a small white dog trots along on a leash. Even the dog came out tonight! Motley packed the street so full that you could look for a long time and still find someone new."},
-      {find:"Can you find a child sitting on the porch steps?", cx:0.54, cy:0.46, box:{x:0.51, y:0.41, w:0.06, h:0.1}, title:"Front-row seat", body:"A child sits on the porch steps, watching everything go by. Up on the porch, a woman leans on the railing to watch too. Porches and steps are the best seats in the house when the street turns into a party."},
-      {find:"Look up at the tall building. Can you find people watching from the windows?", cx:0.86, cy:0.2, box:{x:0.73, y:0.0, w:0.27, h:0.4}, title:"Faces in the windows", body:"High in the windows, neighbors look down at the parade below. Some people join the crowd, and some watch from upstairs. Motley painted everyone, so the whole neighborhood is part of the picture."},
-      {find:"If you could step into this street, who would you be? Draw a circle around that person.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"any", start:"Draw a circle around the person you'd be.", say:{ small:"Draw a bigger circle, all the way around!" } },
-        title:"That's you!", body:"Look closely at your person. Are they playing, dancing, walking, or just watching? What do you think they can hear right now? Everyone on this street has their own reason for being out tonight."},
-      {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.975, box:{x:0.84, y:0.95, w:0.16, h:0.05}, areas:[{x:0.84, y:0.95, w:0.16, h:0.05}], title:"A. J. Motley Jr., 1948", body:"Motley signed his name in red, right on the street. He painted Bronzeville, the Black neighborhood on Chicago's South Side, where he loved to walk at night and watch the music, the dancing and the neighbors on their porches."},
-      {find:"We took Motley's night away! Drag your finger around the color wheel to bring the night back. Is it black? Tap Compare to check it against Motley's.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // filter: the painting's overall color (its average, scaled so the brightest channel is 1)
-        night:{ filter:[0.406, 0.363, 1.0], real:"Motley's" },
-        title:"Night is blue", body:"To take the night away, we took out blue, not black! Motley didn't paint the night black. Black would hide everyone and make the street gloomy. Instead he washed the whole scene in deep blue, so it feels like night but you can still see every dancer. And next to all that cool blue, the red dresses, the yellow windows and the glowing lamp shine even brighter."}
+      {find:"Can you find the clock? What time does it say?", cx:0.525, cy:0.42, box:{x:0.49, y:0.34, w:0.07, h:0.17}, title:"Seven o'clock", body:"The clock on the wall says seven o'clock, just like the painting's name. Look at its shadow, too: the low morning sun throws it sideways across the wall. Hopper uses the clock and the light together to tell you exactly what time it is."},
+      {find:"Can you find the green bottles in the window?", cx:0.56, cy:0.76, box:{x:0.47, y:0.72, w:0.18, h:0.08}, title:"A few odd things", body:"A few green bottles and some little signs stand in the window. That's all. The museum says no one can tell what this shop sells. Hopper wanted it to feel a bit mysterious."},
+      {find:"Look inside. Can you find the cash register?", cx:0.75, cy:0.63, box:{x:0.71, y:0.58, w:0.08, h:0.1}, title:"Nobody at the register", body:"Inside, a cash register sits on the counter, waiting for the first customer. The shelves behind it look almost empty. Is the shop about to open, or has it been closed for a long time?"},
+      {find:"Look upstairs. Can you find a window with its blind pulled down?", cx:0.55, cy:0.05, box:{x:0.5, y:0.0, w:0.1, h:0.11}, title:"Someone upstairs?", body:"An upstairs window has its green blind pulled down, just like the sleepy windows in Early Sunday Morning. In his early sketches Hopper put a person in that window. Then he took them out, so the whole building feels empty."},
+      {find:"Can you find the dark woods right next to the shop?", cx:0.2, cy:0.4, box:{x:0.0, y:0.05, w:0.4, h:0.75}, title:"The woods next door", body:"On one side, a bright white shop. On the other, a dark green wood. Hopper put them right next to each other, so the painting feels split in two: light and dark, neat and wild."},
+      {find:"Now you be the sun! Drag it to change the time of day, then try a different light. Can you make a sunset? A night by the moon?", cx:0.565, cy:0.5, box:{x:0.33, y:0.13, w:0.47, h:0.74},
+        // the sun comes up on the left here and climbs 15 degrees an hour, so Hopper's seven o'clock sun is 15 degrees up
+        light:{ hopper:15, rise:"left", snap:2.5, horizon:0.9, hue:true, back:"Back to 7 A.M.", real:"Hopper's",
+          // lights to try (tap one again for Hopper's plain morning light): mul is multiplied into the painting, glow screened on top
+          filters:[ {name:"Moonlight", dot:"#22346e", mul:[0.16,0.22,0.46], glow:[2,8,26]},
+                    {name:"Golden hour", dot:"#e8b14a", mul:[1,0.79,0.44], glow:[40,22,0]},
+                    {name:"Sunset", dot:"#d9542f", mul:[1,0.86,0.77], glow:[16,3,0]},
+                    {name:"Bright white", dot:"#ffffff", mul:[1,1,1], glow:[72,72,72]} ],
+          clock:{ painter:"That's Hopper's time!", shade:"The roof shades the wall." }, mark:"7 A.M.",
+          // the wall and the door frame as they would look in full sun (Hopper's painted shadows taken out)
+          overlays:[ {src:"images/seven-am-sunlit.webp", x:0.444824, y:0.214426, w:0.373047, h:0.307541} ],
+          // the walls under the roof. line rows: [x, where the roof's shade starts, Hopper's shade line, how deep the shade runs where it's level]
+          porch:{ zone:{x:0.44, y:0.196, w:0.445, h:0.714}, mask:"images/seven-am-porch-mask.png", color:"rgb(81,127,147)",
+            surfaces:[
+              { area:[[0.44,0.19],[0.62,0.19],[0.62,0.669],[0.5115,0.669],[0.5115,0.8],[0.44,0.8]],
+                line:[[0.4412,0.2685,0.2685,0.0803],[0.4465,0.2673,0.2727,0.0803],[0.47,0.262,0.281,0.0803],[0.5,0.2552,0.2916,0.0803],[0.53,0.2485,0.3035,0.0803],[0.555,0.2429,0.3151,0.0803],[0.567,0.2402,0.3187,0.0803],[0.592,0.2346,0.317,0.0824],[0.598,0.2332,0.3194,0.0862],[0.618,0.2287,0.3297,0.101]] },
+              { area:[[0.5115,0.669],[0.7745,0.669],[0.7745,0.81],[0.5115,0.81]],
+                line:[[0.5115,0.2527,0.2977,0.045],[0.618,0.2287,0.2737,0.045],[0.668,0.2195,0.2645,0.045],[0.702,0.214,0.259,0.045],[0.7745,0.2165,0.2615,0.045]] },
+              { area:[[0.7745,0.19],[0.89,0.19],[0.89,0.91],[0.7745,0.91]],
+                line:[[0.7745,0.2165,0.2789,0.0624],[0.795,0.2165,0.2858,0.0693],[0.816,0.2165,0.2949,0.0784],[0.8815,0.2165,0.2949,0.0784]] } ],
+            // the clock's shadow: Hopper's own shadow shape, on the first surface (the wall)
+            casts:[ { on:0, cx:0.5264, dy:0.0157, color:"rgb(117,163,182)",
+                      shape:[[0.5503,0.3718],[0.5391,0.3744],[0.5308,0.3895],[0.5283,0.398],[0.5288,0.4295],[0.5322,0.4341],[0.5366,0.4446],[0.5386,0.4459],[0.5396,0.4734],[0.541,0.4748],[0.541,0.4813],[0.5386,0.4826],[0.5391,0.4898],[0.5381,0.4905],[0.5381,0.4977],[0.5371,0.501],[0.5352,0.5016],[0.5352,0.5043],[0.5322,0.5049],[0.5322,0.5062],[0.5386,0.5108],[0.54,0.5141],[0.5425,0.5148],[0.5449,0.5134],[0.5459,0.5108],[0.5508,0.5102],[0.5537,0.5075],[0.5562,0.4918],[0.5562,0.482],[0.5576,0.4767],[0.5581,0.4649],[0.5625,0.4643],[0.563,0.4662],[0.5679,0.4656],[0.5698,0.463],[0.5752,0.4597],[0.5776,0.4557],[0.584,0.4511],[0.585,0.4479],[0.5874,0.4452],[0.5864,0.4118],[0.5757,0.3869],[0.5698,0.381],[0.564,0.3803]] } ] } },
+        title:"Telling time with light", body:"Hopper gives you three clues that it's early morning: the clock, the long slanted shadows, and the cool, pale light. Only a low sun can slip in under the roof and light up the wall inside. By the middle of the day, the whole window is in the shade. At the end of the day the sun is low again, but then the light turns warm and golden."}
     ],
     done:[
-      "Archibald Motley Jr. painted city life in Chicago, especially Bronzeville, the Black neighborhood on the South Side, at night: the music, the dancing, the fancy clothes, and the neighbors talking on their porches.",
-      "He loved to fill a painting with people, each one doing something different, and to bathe the whole scene in deep, glowing blue. He painted Gettin' Religion in 1948.",
-      "Here's a fun connection: the Whitney got this painting in 2016 by trading in some works left to the museum by Josephine Hopper, Edward Hopper's wife. When you see it, find the streetlamp, the trumpet, the little dog, and the faces in the windows."
+      "Edward Hopper painted Seven A.M. in 1948. His wife, Josephine, wrote in her diary that he finished it in just sixteen days, which was very fast for him.",
+      "Like Early Sunday Morning, this painting has no people in it. Hopper liked painting places in that quiet moment just before the day begins, when everything seems to be waiting.",
+      "When you see it at the Whitney, find the clock first and check the time. Then see if you can find Early Sunday Morning nearby, and compare: which street feels sleepier?"
+    ]
+  },
+  {
+    id:"stettheimer", museum:"whitney", title:"New York/Liberty", artist:"Florine Stettheimer",
+    card:"Lady Liberty, puffing boats & the carved eagle.",
+    subtitle:"New York is throwing a party, and everyone's invited.",
+    alt:"New York/Liberty by Florine Stettheimer: a golden Statue of Liberty, a harbor full of ships and flags, and the city skyline, in a frame topped by a carved eagle",
+    meet:"Florine Stettheimer was a painter and a poet who lived in New York City. She even designed the costumes and scenery for an opera! She hardly ever sold her paintings. She kept them for herself, her family and her friends.",
+    intro:"You've taken in the whole celebration. Now let's go and find the guests at this party.",
+    src:"images/new-york-liberty.jpg", tiles:"images/new-york-liberty.jpg",
+    music:"audio/stars-and-stripes.mp3",
+    prompts:[
+      "Just look. This is New York City, and it's having a party. Can you feel it?",
+      "Find the colors of the flag: red, white, and blue. How many places can you spot them?",
+      "Look at the water. What's floating on it? What's flying above it?",
+      "Look up at the tall buildings. Which one would you want to live at the top of?",
+      "If you were at this party, where would you want to stand?"
+    ],
+    stops:[
+      {find:"This painting is a party for America! Find the biggest flag, waving in the wind.", cx:0.65, cy:0.69, box:{x:0.52, y:0.62, w:0.26, h:0.15}, title:"Stars and stripes", body:"A giant American flag flaps over the battleship, so big it hangs right off the edge of the ship. Stettheimer painted this as World War I was ending, and the whole city was cheering."},
+      {find:"Ships dress up for parties too. Can you find a string of tiny party flags?", cx:0.64, cy:0.58, box:{x:0.52, y:0.54, w:0.24, h:0.08}, title:"Dressed for a party", body:"This gray warship is strung with a line of little colored flags, all the way up to the top of its mast. Sailors call that 'dressing ship,' and they do it to celebrate. Even the battleships came to the party."},
+      {find:"Every party needs a guest of honor. Can you find Lady Liberty, shining gold?", cx:0.275, cy:0.55, box:{x:0.2, y:0.4, w:0.15, h:0.28}, title:"The guest of honor", body:"The Statue of Liberty stands for freedom, and here she gets a party all her own. Stettheimer made her gold and built her up with thick paint so she pops right out of the picture, on a tall white base that says LIBERTY."},
+      {find:"The party is also for new inventions! Can you find an airplane in the sky?", cx:0.25, cy:0.29, box:{x:0.2, y:0.25, w:0.1, h:0.08}, title:"A brand-new flying machine", body:"An airplane zooms over the city. The first airplane had flown only fifteen years before this painting, so airplanes were still new and amazing. People came out just to watch them fly."},
+      {find:"Something else is floating in the sky, shaped like a giant cigar. Can you find it?", cx:0.74, cy:0.29, box:{x:0.68, y:0.26, w:0.12, h:0.06}, title:"An airship", body:"That long floating shape is an airship: a giant balloon with an engine, steered through the sky. In 1918 it was one of the newest, most exciting ways to fly."},
+      {find:"Find the tallest skyscraper in the city.", cx:0.39, cy:0.3, box:{x:0.32, y:0.18, w:0.3, h:0.3}, areas:[{x:0.36, y:0.19, w:0.05, h:0.27},{x:0.49, y:0.2, w:0.04, h:0.26}], focus:{x:0.32, y:0.18, w:0.3, h:0.3}, hint:"up in the middle, above the city", title:"Reaching for the sky", body:"In 1918, New York had the tallest buildings in the world. Steel frames and new electric elevators let builders stack floor on floor on floor. Stettheimer painted them shooting up like fireworks."},
+      {find:"Stettheimer's frame is part of the party. Try some other frames on her painting. Which one suits it best?", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        frames:{ real:"Stettheimer's", ask:"Does it suit the party?", wall:"images/frames/wall.jpg",
+          canvas:{x:0.16396, y:0.18311, w:0.67339, h:0.72412},
+          frames:[ {name:"Stettheimer's own", real:true, dot:"background:repeating-linear-gradient(45deg,#b8433a 0 4px,#efe6d2 4px 8px,#3d5878 8px 12px,#efe6d2 12px 16px);", say:"You picked Stettheimer's own frame, the one she made for this painting!"},
+                   {name:"Fancy gold", src:"images/frames/gold.webp", x:0.03058, y:0.08301, w:0.94014, h:0.92432, dot:"border:5px solid #c79a35;box-shadow:inset 0 0 0 2px #f5d77a;background:#e9e6df;"},
+                   {name:"Plain black", src:"images/frames/black.webp", x:0.11321, y:0.14502, w:0.77489, h:0.80029, dot:"border:3px solid #111;background:#e9e6df;"},
+                   {name:"Craftsman oak", src:"images/frames/oak.webp", x:0.03383, y:0.10742, w:0.93364, h:0.87549, dot:"border:5px solid #6e4524;background:#e9e6df;"},
+                   {name:"Thin silver", src:"images/frames/silver.webp", x:0.12362, y:0.15283, w:0.75407, h:0.78467, dot:"border:2px solid #c4c6c8;background:#e9e6df;"},
+                   {name:"No frame", dot:"border:1px dashed #9aa3ad;background:#e9e6df;"} ] },
+        title:"A frame for a party", body:"Stettheimer was painting a loud, happy celebration, so she designed a frame to join the fun: red, white and blue rope with tassels, and a golden eagle on top, like party decorations. Slide across to compare. A plain frame can make a painting feel calm. Hers makes it feel like a parade."}
+    ],
+    done:[
+      "Florine Stettheimer painted New York/Liberty in 1918 and 1919, just as a terrible world war was ending. The city was ready to celebrate, and so was she: flags, ships, airplanes, skyscrapers, and Lady Liberty in gold.",
+      "Stettheimer lived in New York with her mother and her sisters, and together they threw famous parties for artists, writers, and dancers. Her paintings often look like parties too: bright, busy, and full of fun little details.",
+      "The Whitney got this painting in 2017, so it's one of the newer arrivals at the museum. When you see it, find the flags, the airplane and the airship, then step back and look at the frame: the rope, the tassels and the carved eagle on top."
+    ]
+  },
+  {
+    id:"pelton", museum:"whitney", title:"Sea Change", artist:"Agnes Pelton",
+    card:"A glowing teardrop rising out of a soft green sea.",
+    subtitle:"A painting of change. What do you see?",
+    alt:"Sea Change by Agnes Pelton: a glowing white teardrop rises above soft mint-green waves under a deep blue sky",
+    meet:"Agnes Pelton grew up in Brooklyn, New York. Most painters of her time painted people and places. She painted glowing shapes that she saw in her imagination, and she liked to live in quiet places, far from the busy city.",
+    intro:"Now let's go looking for change.",
+    src:"images/sea-change.jpg", tiles:"images/sea-change.jpg",
+    music:"audio/arabesque-harp.mp3",
+    prompts:[
+      "Just take it in. Let your eyes wander all over the painting, slowly, without looking for anything.",
+      "Now, does it remind you of something? An ocean? A cloud? A storm? A desert? It could be more than one thing. It could be nothing at all.",
+      "This is a painting of change. It's called Sea Change, after a song in a play by William Shakespeare.",
+      "In the song, a spirit named Ariel sings about a sailor deep under the sea: “Of his bones are coral made; those are pearls that were his eyes. Nothing of him that doth fade, but doth suffer a sea-change into something rich and strange.”",
+      "Where can you see change? Look for something rising, opening, melting, or turning into something new."
+    ],
+    stops:[
+      {find:"Can you find the glowing white teardrop?", cx:0.25, cy:0.42, box:{x:0.18, y:0.32, w:0.13, h:0.24}, title:"The glow", body:"A soft white teardrop rises up, glowing like a lamp or a bubble or the moon. Pelton loved painting light that seems to shine from inside things, as if the painting were lit from within."},
+      {find:"Can you find a warm orange stripe near the bottom?", cx:0.5, cy:0.88, box:{x:0.05, y:0.82, w:0.9, h:0.12}, title:"A warm stripe", body:"Down at the bottom, layers of dark blue and green are crossed by a stripe of warm orange, like sunset glowing deep under the water. One warm color makes all the cool colors around it look even cooler."},
+      {find:"Follow the changes! Slide each bead along the curve it sits on, all the way to the other end.", cx:0.53, cy:0.7, box:{x:0.12, y:0.45, w:0.82, h:0.5},
+        // four curves traced over the painting: the pale curl by the teardrop, the big curve over the green form,
+        // the little hook below it, and the long edge of the dark green form
+        beads:{ r:0.017,
+          wires:[ {color:"#eef6ee", path:[[0.2069,0.7299],[0.1909,0.7393],[0.1744,0.7372],[0.1602,0.7281],[0.1482,0.7154],[0.1396,0.6949],[0.1394,0.6731],[0.1394,0.6482],[0.1406,0.6254],[0.1452,0.6015],[0.1543,0.5808],[0.166,0.5646],[0.1806,0.5526],[0.191,0.5385],[0.1971,0.5183],[0.208,0.5028],[0.2203,0.494]]},
+                  {color:"#7fdcb8", path:[[0.3078,0.643],[0.2945,0.6601],[0.279,0.6642],[0.2644,0.6541],[0.256,0.6363],[0.2506,0.6143],[0.2488,0.591],[0.2522,0.5699],[0.2608,0.5525],[0.2734,0.5363],[0.2896,0.5254],[0.3105,0.5244],[0.3287,0.5294],[0.3459,0.536],[0.3615,0.5437],[0.3761,0.5532],[0.3886,0.5648],[0.4015,0.5778],[0.4149,0.5933],[0.427,0.6112],[0.4395,0.6296],[0.4495,0.6492],[0.4588,0.6684],[0.4691,0.6841],[0.4711,0.6861]]},
+                  {color:"#26a08c", path:[[0.278,0.7736],[0.2644,0.7646],[0.251,0.7541],[0.237,0.7388],[0.2345,0.7157],[0.2496,0.7072],[0.2651,0.7169],[0.2762,0.731],[0.29,0.7395],[0.3054,0.7486],[0.3207,0.7586],[0.3354,0.7652],[0.3534,0.7688],[0.3684,0.7724],[0.3869,0.7753],[0.3911,0.7755]]},
+                  {color:"#2f6e58", path:[[0.5123,0.8815],[0.4968,0.8786],[0.4805,0.8728],[0.4673,0.8622],[0.4575,0.8426],[0.459,0.8196],[0.4669,0.8004],[0.4813,0.7875],[0.496,0.7801],[0.5131,0.7777],[0.5302,0.7772],[0.5459,0.7785],[0.5628,0.7799],[0.578,0.7774],[0.5957,0.7781],[0.6135,0.7814],[0.6292,0.7844],[0.6467,0.7886],[0.6641,0.7936],[0.6799,0.7999],[0.6972,0.8061],[0.7143,0.811],[0.7322,0.8157],[0.7502,0.8205],[0.7665,0.8267],[0.7814,0.8352],[0.7963,0.8436],[0.8113,0.8522],[0.8265,0.8605],[0.8404,0.8703],[0.8549,0.879],[0.87,0.8874],[0.8849,0.8961],[0.8994,0.9054],[0.9133,0.9149],[0.9186,0.9287]]} ],
+          start:"Slide each bead along its curve to the glowing end.", yay:"All the way along!" },
+        title:"Lines that keep moving", body:"Pelton's lines never sit still. They curl, loop and drift like seaweed swaying or smoke rising, so the whole painting seems to be changing as you look."},
+      {find:"A sea change is a total transformation: something old turns into something completely new. What looks old to you? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"keep", slot:"old", labels:{ old:"Old", new:"New" },
+          start:"Draw a circle around something that looks old.", say:{ small:"Draw a bigger circle, all the way around!" } },
+        title:"Your old", body:"There it goes, into the Old box. Now let's find the new."},
+      {find:"Now, what looks new? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"keep", slot:"new", labels:{ old:"Old", new:"New" },
+          start:"Draw a circle around something that looks new.", say:{ small:"Draw a bigger circle, all the way around!" } },
+        title:"Look at the transformation!", body:"Your old on one side, your new on the other. Everyone who looks at Sea Change finds a different old and a different new. There's no one right answer: each person sees the change in their own way."},
+      {find:"Pelton built up her glow in thin, see-through layers of color over a bright white ground, painting softly, \u201cwith the moth's wing.\u201d Brush very light coats over the white circle, again and again, and watch your color glow.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // coats: every crossing (even rubbing back and forth) is a new see-through coat that builds on the last
+        paint:{ look:"glaze", coats:true, blank:"#1f4c93", light:{ x:0.5, y:0.5, r:0.24 }, check:"layers", brushes:[0.05, 0.09, 0.15], brush:1,
+          colors:[{name:"Gold", hex:"#e8b83a"}, {name:"Mint", hex:"#5fd3a6"}, {name:"Sea green", hex:"#1f8f7e"}, {name:"Sky blue", hex:"#2f7fd8"}, {name:"Coral", hex:"#e8643a"}, {name:"Rose", hex:"#d8507a"}],
+          say:{ good:"See how it glows? The light goes through your thin layers and bounces off the white underneath.",
+                more:"Try brushing over the same spot again and again, and watch the color grow deeper!" } },
+        title:"Light, layer by layer", body:"Pelton didn't paint her glow all at once. She laid thin, see-through layers of color over a bright white ground. Light passes through the color, bounces off the white underneath and comes back out, so the painting seems lit from inside."}
+    ],
+    done:[
+      "Agnes Pelton painted Sea Change in 1931, while she was living near the ocean on Long Island, in a house made from an old windmill. The next year, she moved to the California desert.",
+      "She didn't paint things she saw with her eyes. She painted feelings and visions that came to her when she sat very still and quiet. She hoped her paintings would make people feel calm and full of light.",
+      "The words 'sea change' come from a play by Shakespeare, about something under the sea changing into something 'rich and strange.' When you see it at the Whitney, look for the change: what's old, what's new, and what's still on its way."
+    ]
+  },
+  {
+    id:"hopper", museum:"whitney", title:"Early Sunday Morning", artist:"Edward Hopper",
+    card:"Quiet sunlight & counting window blinds.",
+    subtitle:"A whole city street, still asleep. Let's be quiet with it.",
+    alt:"Early Sunday Morning by Edward Hopper: a row of red brick shops and apartments on an empty street in morning sun",
+    meet:"Edward Hopper lived and worked in New York City. For years he had to earn his living drawing pictures for magazines and ads, which he didn't enjoy. By the time he painted this, in 1930, he could finally spend every day painting what he wanted.",
+    intro:"You've let the quiet street settle around you. Now let's walk along it slowly and notice the small things.",
+    src:"images/early-sunday-morning.jpg", tiles:"images/early-sunday-morning.jpg",
+    music:"audio/gymnopedie-1.mp3",
+    prompts:[
+      "Shh. It's very early on a Sunday morning. The whole street is still asleep.",
+      "Count the windows upstairs, slowly. One… two… three… Take your time.",
+      "Look at the window blinds. Some are pulled down, some are up. Who might still be in bed?",
+      "Find where the sunlight is warm and where the shadows are cool. Which one would you sit in?",
+      "Listen. What would you hear on this street right now? What wouldn't you hear?"
+    ],
+    stops:[
+      {find:"Can you find a window with its blind pulled all the way down?", cx:0.31, cy:0.37, box:{x:0.22, y:0.26, w:0.18, h:0.21}, title:"Still asleep", body:"These two windows have dark green blinds pulled all the way down. Whoever lives there is still fast asleep! Did you count all the windows upstairs? There are ten, and every one is a little different: blinds up, blinds halfway, curtains, no curtains. Hopper wants you to wonder about the people inside."},
+      {find:"Can you find the striped barber pole?", cx:0.633, cy:0.76, box:{x:0.6, y:0.63, w:0.07, h:0.27}, title:"The barber pole", body:"Red, white and blue stripes mean there's a barber shop here. Barbers put these poles outside so you could find them from far down the street. But it's Sunday morning. No haircuts today, so the pole stands all alone."},
+      {find:"Can you find the fire hydrant on the sidewalk?", cx:0.262, cy:0.87, box:{x:0.22, y:0.8, w:0.08, h:0.14}, title:"A long morning shadow", body:"Look at the hydrant's shadow stretching across the sidewalk. Shadows get long when the sun is low, just after it comes up. That's how Hopper tells you what time it is without painting a single clock."},
+      {find:"Near the top left, a big slanting shadow lies across the bricks. Can you find it?", cx:0.17, cy:0.42, box:{x:0.028, y:0.363, w:0.217, h:0.115}, areas:[{poly:[[0.245,0.363],[0.245,0.478],[0.028,0.478],[0.028,0.452]]}], hint:"on the bricks near the top left, just under the windows", title:"A sign you can barely see", body:"That shadow comes from a sign sticking straight out from the wall, right beside the third window. We're looking at the sign from its thin edge, so it almost disappears. But its shadow gives it away! The yellow sign hanging lower down sticks out the same way, and it casts a slanting shadow too."},
+      {find:"Can you find a long, thin shadow stretching all the way across the sidewalk?", cx:0.79, cy:0.908, box:{x:0.58, y:0.68, w:0.42, h:0.3}, areas:[{poly:[[0,0.889],[0.33,0.891],[0.36,0.897],[1,0.897],[1,0.932],[0.30,0.932],[0.25,0.913],[0,0.911]]}], exclude:[{x:0.243, y:0.80, w:0.04, h:0.125}], hint:"on the sidewalk, between the shops and the curb", title:"A shadow from somewhere else", body:"That long, thin shadow comes from something we can't see: a telephone pole standing just past the right edge of the painting. Hopper lets the street keep going beyond the frame, so you can imagine the rest of the block. (The darker stripe below it isn't a shadow. That's the curb.)"},
+      {find:"Can you find some letters on a shop window? Try to read them.", cx:0.47, cy:0.695, box:{x:0.42, y:0.64, w:0.1, h:0.11}, areas:[{x:0.02, y:0.64, w:0.10, h:0.09},{x:0.19, y:0.64, w:0.09, h:0.09},{x:0.39, y:0.64, w:0.13, h:0.10},{x:0.61, y:0.64, w:0.09, h:0.08},{x:0.74, y:0.63, w:0.09, h:0.07}], exclude:[{x:0.615, y:0.63, w:0.04, h:0.27}], focus:{x:0.40, y:0.63, w:0.12, h:0.12}, hint:"in the shop windows, down low", title:"Signs you can't read", body:"Try to read the sign... you can't! Hopper painted the letters as smudges on purpose. If you could read them, you'd start thinking about what the shop sells. Instead, you just feel the quiet."},
+      {find:"Can you find the tall dark building peeking in at the top right corner?", cx:0.95, cy:0.08, box:{x:0.89, y:0.0, w:0.11, h:0.17}, title:"A big city waiting", body:"A tall dark building pokes up behind the shops. It reminds you that this little street is part of a huge city. In a few hours it will be busy and loud. But not yet."},
+      {find:"Now you be the sun! Drag it across the sky and watch every shadow move, even the ones from things you can't see.", cx:0.36, cy:0.5, box:{x:0.0, y:0.0, w:0.72, h:1.0},
+        light:{ hopper:18, horizon:0.93,
+          objects:[ {name:"fire hydrant", x:0.262, y:0.923, t:0.012, w:0.04, len:0.194, back:0.02},
+                    {name:"barber pole", x:0.641, y:0.8875, t:0.009, w:0.027, len:0.225},
+                    // its shadow is the thin band across the sidewalk (the darker band below that is the curb). Hopper's own painted
+                    // shadow is kept; erase is the sidewalk without it (hydrant left alone), laid over the part the shadow has drawn back from
+                    {name:"telephone pole (just past the right edge)", x:1.12, y:0.908, t:0.0098, len:1.3,
+                     erase:{src:"images/early-sunday-morning-no-pole-shadow.webp", x:0, y:0.889169, w:1, h:0.032746,
+                            mid:[[0,0.9015],[0.1,0.9044],[0.2,0.9063],[0.3,0.9074],[0.5,0.908],[1,0.908]]}} ],
+          walls:[ {name:"sign beside the third window, seen edge-on", x:0.2375, top:0.371, bottom:0.476, dx:-0.21, dy:0.081, clip:{x:0, y:0.23, w:1, h:0.246}, color:"40,25,25", alpha:0.5},
+                  {name:"yellow hanging sign", x:0.1405, top:0.486, bottom:0.6, dx:-0.16, dy:0.0704, clip:{x:0, y:0.5135, w:1, h:0.036}, color:"40,40,15", alpha:0.42} ],
+          patches:[ {x:0.055, y:0.912, w:0.192, h:0.022, sx:0.29, sy:0.912},
+                    {x:0.355, y:0.881, w:0.273, h:0.015, sx:0.285, sy:0.881, sw:0.07} ],
+          relight:[ {poly:[[0.2375,0.369],[0.2375,0.474],[0.03,0.474],[0.03,0.456],[0.077,0.456],[0.077,0.433]], lit:{x:0.19, y:0.335, w:0.04, h:0.025}, dark:{x:0.19, y:0.43, w:0.04, h:0.035}},
+                    {poly:[[0.1405,0.5135],[0.1405,0.5495],[0.0,0.5495],[0.0,0.5455],[0.078,0.5135]], lit:{x:0.003, y:0.52, w:0.04, h:0.015}, dark:{x:0.09, y:0.52, w:0.04, h:0.025}} ] },
+        title:"Hopper's sun", body:"When the sun is low, shadows stretch out long, like the telephone pole's shadow reaching across the whole sidewalk. When it's high at noon, they shrink to almost nothing. Hopper chose a low morning sun so the long, quiet shadows would make the street feel sleepy. Here's a secret: on the real Seventh Avenue, the sun could never make shadows like these. Hopper made up the light to get the feeling he wanted."}
+    ],
+    done:[
+      "Did you notice? There isn't a single person in this whole painting. No cars, no dogs, no birds. Just sunlight, shadows, and windows. Hopper made it that quiet on purpose, so you would slow down and feel it.",
+      "Edward Hopper lived in New York for more than fifty years. He said this painting was 'almost a literal translation of Seventh Avenue,' a real street not far from the Whitney. But he changed things: he blurred the signs, and made the shadows longer than they could ever really be on that street.",
+      "The Whitney bought it in 1931, just months after Hopper finished it. It was the very first Hopper painting the museum owned. When you see it, count the windows, find the barber pole, and stand still for a moment, just like the street."
     ]
   },
   {
     id:"thiebaud", museum:"whitney", title:"Pie Counter", artist:"Wayne Thiebaud",
-    role:"The Sensory Treat",
     card:"Bakery desserts & thick \"frosting\" paint.",
     subtitle:"Rows and rows of cake and pie. Look with your eyes, and your sweet tooth.",
     alt:"Pie Counter by Wayne Thiebaud: rows of cake and pie slices on white plates along a counter",
@@ -375,243 +526,7 @@ window.WORKS = [
     ]
   },
   {
-    id:"hopper", museum:"whitney", title:"Early Sunday Morning", artist:"Edward Hopper",
-    role:"The Slow-Down",
-    card:"Quiet sunlight & counting window blinds.",
-    subtitle:"A whole city street, still asleep. Let's be quiet with it.",
-    alt:"Early Sunday Morning by Edward Hopper: a row of red brick shops and apartments on an empty street in morning sun",
-    meet:"Edward Hopper lived and worked in New York City. For years he had to earn his living drawing pictures for magazines and ads, which he didn't enjoy. By the time he painted this, in 1930, he could finally spend every day painting what he wanted.",
-    intro:"You've let the quiet street settle around you. Now let's walk along it slowly and notice the small things.",
-    src:"images/early-sunday-morning.jpg", tiles:"images/early-sunday-morning.jpg",
-    music:"audio/gymnopedie-1.mp3",
-    prompts:[
-      "Shh. It's very early on a Sunday morning. The whole street is still asleep.",
-      "Count the windows upstairs, slowly. One… two… three… Take your time.",
-      "Look at the window blinds. Some are pulled down, some are up. Who might still be in bed?",
-      "Find where the sunlight is warm and where the shadows are cool. Which one would you sit in?",
-      "Listen. What would you hear on this street right now? What wouldn't you hear?"
-    ],
-    stops:[
-      {find:"Can you find a window with its blind pulled all the way down?", cx:0.31, cy:0.37, box:{x:0.22, y:0.26, w:0.18, h:0.21}, title:"Still asleep", body:"These two windows have dark green blinds pulled all the way down. Whoever lives there is still fast asleep! Did you count all the windows upstairs? There are ten, and every one is a little different: blinds up, blinds halfway, curtains, no curtains. Hopper wants you to wonder about the people inside."},
-      {find:"Can you find the striped barber pole?", cx:0.633, cy:0.76, box:{x:0.6, y:0.63, w:0.07, h:0.27}, title:"The barber pole", body:"Red, white and blue stripes mean there's a barber shop here. Barbers put these poles outside so you could find them from far down the street. But it's Sunday morning. No haircuts today, so the pole stands all alone."},
-      {find:"Can you find the fire hydrant on the sidewalk?", cx:0.262, cy:0.87, box:{x:0.22, y:0.8, w:0.08, h:0.14}, title:"A long morning shadow", body:"Look at the hydrant's shadow stretching across the sidewalk. Shadows get long when the sun is low, just after it comes up. That's how Hopper tells you what time it is without painting a single clock."},
-      {find:"Near the top left, a big slanting shadow lies across the bricks. Can you find it?", cx:0.17, cy:0.42, box:{x:0.028, y:0.363, w:0.217, h:0.115}, areas:[{poly:[[0.245,0.363],[0.245,0.478],[0.028,0.478],[0.028,0.452]]}], hint:"on the bricks near the top left, just under the windows", title:"A sign you can barely see", body:"That shadow comes from a sign sticking straight out from the wall, right beside the third window. We're looking at the sign from its thin edge, so it almost disappears. But its shadow gives it away! The yellow sign hanging lower down sticks out the same way, and it casts a slanting shadow too."},
-      {find:"Can you find a long, thin shadow stretching all the way across the sidewalk?", cx:0.79, cy:0.908, box:{x:0.58, y:0.68, w:0.42, h:0.3}, areas:[{poly:[[0,0.889],[0.33,0.891],[0.36,0.897],[1,0.897],[1,0.932],[0.30,0.932],[0.25,0.913],[0,0.911]]}], exclude:[{x:0.243, y:0.80, w:0.04, h:0.125}], hint:"on the sidewalk, between the shops and the curb", title:"A shadow from somewhere else", body:"That long, thin shadow comes from something we can't see: a telephone pole standing just past the right edge of the painting. Hopper lets the street keep going beyond the frame, so you can imagine the rest of the block. (The darker stripe below it isn't a shadow. That's the curb.)"},
-      {find:"Can you find some letters on a shop window? Try to read them.", cx:0.47, cy:0.695, box:{x:0.42, y:0.64, w:0.1, h:0.11}, areas:[{x:0.02, y:0.64, w:0.10, h:0.09},{x:0.19, y:0.64, w:0.09, h:0.09},{x:0.39, y:0.64, w:0.13, h:0.10},{x:0.61, y:0.64, w:0.09, h:0.08},{x:0.74, y:0.63, w:0.09, h:0.07}], exclude:[{x:0.615, y:0.63, w:0.04, h:0.27}], focus:{x:0.40, y:0.63, w:0.12, h:0.12}, hint:"in the shop windows, down low", title:"Signs you can't read", body:"Try to read the sign... you can't! Hopper painted the letters as smudges on purpose. If you could read them, you'd start thinking about what the shop sells. Instead, you just feel the quiet."},
-      {find:"Can you find the tall dark building peeking in at the top right corner?", cx:0.95, cy:0.08, box:{x:0.89, y:0.0, w:0.11, h:0.17}, title:"A big city waiting", body:"A tall dark building pokes up behind the shops. It reminds you that this little street is part of a huge city. In a few hours it will be busy and loud. But not yet."},
-      {find:"Now you be the sun! Drag it across the sky and watch every shadow move, even the ones from things you can't see.", cx:0.36, cy:0.5, box:{x:0.0, y:0.0, w:0.72, h:1.0},
-        light:{ hopper:18, horizon:0.93,
-          objects:[ {name:"fire hydrant", x:0.262, y:0.923, t:0.012, w:0.04, len:0.194, back:0.02},
-                    {name:"barber pole", x:0.641, y:0.8875, t:0.009, w:0.027, len:0.225},
-                    // its shadow is the thin band across the sidewalk (the darker band below that is the curb). Hopper's own painted
-                    // shadow is kept; erase is the sidewalk without it (hydrant left alone), laid over the part the shadow has drawn back from
-                    {name:"telephone pole (just past the right edge)", x:1.12, y:0.908, t:0.0098, len:1.3,
-                     erase:{src:"images/early-sunday-morning-no-pole-shadow.webp", x:0, y:0.889169, w:1, h:0.032746,
-                            mid:[[0,0.9015],[0.1,0.9044],[0.2,0.9063],[0.3,0.9074],[0.5,0.908],[1,0.908]]}} ],
-          walls:[ {name:"sign beside the third window, seen edge-on", x:0.2375, top:0.371, bottom:0.476, dx:-0.21, dy:0.081, clip:{x:0, y:0.23, w:1, h:0.246}, color:"40,25,25", alpha:0.5},
-                  {name:"yellow hanging sign", x:0.1405, top:0.486, bottom:0.6, dx:-0.16, dy:0.0704, clip:{x:0, y:0.5135, w:1, h:0.036}, color:"40,40,15", alpha:0.42} ],
-          patches:[ {x:0.055, y:0.912, w:0.192, h:0.022, sx:0.29, sy:0.912},
-                    {x:0.355, y:0.881, w:0.273, h:0.015, sx:0.285, sy:0.881, sw:0.07} ],
-          relight:[ {poly:[[0.2375,0.369],[0.2375,0.474],[0.03,0.474],[0.03,0.456],[0.077,0.456],[0.077,0.433]], lit:{x:0.19, y:0.335, w:0.04, h:0.025}, dark:{x:0.19, y:0.43, w:0.04, h:0.035}},
-                    {poly:[[0.1405,0.5135],[0.1405,0.5495],[0.0,0.5495],[0.0,0.5455],[0.078,0.5135]], lit:{x:0.003, y:0.52, w:0.04, h:0.015}, dark:{x:0.09, y:0.52, w:0.04, h:0.025}} ] },
-        title:"Hopper's sun", body:"When the sun is low, shadows stretch out long, like the telephone pole's shadow reaching across the whole sidewalk. When it's high at noon, they shrink to almost nothing. Hopper chose a low morning sun so the long, quiet shadows would make the street feel sleepy. Here's a secret: on the real Seventh Avenue, the sun could never make shadows like these. Hopper made up the light to get the feeling he wanted."}
-    ],
-    done:[
-      "Did you notice? There isn't a single person in this whole painting. No cars, no dogs, no birds. Just sunlight, shadows, and windows. Hopper made it that quiet on purpose, so you would slow down and feel it.",
-      "Edward Hopper lived in New York for more than fifty years. He said this painting was 'almost a literal translation of Seventh Avenue,' a real street not far from the Whitney. But he changed things: he blurred the signs, and made the shadows longer than they could ever really be on that street.",
-      "The Whitney bought it in 1931, just months after Hopper finished it. It was the very first Hopper painting the museum owned. When you see it, count the windows, find the barber pole, and stand still for a moment, just like the street."
-    ]
-  },
-  {
-    id:"stettheimer", museum:"whitney", title:"New York/Liberty", artist:"Florine Stettheimer",
-    role:"The Party",
-    card:"Lady Liberty, puffing boats & the carved eagle.",
-    subtitle:"New York is throwing a party, and everyone's invited.",
-    alt:"New York/Liberty by Florine Stettheimer: a golden Statue of Liberty, a harbor full of ships and flags, and the city skyline, in a frame topped by a carved eagle",
-    meet:"Florine Stettheimer was a painter and a poet who lived in New York City. She even designed the costumes and scenery for an opera! She hardly ever sold her paintings. She kept them for herself, her family and her friends.",
-    intro:"You've taken in the whole celebration. Now let's go and find the guests at this party.",
-    src:"images/new-york-liberty.jpg", tiles:"images/new-york-liberty.jpg",
-    music:"audio/stars-and-stripes.mp3",
-    prompts:[
-      "Just look. This is New York City, and it's having a party. Can you feel it?",
-      "Find the colors of the flag: red, white, and blue. How many places can you spot them?",
-      "Look at the water. What's floating on it? What's flying above it?",
-      "Look up at the tall buildings. Which one would you want to live at the top of?",
-      "If you were at this party, where would you want to stand?"
-    ],
-    stops:[
-      {find:"This painting is a party for America! Find the biggest flag, waving in the wind.", cx:0.65, cy:0.69, box:{x:0.52, y:0.62, w:0.26, h:0.15}, title:"Stars and stripes", body:"A giant American flag flaps over the battleship, so big it hangs right off the edge of the ship. Stettheimer painted this as World War I was ending, and the whole city was cheering."},
-      {find:"Ships dress up for parties too. Can you find a string of tiny party flags?", cx:0.64, cy:0.58, box:{x:0.52, y:0.54, w:0.24, h:0.08}, title:"Dressed for a party", body:"This gray warship is strung with a line of little colored flags, all the way up to the top of its mast. Sailors call that 'dressing ship,' and they do it to celebrate. Even the battleships came to the party."},
-      {find:"Every party needs a guest of honor. Can you find Lady Liberty, shining gold?", cx:0.275, cy:0.55, box:{x:0.2, y:0.4, w:0.15, h:0.28}, title:"The guest of honor", body:"The Statue of Liberty stands for freedom, and here she gets a party all her own. Stettheimer made her gold and built her up with thick paint so she pops right out of the picture, on a tall white base that says LIBERTY."},
-      {find:"The party is also for new inventions! Can you find an airplane in the sky?", cx:0.25, cy:0.29, box:{x:0.2, y:0.25, w:0.1, h:0.08}, title:"A brand-new flying machine", body:"An airplane zooms over the city. The first airplane had flown only fifteen years before this painting, so airplanes were still new and amazing. People came out just to watch them fly."},
-      {find:"Something else is floating in the sky, shaped like a giant cigar. Can you find it?", cx:0.74, cy:0.29, box:{x:0.68, y:0.26, w:0.12, h:0.06}, title:"An airship", body:"That long floating shape is an airship: a giant balloon with an engine, steered through the sky. In 1918 it was one of the newest, most exciting ways to fly."},
-      {find:"Find the tallest skyscraper in the city.", cx:0.39, cy:0.3, box:{x:0.32, y:0.18, w:0.3, h:0.3}, areas:[{x:0.36, y:0.19, w:0.05, h:0.27},{x:0.49, y:0.2, w:0.04, h:0.26}], focus:{x:0.32, y:0.18, w:0.3, h:0.3}, hint:"up in the middle, above the city", title:"Reaching for the sky", body:"In 1918, New York had the tallest buildings in the world. Steel frames and new electric elevators let builders stack floor on floor on floor. Stettheimer painted them shooting up like fireworks."},
-      {find:"Stettheimer's frame is part of the party. Try some other frames on her painting. Which one suits it best?", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        frames:{ real:"Stettheimer's", ask:"Does it suit the party?", wall:"images/frames/wall.jpg",
-          canvas:{x:0.16396, y:0.18311, w:0.67339, h:0.72412},
-          frames:[ {name:"Stettheimer's own", real:true, dot:"background:repeating-linear-gradient(45deg,#b8433a 0 4px,#efe6d2 4px 8px,#3d5878 8px 12px,#efe6d2 12px 16px);", say:"You picked Stettheimer's own frame, the one she made for this painting!"},
-                   {name:"Fancy gold", src:"images/frames/gold.webp", x:0.03058, y:0.08301, w:0.94014, h:0.92432, dot:"border:5px solid #c79a35;box-shadow:inset 0 0 0 2px #f5d77a;background:#e9e6df;"},
-                   {name:"Plain black", src:"images/frames/black.webp", x:0.11321, y:0.14502, w:0.77489, h:0.80029, dot:"border:3px solid #111;background:#e9e6df;"},
-                   {name:"Craftsman oak", src:"images/frames/oak.webp", x:0.03383, y:0.10742, w:0.93364, h:0.87549, dot:"border:5px solid #6e4524;background:#e9e6df;"},
-                   {name:"Thin silver", src:"images/frames/silver.webp", x:0.12362, y:0.15283, w:0.75407, h:0.78467, dot:"border:2px solid #c4c6c8;background:#e9e6df;"},
-                   {name:"No frame", dot:"border:1px dashed #9aa3ad;background:#e9e6df;"} ] },
-        title:"A frame for a party", body:"Stettheimer was painting a loud, happy celebration, so she designed a frame to join the fun: red, white and blue rope with tassels, and a golden eagle on top, like party decorations. Slide across to compare. A plain frame can make a painting feel calm. Hers makes it feel like a parade."}
-    ],
-    done:[
-      "Florine Stettheimer painted New York/Liberty in 1918 and 1919, just as a terrible world war was ending. The city was ready to celebrate, and so was she: flags, ships, airplanes, skyscrapers, and Lady Liberty in gold.",
-      "Stettheimer lived in New York with her mother and her sisters, and together they threw famous parties for artists, writers, and dancers. Her paintings often look like parties too: bright, busy, and full of fun little details.",
-      "The Whitney got this painting in 2017, so it's one of the newer arrivals at the museum. When you see it, find the flags, the airplane and the airship, then step back and look at the frame: the rope, the tassels and the carved eagle on top."
-    ]
-  },
-  {
-    id:"pelton", museum:"whitney", title:"Sea Change", artist:"Agnes Pelton",
-    role:"The Color Cloud",
-    card:"A glowing teardrop rising out of a soft green sea.",
-    subtitle:"A painting of change. What do you see?",
-    alt:"Sea Change by Agnes Pelton: a glowing white teardrop rises above soft mint-green waves under a deep blue sky",
-    meet:"Agnes Pelton grew up in Brooklyn, New York. Most painters of her time painted people and places. She painted glowing shapes that she saw in her imagination, and she liked to live in quiet places, far from the busy city.",
-    intro:"Now let's go looking for change.",
-    src:"images/sea-change.jpg", tiles:"images/sea-change.jpg",
-    music:"audio/arabesque-harp.mp3",
-    prompts:[
-      "Just take it in. Let your eyes wander all over the painting, slowly, without looking for anything.",
-      "Now, does it remind you of something? An ocean? A cloud? A storm? A desert? It could be more than one thing. It could be nothing at all.",
-      "This is a painting of change. It's called Sea Change, after a song in a play by William Shakespeare.",
-      "In the song, a spirit named Ariel sings about a sailor deep under the sea: “Of his bones are coral made; those are pearls that were his eyes. Nothing of him that doth fade, but doth suffer a sea-change into something rich and strange.”",
-      "Where can you see change? Look for something rising, opening, melting, or turning into something new."
-    ],
-    stops:[
-      {find:"Can you find the glowing white teardrop?", cx:0.25, cy:0.42, box:{x:0.18, y:0.32, w:0.13, h:0.24}, title:"The glow", body:"A soft white teardrop rises up, glowing like a lamp or a bubble or the moon. Pelton loved painting light that seems to shine from inside things, as if the painting were lit from within."},
-      {find:"Can you find a warm orange stripe near the bottom?", cx:0.5, cy:0.88, box:{x:0.05, y:0.82, w:0.9, h:0.12}, title:"A warm stripe", body:"Down at the bottom, layers of dark blue and green are crossed by a stripe of warm orange, like sunset glowing deep under the water. One warm color makes all the cool colors around it look even cooler."},
-      {find:"Follow the changes! Slide each bead along the curve it sits on, all the way to the other end.", cx:0.53, cy:0.7, box:{x:0.12, y:0.45, w:0.82, h:0.5},
-        // four curves traced over the painting: the pale curl by the teardrop, the big curve over the green form,
-        // the little hook below it, and the long edge of the dark green form
-        beads:{ r:0.017,
-          wires:[ {color:"#eef6ee", path:[[0.2069,0.7299],[0.1909,0.7393],[0.1744,0.7372],[0.1602,0.7281],[0.1482,0.7154],[0.1396,0.6949],[0.1394,0.6731],[0.1394,0.6482],[0.1406,0.6254],[0.1452,0.6015],[0.1543,0.5808],[0.166,0.5646],[0.1806,0.5526],[0.191,0.5385],[0.1971,0.5183],[0.208,0.5028],[0.2203,0.494]]},
-                  {color:"#7fdcb8", path:[[0.3078,0.643],[0.2945,0.6601],[0.279,0.6642],[0.2644,0.6541],[0.256,0.6363],[0.2506,0.6143],[0.2488,0.591],[0.2522,0.5699],[0.2608,0.5525],[0.2734,0.5363],[0.2896,0.5254],[0.3105,0.5244],[0.3287,0.5294],[0.3459,0.536],[0.3615,0.5437],[0.3761,0.5532],[0.3886,0.5648],[0.4015,0.5778],[0.4149,0.5933],[0.427,0.6112],[0.4395,0.6296],[0.4495,0.6492],[0.4588,0.6684],[0.4691,0.6841],[0.4711,0.6861]]},
-                  {color:"#26a08c", path:[[0.278,0.7736],[0.2644,0.7646],[0.251,0.7541],[0.237,0.7388],[0.2345,0.7157],[0.2496,0.7072],[0.2651,0.7169],[0.2762,0.731],[0.29,0.7395],[0.3054,0.7486],[0.3207,0.7586],[0.3354,0.7652],[0.3534,0.7688],[0.3684,0.7724],[0.3869,0.7753],[0.3911,0.7755]]},
-                  {color:"#2f6e58", path:[[0.5123,0.8815],[0.4968,0.8786],[0.4805,0.8728],[0.4673,0.8622],[0.4575,0.8426],[0.459,0.8196],[0.4669,0.8004],[0.4813,0.7875],[0.496,0.7801],[0.5131,0.7777],[0.5302,0.7772],[0.5459,0.7785],[0.5628,0.7799],[0.578,0.7774],[0.5957,0.7781],[0.6135,0.7814],[0.6292,0.7844],[0.6467,0.7886],[0.6641,0.7936],[0.6799,0.7999],[0.6972,0.8061],[0.7143,0.811],[0.7322,0.8157],[0.7502,0.8205],[0.7665,0.8267],[0.7814,0.8352],[0.7963,0.8436],[0.8113,0.8522],[0.8265,0.8605],[0.8404,0.8703],[0.8549,0.879],[0.87,0.8874],[0.8849,0.8961],[0.8994,0.9054],[0.9133,0.9149],[0.9186,0.9287]]} ],
-          start:"Slide each bead along its curve to the glowing end.", yay:"All the way along!" },
-        title:"Lines that keep moving", body:"Pelton's lines never sit still. They curl, loop and drift like seaweed swaying or smoke rising, so the whole painting seems to be changing as you look."},
-      {find:"A sea change is a total transformation: something old turns into something completely new. What looks old to you? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"keep", slot:"old", labels:{ old:"Old", new:"New" },
-          start:"Draw a circle around something that looks old.", say:{ small:"Draw a bigger circle, all the way around!" } },
-        title:"Your old", body:"There it goes, into the Old box. Now let's find the new."},
-      {find:"Now, what looks new? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"keep", slot:"new", labels:{ old:"Old", new:"New" },
-          start:"Draw a circle around something that looks new.", say:{ small:"Draw a bigger circle, all the way around!" } },
-        title:"Look at the transformation!", body:"Your old on one side, your new on the other. Everyone who looks at Sea Change finds a different old and a different new. There's no one right answer: each person sees the change in their own way."},
-      {find:"Pelton built up her glow in thin, see-through layers of color over a bright white ground, painting softly, \u201cwith the moth's wing.\u201d Brush very light coats over the white circle, again and again, and watch your color glow.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // coats: every crossing (even rubbing back and forth) is a new see-through coat that builds on the last
-        paint:{ look:"glaze", coats:true, blank:"#1f4c93", light:{ x:0.5, y:0.5, r:0.24 }, check:"layers", brushes:[0.05, 0.09, 0.15], brush:1,
-          colors:[{name:"Gold", hex:"#e8b83a"}, {name:"Mint", hex:"#5fd3a6"}, {name:"Sea green", hex:"#1f8f7e"}, {name:"Sky blue", hex:"#2f7fd8"}, {name:"Coral", hex:"#e8643a"}, {name:"Rose", hex:"#d8507a"}],
-          say:{ good:"See how it glows? The light goes through your thin layers and bounces off the white underneath.",
-                more:"Try brushing over the same spot again and again, and watch the color grow deeper!" } },
-        title:"Light, layer by layer", body:"Pelton didn't paint her glow all at once. She laid thin, see-through layers of color over a bright white ground. Light passes through the color, bounces off the white underneath and comes back out, so the painting seems lit from inside."}
-    ],
-    done:[
-      "Agnes Pelton painted Sea Change in 1931, while she was living near the ocean on Long Island, in a house made from an old windmill. The next year, she moved to the California desert.",
-      "She didn't paint things she saw with her eyes. She painted feelings and visions that came to her when she sat very still and quiet. She hoped her paintings would make people feel calm and full of light.",
-      "The words 'sea change' come from a play by Shakespeare, about something under the sea changing into something 'rich and strange.' When you see it at the Whitney, look for the change: what's old, what's new, and what's still on its way."
-    ]
-  },
-  {
-    id:"sloan", museum:"whitney", title:"Backyards, Greenwich Village", artist:"John Sloan",
-    role:"The Winter Action",
-    card:"A snowman, two cats, and laundry flapping in the cold.",
-    subtitle:"A snowy backyard in New York, seen from a window.",
-    alt:"Backyards, Greenwich Village by John Sloan: children build a snowman in a snowy backyard under clotheslines, while two cats play and a girl watches from a window",
-    meet:"John Sloan started out drawing pictures for newspapers, so he learned to sketch quickly and to notice everything. Then he moved to New York City and painted everyday life there: streets, rooftops, laundry lines and neighbors.",
-    intro:"You've felt the cold, bright afternoon. Now let's find everyone who's out in the snow.",
-    src:"images/backyards-greenwich-village.jpg", tiles:"images/backyards-greenwich-village.jpg",
-    music:"audio/traumerei.mp3",
-    prompts:[
-      "Just look. It snowed in the city! Feel how cold and bright it is.",
-      "Look at all the laundry hanging on the lines. Is it blowing in the wind?",
-      "Someone is having fun out there. Find them, and see what they're making.",
-      "Find the animals. What are they up to?",
-      "If you could go out and play here, what would you do first?"
-    ],
-    stops:[
-      {find:"Can you find two kids building a snowman?", cx:0.12, cy:0.53, box:{x:0.02, y:0.43, w:0.21, h:0.2}, title:"The snowman", body:"Two kids in warm coats and hats are finishing their snowman, one reaching up to give him a stick arm. They're far away and small, but they're the happiest part of the whole backyard."},
-      {find:"Can you find a black cat leaping through the snow?", cx:0.33, cy:0.66, box:{x:0.28, y:0.57, w:0.13, h:0.2}, title:"The leaping cat", body:"A black cat bounds across the snow, leaving a trail of little pawprints behind it. Can you follow its tracks back to where it started? Sloan caught it in mid-jump, like a snapshot."},
-      {find:"Can you find another cat sitting on the fence?", cx:0.51, cy:0.89, box:{x:0.45, y:0.82, w:0.13, h:0.14}, title:"The watching cat", body:"This black-and-white cat isn't jumping anywhere. It's curled up on the fence, keeping its paws out of the snow and watching the other cat play. Two cats, two very different ideas about snow!"},
-      {find:"Can you find a girl watching from a window?", cx:0.97, cy:0.37, box:{x:0.93, y:0.29, w:0.07, h:0.15}, title:"Watching from inside", body:"At the very edge, a girl with a bow in her hair peeks out of a window, smiling. Maybe she wishes she were outside too. Sloan painted this scene by watching his neighbors from his own window."},
-      {find:"Can you find one red shirt hanging on the line?", cx:0.645, cy:0.17, box:{x:0.62, y:0.12, w:0.05, h:0.1}, title:"Laundry day", body:"Among all the white sheets and shirts, one red one hangs on the line. People in the city hung their washing between the buildings to dry, even in winter. Sloan thought everyday things like laundry were worth painting."},
-      {find:"Can you find where the painter signed his name?", cx:0.08, cy:0.95, box:{x:0.02, y:0.92, w:0.12, h:0.07}, title:"John Sloan, '14", body:"Down in the corner it says John Sloan, and under it, 14, for 1914. That's more than a hundred years ago, but kids building snowmen and cats in the snow look almost exactly the same today."},
-      {find:"What color is a shadow on snow? Look closely at Sloan's snow. Then squirt some paints onto your palette, smear them together, tap your mix to pick it, and paint a shadow on the snow.", cx:0.51, cy:0.63, box:{x:0.3, y:0.48, w:0.42, h:0.3},
-        paint:{ look:"oil", check:"snowShadow", brushes:[0.015, 0.035, 0.065], brush:1,
-          palette:{ tubes:[{name:"White", hex:"#f7f4ec"}, {name:"Black", hex:"#22232a"}, {name:"Blue", hex:"#2f4fa8"}, {name:"Red", hex:"#b8343c"}] },
-          say:{ good:"Yes! You mixed a blue-violet shadow, just like Sloan's.",
-                gray:"That's a gray shadow. Look again at Sloan's snow: his shadows aren't gray. Try mixing blue into your white instead of black.",
-                dark:"That shadow is very dark. Sloan's snow shadows are light, because snow bounces light all around. Try mixing in more white.",
-                warm:"Look again at Sloan's snow shadows. Are they warm or cool? Try mixing in some blue.",
-                more:"Mix a color on your palette, then paint a shadow on the snow." } },
-        title:"Blue snow shadows", body:"Look closely at Sloan's snow: the shadows aren't gray at all. They're blue and violet! On a sunny day, a shadow on snow isn't lit by the sun, only by the blue sky, so it really does look blue. Sloan mixed white with blue and a touch of red to paint what he saw."}
-    ],
-    done:[
-      "John Sloan lived in Greenwich Village, a neighborhood in New York. He made sketches from the window of his apartment on West 4th Street, then turned them into this painting in 1914.",
-      "Sloan said he found 'beauty in commonplace things and people.' Back then, many art teachers thought painters should paint grand, important subjects, not laundry and alley cats. Sloan painted them anyway.",
-      "Greenwich Village is right next to the Whitney's neighborhood. In fact, the Whitney itself first opened in Greenwich Village. When you see the painting, find the snowman, the leaping cat, and the girl in the window."
-    ]
-  },
-  {
-    id:"sevenam", museum:"whitney", title:"Seven A.M.", artist:"Edward Hopper",
-    role:"The Wake-Up",
-    card:"A shop at dawn, a clock on the wall, and nobody there yet.",
-    subtitle:"Early light, an empty shop, and a clock that tells you the time.",
-    alt:"Seven A.M. by Edward Hopper: a white corner shop with a clock and a few bottles in the window, next to a dark green wood, in early morning light",
-    meet:"Edward Hopper grew up in a little town on the Hudson River, where he loved to draw boats. He was tall and very quiet, and he sometimes thought about a painting for months before he picked up a brush.",
-    intro:"You've watched the morning light. Now let's look closely at this quiet little shop.",
-    src:"images/seven-am.jpg", tiles:"images/seven-am.jpg",
-    music:"audio/appalachian-spring.mp3",
-    prompts:[
-      "Just look. It's very early. The sun is just coming up, and nobody is here yet.",
-      "Where is the light coming from? Find the brightest spot, and the darkest.",
-      "Look at the trees next to the shop. How do they feel: friendly, or a little mysterious?",
-      "Look in the shop window. What's for sale? Can you tell what kind of shop this is?",
-      "Who do you think will be the first person to walk in today?"
-    ],
-    stops:[
-      {find:"Can you find the clock? What time does it say?", cx:0.525, cy:0.42, box:{x:0.49, y:0.34, w:0.07, h:0.17}, title:"Seven o'clock", body:"The clock on the wall says seven o'clock, just like the painting's name. Look at its shadow, too: the low morning sun throws it sideways across the wall. Hopper uses the clock and the light together to tell you exactly what time it is."},
-      {find:"Can you find the green bottles in the window?", cx:0.56, cy:0.76, box:{x:0.47, y:0.72, w:0.18, h:0.08}, title:"A few odd things", body:"A few green bottles and some little signs stand in the window. That's all. The museum says no one can tell what this shop sells. Hopper wanted it to feel a bit mysterious."},
-      {find:"Look inside. Can you find the cash register?", cx:0.75, cy:0.63, box:{x:0.71, y:0.58, w:0.08, h:0.1}, title:"Nobody at the register", body:"Inside, a cash register sits on the counter, waiting for the first customer. The shelves behind it look almost empty. Is the shop about to open, or has it been closed for a long time?"},
-      {find:"Look upstairs. Can you find a window with its blind pulled down?", cx:0.55, cy:0.05, box:{x:0.5, y:0.0, w:0.1, h:0.11}, title:"Someone upstairs?", body:"An upstairs window has its green blind pulled down, just like the sleepy windows in Early Sunday Morning. In his early sketches Hopper put a person in that window. Then he took them out, so the whole building feels empty."},
-      {find:"Can you find the dark woods right next to the shop?", cx:0.2, cy:0.4, box:{x:0.0, y:0.05, w:0.4, h:0.75}, title:"The woods next door", body:"On one side, a bright white shop. On the other, a dark green wood. Hopper put them right next to each other, so the painting feels split in two: light and dark, neat and wild."},
-      {find:"Now you be the sun! Drag it to change the time of day, then try a different light. Can you make a sunset? A night by the moon?", cx:0.565, cy:0.5, box:{x:0.33, y:0.13, w:0.47, h:0.74},
-        // the sun comes up on the left here and climbs 15 degrees an hour, so Hopper's seven o'clock sun is 15 degrees up
-        light:{ hopper:15, rise:"left", snap:2.5, horizon:0.9, hue:true, back:"Back to 7 A.M.", real:"Hopper's",
-          // lights to try (tap one again for Hopper's plain morning light): mul is multiplied into the painting, glow screened on top
-          filters:[ {name:"Moonlight", dot:"#22346e", mul:[0.16,0.22,0.46], glow:[2,8,26]},
-                    {name:"Golden hour", dot:"#e8b14a", mul:[1,0.79,0.44], glow:[40,22,0]},
-                    {name:"Sunset", dot:"#d9542f", mul:[1,0.86,0.77], glow:[16,3,0]},
-                    {name:"Bright white", dot:"#ffffff", mul:[1,1,1], glow:[72,72,72]} ],
-          clock:{ painter:"That's Hopper's time!", shade:"The roof shades the wall." }, mark:"7 A.M.",
-          // the wall and the door frame as they would look in full sun (Hopper's painted shadows taken out)
-          overlays:[ {src:"images/seven-am-sunlit.webp", x:0.444824, y:0.214426, w:0.373047, h:0.307541} ],
-          // the walls under the roof. line rows: [x, where the roof's shade starts, Hopper's shade line, how deep the shade runs where it's level]
-          porch:{ zone:{x:0.44, y:0.196, w:0.445, h:0.714}, mask:"images/seven-am-porch-mask.png", color:"rgb(81,127,147)",
-            surfaces:[
-              { area:[[0.44,0.19],[0.62,0.19],[0.62,0.669],[0.5115,0.669],[0.5115,0.8],[0.44,0.8]],
-                line:[[0.4412,0.2685,0.2685,0.0803],[0.4465,0.2673,0.2727,0.0803],[0.47,0.262,0.281,0.0803],[0.5,0.2552,0.2916,0.0803],[0.53,0.2485,0.3035,0.0803],[0.555,0.2429,0.3151,0.0803],[0.567,0.2402,0.3187,0.0803],[0.592,0.2346,0.317,0.0824],[0.598,0.2332,0.3194,0.0862],[0.618,0.2287,0.3297,0.101]] },
-              { area:[[0.5115,0.669],[0.7745,0.669],[0.7745,0.81],[0.5115,0.81]],
-                line:[[0.5115,0.2527,0.2977,0.045],[0.618,0.2287,0.2737,0.045],[0.668,0.2195,0.2645,0.045],[0.702,0.214,0.259,0.045],[0.7745,0.2165,0.2615,0.045]] },
-              { area:[[0.7745,0.19],[0.89,0.19],[0.89,0.91],[0.7745,0.91]],
-                line:[[0.7745,0.2165,0.2789,0.0624],[0.795,0.2165,0.2858,0.0693],[0.816,0.2165,0.2949,0.0784],[0.8815,0.2165,0.2949,0.0784]] } ],
-            // the clock's shadow: Hopper's own shadow shape, on the first surface (the wall)
-            casts:[ { on:0, cx:0.5264, dy:0.0157, color:"rgb(117,163,182)",
-                      shape:[[0.5503,0.3718],[0.5391,0.3744],[0.5308,0.3895],[0.5283,0.398],[0.5288,0.4295],[0.5322,0.4341],[0.5366,0.4446],[0.5386,0.4459],[0.5396,0.4734],[0.541,0.4748],[0.541,0.4813],[0.5386,0.4826],[0.5391,0.4898],[0.5381,0.4905],[0.5381,0.4977],[0.5371,0.501],[0.5352,0.5016],[0.5352,0.5043],[0.5322,0.5049],[0.5322,0.5062],[0.5386,0.5108],[0.54,0.5141],[0.5425,0.5148],[0.5449,0.5134],[0.5459,0.5108],[0.5508,0.5102],[0.5537,0.5075],[0.5562,0.4918],[0.5562,0.482],[0.5576,0.4767],[0.5581,0.4649],[0.5625,0.4643],[0.563,0.4662],[0.5679,0.4656],[0.5698,0.463],[0.5752,0.4597],[0.5776,0.4557],[0.584,0.4511],[0.585,0.4479],[0.5874,0.4452],[0.5864,0.4118],[0.5757,0.3869],[0.5698,0.381],[0.564,0.3803]] } ] } },
-        title:"Telling time with light", body:"Hopper gives you three clues that it's early morning: the clock, the long slanted shadows, and the cool, pale light. Only a low sun can slip in under the roof and light up the wall inside. By the middle of the day, the whole window is in the shade. At the end of the day the sun is low again, but then the light turns warm and golden."}
-    ],
-    done:[
-      "Edward Hopper painted Seven A.M. in 1948. His wife, Josephine, wrote in her diary that he finished it in just sixteen days, which was very fast for him.",
-      "Like Early Sunday Morning, this painting has no people in it. Hopper liked painting places in that quiet moment just before the day begins, when everything seems to be waiting.",
-      "When you see it at the Whitney, find the clock first and check the time. Then see if you can find Early Sunday Morning nearby, and compare: which street feels sleepier?"
-    ]
-  },
-  {
     id:"johns", museum:"whitney", title:"Three Flags", artist:"Jasper Johns",
-    role:"The Look-Again",
     card:"A flag you've seen a thousand times, stacked up three times over.",
     subtitle:"You know this flag. But have you ever really looked at it?",
     alt:"Three Flags by Jasper Johns: three American flags stacked on top of each other, each one smaller and closer than the last",
@@ -647,7 +562,6 @@ window.WORKS = [
   },
   {
     id:"okeeffe", museum:"whitney", title:"Music, Pink and Blue No. 2", artist:"Georgia O'Keeffe",
-    role:"The Color Cloud",
     card:"Soft breathing curves & visual music.",
     subtitle:"No people, no places. Just color, curving like music.",
     alt:"Music, Pink and Blue No. 2 by Georgia O'Keeffe: soft pink, purple and orange curves fold around a deep blue shape",
@@ -708,8 +622,84 @@ window.WORKS = [
     ]
   },
   {
+    id:"sloan", museum:"whitney", title:"Backyards, Greenwich Village", artist:"John Sloan",
+    card:"A snowman, two cats, and laundry flapping in the cold.",
+    subtitle:"A snowy backyard in New York, seen from a window.",
+    alt:"Backyards, Greenwich Village by John Sloan: children build a snowman in a snowy backyard under clotheslines, while two cats play and a girl watches from a window",
+    meet:"John Sloan started out drawing pictures for newspapers, so he learned to sketch quickly and to notice everything. Then he moved to New York City and painted everyday life there: streets, rooftops, laundry lines and neighbors.",
+    intro:"You've felt the cold, bright afternoon. Now let's find everyone who's out in the snow.",
+    src:"images/backyards-greenwich-village.jpg", tiles:"images/backyards-greenwich-village.jpg",
+    music:"audio/traumerei.mp3",
+    prompts:[
+      "Just look. It snowed in the city! Feel how cold and bright it is.",
+      "Look at all the laundry hanging on the lines. Is it blowing in the wind?",
+      "Someone is having fun out there. Find them, and see what they're making.",
+      "Find the animals. What are they up to?",
+      "If you could go out and play here, what would you do first?"
+    ],
+    stops:[
+      {find:"Can you find two kids building a snowman?", cx:0.12, cy:0.53, box:{x:0.02, y:0.43, w:0.21, h:0.2}, title:"The snowman", body:"Two kids in warm coats and hats are finishing their snowman, one reaching up to give him a stick arm. They're far away and small, but they're the happiest part of the whole backyard."},
+      {find:"Can you find a black cat leaping through the snow?", cx:0.33, cy:0.66, box:{x:0.28, y:0.57, w:0.13, h:0.2}, title:"The leaping cat", body:"A black cat bounds across the snow, leaving a trail of little pawprints behind it. Can you follow its tracks back to where it started? Sloan caught it in mid-jump, like a snapshot."},
+      {find:"Can you find another cat sitting on the fence?", cx:0.51, cy:0.89, box:{x:0.45, y:0.82, w:0.13, h:0.14}, title:"The watching cat", body:"This black-and-white cat isn't jumping anywhere. It's curled up on the fence, keeping its paws out of the snow and watching the other cat play. Two cats, two very different ideas about snow!"},
+      {find:"Can you find a girl watching from a window?", cx:0.97, cy:0.37, box:{x:0.93, y:0.29, w:0.07, h:0.15}, title:"Watching from inside", body:"At the very edge, a girl with a bow in her hair peeks out of a window, smiling. Maybe she wishes she were outside too. Sloan painted this scene by watching his neighbors from his own window."},
+      {find:"Can you find one red shirt hanging on the line?", cx:0.645, cy:0.17, box:{x:0.62, y:0.12, w:0.05, h:0.1}, title:"Laundry day", body:"Among all the white sheets and shirts, one red one hangs on the line. People in the city hung their washing between the buildings to dry, even in winter. Sloan thought everyday things like laundry were worth painting."},
+      {find:"Can you find where the painter signed his name?", cx:0.08, cy:0.95, box:{x:0.02, y:0.92, w:0.12, h:0.07}, title:"John Sloan, '14", body:"Down in the corner it says John Sloan, and under it, 14, for 1914. That's more than a hundred years ago, but kids building snowmen and cats in the snow look almost exactly the same today."},
+      {find:"What color is a shadow on snow? Look closely at Sloan's snow. Then squirt some paints onto your palette, smear them together, tap your mix to pick it, and paint a shadow on the snow.", cx:0.51, cy:0.63, box:{x:0.3, y:0.48, w:0.42, h:0.3},
+        paint:{ look:"oil", check:"snowShadow", brushes:[0.015, 0.035, 0.065], brush:1,
+          palette:{ tubes:[{name:"White", hex:"#f7f4ec"}, {name:"Black", hex:"#22232a"}, {name:"Blue", hex:"#2f4fa8"}, {name:"Red", hex:"#b8343c"}] },
+          say:{ good:"Yes! You mixed a blue-violet shadow, just like Sloan's.",
+                gray:"That's a gray shadow. Look again at Sloan's snow: his shadows aren't gray. Try mixing blue into your white instead of black.",
+                dark:"That shadow is very dark. Sloan's snow shadows are light, because snow bounces light all around. Try mixing in more white.",
+                warm:"Look again at Sloan's snow shadows. Are they warm or cool? Try mixing in some blue.",
+                more:"Mix a color on your palette, then paint a shadow on the snow." } },
+        title:"Blue snow shadows", body:"Look closely at Sloan's snow: the shadows aren't gray at all. They're blue and violet! On a sunny day, a shadow on snow isn't lit by the sun, only by the blue sky, so it really does look blue. Sloan mixed white with blue and a touch of red to paint what he saw."}
+    ],
+    done:[
+      "John Sloan lived in Greenwich Village, a neighborhood in New York. He made sketches from the window of his apartment on West 4th Street, then turned them into this painting in 1914.",
+      "Sloan said he found 'beauty in commonplace things and people.' Back then, many art teachers thought painters should paint grand, important subjects, not laundry and alley cats. Sloan painted them anyway.",
+      "Greenwich Village is right next to the Whitney's neighborhood. In fact, the Whitney itself first opened in Greenwich Village. When you see the painting, find the snowman, the leaping cat, and the girl in the window."
+    ]
+  },
+  {
+    id:"motley", museum:"whitney", title:"Gettin' Religion", artist:"Archibald J. Motley Jr.",
+    card:"A blue night, a brass band, and a whole street dancing.",
+    subtitle:"It's night, the band is playing, and everybody's out.",
+    alt:"Gettin' Religion by Archibald J. Motley Jr.: a crowded street at night in deep blue light, with brass musicians, dancers, and neighbors watching from porches and windows",
+    meet:"Archibald Motley Jr. was born in New Orleans and grew up in Chicago, where he went to art school. He loved jazz and city nights, and he painted the people of his city's Black neighborhoods having a good time.",
+    intro:"You've soaked up the whole noisy night. Now let's find the people and the tiny details hiding in the blue.",
+    src:"images/gettin-religion.jpg", tiles:"images/gettin-religion.jpg",
+    music:"audio/canal-street-blues.mp3",
+    prompts:[
+      "Just look. It's nighttime, and the whole street is full of people. Can you almost hear it?",
+      "Everything is blue and purple, like the night is glowing. Where is the brightest light?",
+      "Find someone making music. What instrument are they playing?",
+      "Find someone dancing, someone walking, and someone just watching. Is everyone here for the same reason?",
+      "If you could step into this painting, what would you do first?"
+    ],
+    stops:[
+      {find:"Can you find the glowing streetlamp?", cx:0.63, cy:0.06, box:{x:0.58, y:0.0, w:0.1, h:0.13}, title:"The streetlamp", body:"The streetlamp glows like a little moon, and the whole street is bathed in its blue light. Motley was famous for his night scenes, painted in deep blues and purples, so the darkness feels warm and alive instead of scary."},
+      {find:"Can you find someone playing a shiny trumpet?", cx:0.37, cy:0.48, box:{x:0.3, y:0.42, w:0.14, h:0.14}, title:"The trumpet", body:"Here's a man blowing hard on his trumpet, cheeks full of air. A brass band is marching right down the middle of the street, and the music pulls everyone along with it."},
+      {find:"Can you find a tambourine?", cx:0.59, cy:0.71, box:{x:0.54, y:0.67, w:0.1, h:0.08}, title:"Shake, shake", body:"Someone is holding a tambourine, ready to shake it in time with the band. Look how many ways people make music here: trumpets, a trombone, a tambourine, and voices."},
+      {find:"Can you find a little dog trotting through the crowd?", cx:0.57, cy:0.95, box:{x:0.51, y:0.9, w:0.12, h:0.1}, title:"The little dog", body:"Down at everyone's feet, a small white dog trots along on a leash. Even the dog came out tonight! Motley packed the street so full that you could look for a long time and still find someone new."},
+      {find:"Can you find a child sitting on the porch steps?", cx:0.54, cy:0.46, box:{x:0.51, y:0.41, w:0.06, h:0.1}, title:"Front-row seat", body:"A child sits on the porch steps, watching everything go by. Up on the porch, a woman leans on the railing to watch too. Porches and steps are the best seats in the house when the street turns into a party."},
+      {find:"Look up at the tall building. Can you find people watching from the windows?", cx:0.86, cy:0.2, box:{x:0.73, y:0.0, w:0.27, h:0.4}, title:"Faces in the windows", body:"High in the windows, neighbors look down at the parade below. Some people join the crowd, and some watch from upstairs. Motley painted everyone, so the whole neighborhood is part of the picture."},
+      {find:"If you could step into this street, who would you be? Draw a circle around that person.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"any", start:"Draw a circle around the person you'd be.", say:{ small:"Draw a bigger circle, all the way around!" } },
+        title:"That's you!", body:"Look closely at your person. Are they playing, dancing, walking, or just watching? What do you think they can hear right now? Everyone on this street has their own reason for being out tonight."},
+      {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.975, box:{x:0.84, y:0.95, w:0.16, h:0.05}, areas:[{x:0.84, y:0.95, w:0.16, h:0.05}], title:"A. J. Motley Jr., 1948", body:"Motley signed his name in red, right on the street. He painted Bronzeville, the Black neighborhood on Chicago's South Side, where he loved to walk at night and watch the music, the dancing and the neighbors on their porches."},
+      {find:"We took Motley's night away! Drag your finger around the color wheel to bring the night back. Is it black? Tap Compare to check it against Motley's.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // filter: the painting's overall color (its average, scaled so the brightest channel is 1)
+        night:{ filter:[0.406, 0.363, 1.0], real:"Motley's" },
+        title:"Night is blue", body:"To take the night away, we took out blue, not black! Motley didn't paint the night black. Black would hide everyone and make the street gloomy. Instead he washed the whole scene in deep blue, so it feels like night but you can still see every dancer. And next to all that cool blue, the red dresses, the yellow windows and the glowing lamp shine even brighter."}
+    ],
+    done:[
+      "Archibald Motley Jr. painted city life in Chicago, especially Bronzeville, the Black neighborhood on the South Side, at night: the music, the dancing, the fancy clothes, and the neighbors talking on their porches.",
+      "He loved to fill a painting with people, each one doing something different, and to bathe the whole scene in deep, glowing blue. He painted Gettin' Religion in 1948.",
+      "Here's a fun connection: the Whitney got this painting in 2016 by trading in some works left to the museum by Josephine Hopper, Edward Hopper's wife. When you see it, find the streetlamp, the trumpet, the little dog, and the faces in the windows."
+    ]
+  },
+  {
     id:"stella", museum:"whitney", title:"The Brooklyn Bridge", artist:"Joseph Stella",
-    role:"The Grand Finale",
     card:"Giant glowing castle arches & silver harp strings.",
     subtitle:"A bridge so big and bright it feels like a cathedral.",
     alt:"The Brooklyn Bridge: Variation on an Old Theme by Joseph Stella: the bridge's pointed arches and curving cables glow against a city at night",
@@ -745,7 +735,7 @@ window.WORKS = [
   },
   {
     id:"calder", museum:"whitney", onView:false, title:"Calder's Circus", artist:"Alexander Calder",
-    role:"The Hook", kind:"sculpture",
+    kind:"sculpture",
     card:"Real miniature toys & recycled creatures.",
     subtitle:"A whole circus small enough to pack in a suitcase.",
     alt:"Calder's Circus by Alexander Calder: tiny wire and cloth performers around a little circus ring",
@@ -802,7 +792,6 @@ window.WORKS = [
   },
   {
     id:"pippin", museum:"whitney", onView:false, title:"The Buffalo Hunt", artist:"Horace Pippin",
-    role:"The Winter Action",
     card:"Charging herds & snow pillows on branches.",
     subtitle:"A snowstorm, a dark forest, and something big on the run.",
     alt:"The Buffalo Hunt by Horace Pippin: dark buffalo charge through deep snow beside a bare tree in a blizzard",
@@ -840,7 +829,6 @@ window.WORKS = [
   },
   {
     id:"manray", museum:"whitney", onView:false, title:"La Fortune", artist:"Man Ray",
-    role:"The Dream Riddle",
     card:"A giant green billiard table in the desert.",
     subtitle:"Something is very strange here. Can you figure out what?",
     alt:"La Fortune by Man Ray: a long green billiard table stretches across a desert under brightly colored clouds",
