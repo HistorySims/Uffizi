@@ -9,13 +9,13 @@ window.MUSEUMS = [
   {
     id:"whitney", name:"The Whitney", city:"New York",
     card:"A brass band at night, a sleepy street, a counter full of pie, and a glowing bridge.",
-    intro:"American art from the last hundred years. Follow the numbers for the whole visit, from the street band to the bridge, or pick any one.",
+    intro:"American art from the last hundred years. Pick one to look at slowly.",
     cover:"images/early-sunday-morning.jpg"
   },
   {
     // a special exhibit: American Stories from Sargent to O'Keeffe (works on loan from the Newark Museum of Art)
     id:"bruce", name:"The Bruce", city:"Greenwich, Connecticut",
-    card:"American Stories from Sargent to O'Keeffe: two bold portraits, an arch in Rome and a square in Paris.",
+    card:"American Stories from Sargent to O'Keeffe: two bold portraits, an arch in Rome, a square in Paris, a mountain lake and a giant flower.",
     intro:"A special exhibit of American art, on loan from the Newark Museum of Art. It's at the Bruce until October 10, 2027.",
     cover:"images/mrs-charles-thursby.jpg", coverPos:"50% 26%"
   }
@@ -281,47 +281,7 @@ window.WORKS = [
 
   /* ---------- The Whitney, New York: in visit order (works off view are listed after) ---------- */
   {
-    id:"motley", museum:"whitney", title:"Gettin' Religion", artist:"Archibald J. Motley Jr.",
-    role:"The Hook",
-    card:"A blue night, a brass band, and a whole street dancing.",
-    subtitle:"It's night, the band is playing, and everybody's out.",
-    alt:"Gettin' Religion by Archibald J. Motley Jr.: a crowded street at night in deep blue light, with brass musicians, dancers, and neighbors watching from porches and windows",
-    meet:"Archibald Motley Jr. was born in New Orleans and grew up in Chicago, where he went to art school. He loved jazz and city nights, and he painted the people of his city's Black neighborhoods having a good time.",
-    intro:"You've soaked up the whole noisy night. Now let's find the people and the tiny details hiding in the blue.",
-    src:"images/gettin-religion.jpg", tiles:"images/gettin-religion.jpg",
-    music:"audio/canal-street-blues.mp3",
-    prompts:[
-      "Just look. It's nighttime, and the whole street is full of people. Can you almost hear it?",
-      "Everything is blue and purple, like the night is glowing. Where is the brightest light?",
-      "Find someone making music. What instrument are they playing?",
-      "Find someone dancing, someone walking, and someone just watching. Is everyone here for the same reason?",
-      "If you could step into this painting, what would you do first?"
-    ],
-    stops:[
-      {find:"Can you find the glowing streetlamp?", cx:0.63, cy:0.06, box:{x:0.58, y:0.0, w:0.1, h:0.13}, title:"The streetlamp", body:"The streetlamp glows like a little moon, and the whole street is bathed in its blue light. Motley was famous for his night scenes, painted in deep blues and purples, so the darkness feels warm and alive instead of scary."},
-      {find:"Can you find someone playing a shiny trumpet?", cx:0.37, cy:0.48, box:{x:0.3, y:0.42, w:0.14, h:0.14}, title:"The trumpet", body:"Here's a man blowing hard on his trumpet, cheeks full of air. A brass band is marching right down the middle of the street, and the music pulls everyone along with it."},
-      {find:"Can you find a tambourine?", cx:0.59, cy:0.71, box:{x:0.54, y:0.67, w:0.1, h:0.08}, title:"Shake, shake", body:"Someone is holding a tambourine, ready to shake it in time with the band. Look how many ways people make music here: trumpets, a trombone, a tambourine, and voices."},
-      {find:"Can you find a little dog trotting through the crowd?", cx:0.57, cy:0.95, box:{x:0.51, y:0.9, w:0.12, h:0.1}, title:"The little dog", body:"Down at everyone's feet, a small white dog trots along on a leash. Even the dog came out tonight! Motley packed the street so full that you could look for a long time and still find someone new."},
-      {find:"Can you find a child sitting on the porch steps?", cx:0.54, cy:0.46, box:{x:0.51, y:0.41, w:0.06, h:0.1}, title:"Front-row seat", body:"A child sits on the porch steps, watching everything go by. Up on the porch, a woman leans on the railing to watch too. Porches and steps are the best seats in the house when the street turns into a party."},
-      {find:"Look up at the tall building. Can you find people watching from the windows?", cx:0.86, cy:0.2, box:{x:0.73, y:0.0, w:0.27, h:0.4}, title:"Faces in the windows", body:"High in the windows, neighbors look down at the parade below. Some people join the crowd, and some watch from upstairs. Motley painted everyone, so the whole neighborhood is part of the picture."},
-      {find:"If you could step into this street, who would you be? Draw a circle around that person.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"any", start:"Draw a circle around the person you'd be.", say:{ small:"Draw a bigger circle, all the way around!" } },
-        title:"That's you!", body:"Look closely at your person. Are they playing, dancing, walking, or just watching? What do you think they can hear right now? Everyone on this street has their own reason for being out tonight."},
-      {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.975, box:{x:0.84, y:0.95, w:0.16, h:0.05}, areas:[{x:0.84, y:0.95, w:0.16, h:0.05}], title:"A. J. Motley Jr., 1948", body:"Motley signed his name in red, right on the street. He painted Bronzeville, the Black neighborhood on Chicago's South Side, where he loved to walk at night and watch the music, the dancing and the neighbors on their porches."},
-      {find:"We took Motley's night away! Drag your finger around the color wheel to bring the night back. Is it black? Tap Compare to check it against Motley's.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // filter: the painting's overall color (its average, scaled so the brightest channel is 1)
-        night:{ filter:[0.406, 0.363, 1.0], real:"Motley's" },
-        title:"Night is blue", body:"To take the night away, we took out blue, not black! Motley didn't paint the night black. Black would hide everyone and make the street gloomy. Instead he washed the whole scene in deep blue, so it feels like night but you can still see every dancer. And next to all that cool blue, the red dresses, the yellow windows and the glowing lamp shine even brighter."}
-    ],
-    done:[
-      "Archibald Motley Jr. painted city life in Chicago, especially Bronzeville, the Black neighborhood on the South Side, at night: the music, the dancing, the fancy clothes, and the neighbors talking on their porches.",
-      "He loved to fill a painting with people, each one doing something different, and to bathe the whole scene in deep, glowing blue. He painted Gettin' Religion in 1948.",
-      "Here's a fun connection: the Whitney got this painting in 2016 by trading in some works left to the museum by Josephine Hopper, Edward Hopper's wife. When you see it, find the streetlamp, the trumpet, the little dog, and the faces in the windows."
-    ]
-  },
-  {
     id:"sevenam", museum:"whitney", title:"Seven A.M.", artist:"Edward Hopper",
-    role:"The Wake-Up",
     card:"A shop at dawn, a clock on the wall, and nobody there yet.",
     subtitle:"Early light, an empty shop, and a clock that tells you the time.",
     alt:"Seven A.M. by Edward Hopper: a white corner shop with a clock and a few bottles in the window, next to a dark green wood, in early morning light",
@@ -374,8 +334,98 @@ window.WORKS = [
     ]
   },
   {
+    id:"stettheimer", museum:"whitney", title:"New York/Liberty", artist:"Florine Stettheimer",
+    card:"Lady Liberty, puffing boats & the carved eagle.",
+    subtitle:"New York is throwing a party, and everyone's invited.",
+    alt:"New York/Liberty by Florine Stettheimer: a golden Statue of Liberty, a harbor full of ships and flags, and the city skyline, in a frame topped by a carved eagle",
+    meet:"Florine Stettheimer was a painter and a poet who lived in New York City. She even designed the costumes and scenery for an opera! She hardly ever sold her paintings. She kept them for herself, her family and her friends.",
+    intro:"You've taken in the whole celebration. Now let's go and find the guests at this party.",
+    src:"images/new-york-liberty.jpg", tiles:"images/new-york-liberty.jpg",
+    music:"audio/stars-and-stripes.mp3",
+    prompts:[
+      "Just look. This is New York City, and it's having a party. Can you feel it?",
+      "Find the colors of the flag: red, white, and blue. How many places can you spot them?",
+      "Look at the water. What's floating on it? What's flying above it?",
+      "Look up at the tall buildings. Which one would you want to live at the top of?",
+      "If you were at this party, where would you want to stand?"
+    ],
+    stops:[
+      {find:"This painting is a party for America! Find the biggest flag, waving in the wind.", cx:0.65, cy:0.69, box:{x:0.52, y:0.62, w:0.26, h:0.15}, title:"Stars and stripes", body:"A giant American flag flaps over the battleship, so big it hangs right off the edge of the ship. Stettheimer painted this as World War I was ending, and the whole city was cheering."},
+      {find:"Ships dress up for parties too. Can you find a string of tiny party flags?", cx:0.64, cy:0.58, box:{x:0.52, y:0.54, w:0.24, h:0.08}, title:"Dressed for a party", body:"This gray warship is strung with a line of little colored flags, all the way up to the top of its mast. Sailors call that 'dressing ship,' and they do it to celebrate. Even the battleships came to the party."},
+      {find:"Every party needs a guest of honor. Can you find Lady Liberty, shining gold?", cx:0.275, cy:0.55, box:{x:0.2, y:0.4, w:0.15, h:0.28}, title:"The guest of honor", body:"The Statue of Liberty stands for freedom, and here she gets a party all her own. Stettheimer made her gold and built her up with thick paint so she pops right out of the picture, on a tall white base that says LIBERTY."},
+      {find:"The party is also for new inventions! Can you find an airplane in the sky?", cx:0.25, cy:0.29, box:{x:0.2, y:0.25, w:0.1, h:0.08}, title:"A brand-new flying machine", body:"An airplane zooms over the city. The first airplane had flown only fifteen years before this painting, so airplanes were still new and amazing. People came out just to watch them fly."},
+      {find:"Something else is floating in the sky, shaped like a giant cigar. Can you find it?", cx:0.74, cy:0.29, box:{x:0.68, y:0.26, w:0.12, h:0.06}, title:"An airship", body:"That long floating shape is an airship: a giant balloon with an engine, steered through the sky. In 1918 it was one of the newest, most exciting ways to fly."},
+      {find:"Find the tallest skyscraper in the city.", cx:0.39, cy:0.3, box:{x:0.32, y:0.18, w:0.3, h:0.3}, areas:[{x:0.36, y:0.19, w:0.05, h:0.27},{x:0.49, y:0.2, w:0.04, h:0.26}], focus:{x:0.32, y:0.18, w:0.3, h:0.3}, hint:"up in the middle, above the city", title:"Reaching for the sky", body:"In 1918, New York had the tallest buildings in the world. Steel frames and new electric elevators let builders stack floor on floor on floor. Stettheimer painted them shooting up like fireworks."},
+      {find:"Stettheimer's frame is part of the party. Try some other frames on her painting. Which one suits it best?", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        frames:{ real:"Stettheimer's", ask:"Does it suit the party?", wall:"images/frames/wall.jpg",
+          canvas:{x:0.16396, y:0.18311, w:0.67339, h:0.72412},
+          frames:[ {name:"Stettheimer's own", real:true, dot:"background:repeating-linear-gradient(45deg,#b8433a 0 4px,#efe6d2 4px 8px,#3d5878 8px 12px,#efe6d2 12px 16px);", say:"You picked Stettheimer's own frame, the one she made for this painting!"},
+                   {name:"Fancy gold", src:"images/frames/gold.webp", x:0.03058, y:0.08301, w:0.94014, h:0.92432, dot:"border:5px solid #c79a35;box-shadow:inset 0 0 0 2px #f5d77a;background:#e9e6df;"},
+                   {name:"Plain black", src:"images/frames/black.webp", x:0.11321, y:0.14502, w:0.77489, h:0.80029, dot:"border:3px solid #111;background:#e9e6df;"},
+                   {name:"Craftsman oak", src:"images/frames/oak.webp", x:0.03383, y:0.10742, w:0.93364, h:0.87549, dot:"border:5px solid #6e4524;background:#e9e6df;"},
+                   {name:"Thin silver", src:"images/frames/silver.webp", x:0.12362, y:0.15283, w:0.75407, h:0.78467, dot:"border:2px solid #c4c6c8;background:#e9e6df;"},
+                   {name:"No frame", dot:"border:1px dashed #9aa3ad;background:#e9e6df;"} ] },
+        title:"A frame for a party", body:"Stettheimer was painting a loud, happy celebration, so she designed a frame to join the fun: red, white and blue rope with tassels, and a golden eagle on top, like party decorations. Slide across to compare. A plain frame can make a painting feel calm. Hers makes it feel like a parade."}
+    ],
+    done:[
+      "Florine Stettheimer painted New York/Liberty in 1918 and 1919, just as a terrible world war was ending. The city was ready to celebrate, and so was she: flags, ships, airplanes, skyscrapers, and Lady Liberty in gold.",
+      "Stettheimer lived in New York with her mother and her sisters, and together they threw famous parties for artists, writers, and dancers. Her paintings often look like parties too: bright, busy, and full of fun little details.",
+      "The Whitney got this painting in 2017, so it's one of the newer arrivals at the museum. When you see it, find the flags, the airplane and the airship, then step back and look at the frame: the rope, the tassels and the carved eagle on top."
+    ]
+  },
+  {
+    id:"pelton", museum:"whitney", title:"Sea Change", artist:"Agnes Pelton",
+    card:"A glowing teardrop rising out of a soft green sea.",
+    subtitle:"A painting of change. What do you see?",
+    alt:"Sea Change by Agnes Pelton: a glowing white teardrop rises above soft mint-green waves under a deep blue sky",
+    meet:"Agnes Pelton grew up in Brooklyn, New York. Most painters of her time painted people and places. She painted glowing shapes that she saw in her imagination, and she liked to live in quiet places, far from the busy city.",
+    intro:"Now let's go looking for change.",
+    src:"images/sea-change.jpg", tiles:"images/sea-change.jpg",
+    music:"audio/danse-sacree-harp.mp3",
+    prompts:[
+      "Just take it in. Let your eyes wander all over the painting, slowly, without looking for anything.",
+      "Now, does it remind you of something? An ocean? A cloud? A storm? A desert? It could be more than one thing. It could be nothing at all.",
+      "This is a painting of change. It's called Sea Change, after a song in a play by William Shakespeare.",
+      "In the song, a spirit named Ariel sings about a sailor deep under the sea: “Of his bones are coral made; those are pearls that were his eyes. Nothing of him that doth fade, but doth suffer a sea-change into something rich and strange.”",
+      "Where can you see change? Look for something rising, opening, melting, or turning into something new."
+    ],
+    stops:[
+      {find:"Can you find the glowing white teardrop?", cx:0.25, cy:0.42, box:{x:0.18, y:0.32, w:0.13, h:0.24}, title:"The glow", body:"A soft white teardrop rises up, glowing like a lamp or a bubble or the moon. Pelton loved painting light that seems to shine from inside things, as if the painting were lit from within."},
+      {find:"Can you find a warm orange stripe near the bottom?", cx:0.5, cy:0.88, box:{x:0.05, y:0.82, w:0.9, h:0.12}, title:"A warm stripe", body:"Down at the bottom, layers of dark blue and green are crossed by a stripe of warm orange, like sunset glowing deep under the water. One warm color makes all the cool colors around it look even cooler."},
+      {find:"Follow the changes! Slide each bead along the curve it sits on, all the way to the other end.", cx:0.53, cy:0.7, box:{x:0.12, y:0.45, w:0.82, h:0.5},
+        // four curves traced over the painting: the pale curl by the teardrop, the big curve over the green form,
+        // the little hook below it, and the long edge of the dark green form
+        beads:{ r:0.017,
+          wires:[ {color:"#eef6ee", path:[[0.2069,0.7299],[0.1909,0.7393],[0.1744,0.7372],[0.1602,0.7281],[0.1482,0.7154],[0.1396,0.6949],[0.1394,0.6731],[0.1394,0.6482],[0.1406,0.6254],[0.1452,0.6015],[0.1543,0.5808],[0.166,0.5646],[0.1806,0.5526],[0.191,0.5385],[0.1971,0.5183],[0.208,0.5028],[0.2203,0.494]]},
+                  {color:"#7fdcb8", path:[[0.3078,0.643],[0.2945,0.6601],[0.279,0.6642],[0.2644,0.6541],[0.256,0.6363],[0.2506,0.6143],[0.2488,0.591],[0.2522,0.5699],[0.2608,0.5525],[0.2734,0.5363],[0.2896,0.5254],[0.3105,0.5244],[0.3287,0.5294],[0.3459,0.536],[0.3615,0.5437],[0.3761,0.5532],[0.3886,0.5648],[0.4015,0.5778],[0.4149,0.5933],[0.427,0.6112],[0.4395,0.6296],[0.4495,0.6492],[0.4588,0.6684],[0.4691,0.6841],[0.4711,0.6861]]},
+                  {color:"#26a08c", path:[[0.278,0.7736],[0.2644,0.7646],[0.251,0.7541],[0.237,0.7388],[0.2345,0.7157],[0.2496,0.7072],[0.2651,0.7169],[0.2762,0.731],[0.29,0.7395],[0.3054,0.7486],[0.3207,0.7586],[0.3354,0.7652],[0.3534,0.7688],[0.3684,0.7724],[0.3869,0.7753],[0.3911,0.7755]]},
+                  {color:"#2f6e58", path:[[0.5123,0.8815],[0.4968,0.8786],[0.4805,0.8728],[0.4673,0.8622],[0.4575,0.8426],[0.459,0.8196],[0.4669,0.8004],[0.4813,0.7875],[0.496,0.7801],[0.5131,0.7777],[0.5302,0.7772],[0.5459,0.7785],[0.5628,0.7799],[0.578,0.7774],[0.5957,0.7781],[0.6135,0.7814],[0.6292,0.7844],[0.6467,0.7886],[0.6641,0.7936],[0.6799,0.7999],[0.6972,0.8061],[0.7143,0.811],[0.7322,0.8157],[0.7502,0.8205],[0.7665,0.8267],[0.7814,0.8352],[0.7963,0.8436],[0.8113,0.8522],[0.8265,0.8605],[0.8404,0.8703],[0.8549,0.879],[0.87,0.8874],[0.8849,0.8961],[0.8994,0.9054],[0.9133,0.9149],[0.9186,0.9287]]} ],
+          start:"Slide each bead along its curve to the glowing end.", yay:"All the way along!" },
+        title:"Lines that keep moving", body:"Pelton's lines never sit still. They curl, loop and drift like seaweed swaying or smoke rising, so the whole painting seems to be changing as you look."},
+      {find:"A sea change is a total transformation: something old turns into something completely new. What looks old to you? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"keep", slot:"old", labels:{ old:"Old", new:"New" },
+          start:"Draw a circle around something that looks old.", say:{ small:"Draw a bigger circle, all the way around!" } },
+        title:"Your old", body:"There it goes, into the Old box. Now let's find the new."},
+      {find:"Now, what looks new? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"keep", slot:"new", labels:{ old:"Old", new:"New" },
+          start:"Draw a circle around something that looks new.", say:{ small:"Draw a bigger circle, all the way around!" } },
+        title:"Look at the transformation!", body:"Your old on one side, your new on the other. Everyone who looks at Sea Change finds a different old and a different new. There's no one right answer: each person sees the change in their own way."},
+      {find:"Pelton built up her glow in thin, see-through layers of color over a bright white ground, painting softly, \u201cwith the moth's wing.\u201d Brush very light coats over the white circle, again and again, and watch your color glow.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // coats: every crossing (even rubbing back and forth) is a new see-through coat that builds on the last
+        paint:{ look:"glaze", coats:true, blank:"#1f4c93", light:{ x:0.5, y:0.5, r:0.24 }, check:"layers", brushes:[0.05, 0.09, 0.15], brush:1,
+          colors:[{name:"Gold", hex:"#e8b83a"}, {name:"Mint", hex:"#5fd3a6"}, {name:"Sea green", hex:"#1f8f7e"}, {name:"Sky blue", hex:"#2f7fd8"}, {name:"Coral", hex:"#e8643a"}, {name:"Rose", hex:"#d8507a"}],
+          say:{ good:"See how it glows? The light goes through your thin layers and bounces off the white underneath.",
+                more:"Try brushing over the same spot again and again, and watch the color grow deeper!" } },
+        title:"Light, layer by layer", body:"Pelton didn't paint her glow all at once. She laid thin, see-through layers of color over a bright white ground. Light passes through the color, bounces off the white underneath and comes back out, so the painting seems lit from inside."}
+    ],
+    done:[
+      "Agnes Pelton painted Sea Change in 1931, while she was living near the ocean on Long Island, in a house made from an old windmill. The next year, she moved to the California desert.",
+      "She didn't paint things she saw with her eyes. She painted feelings and visions that came to her when she sat very still and quiet. She hoped her paintings would make people feel calm and full of light.",
+      "The words 'sea change' come from a play by Shakespeare, about something under the sea changing into something 'rich and strange.' When you see it at the Whitney, look for the change: what's old, what's new, and what's still on its way."
+    ]
+  },
+  {
     id:"hopper", museum:"whitney", title:"Early Sunday Morning", artist:"Edward Hopper",
-    role:"The Slow-Down",
     card:"Quiet sunlight & counting window blinds.",
     subtitle:"A whole city street, still asleep. Let's be quiet with it.",
     alt:"Early Sunday Morning by Edward Hopper: a row of red brick shops and apartments on an empty street in morning sun",
@@ -423,14 +473,13 @@ window.WORKS = [
   },
   {
     id:"thiebaud", museum:"whitney", title:"Pie Counter", artist:"Wayne Thiebaud",
-    role:"The Sensory Treat",
     card:"Bakery desserts & thick \"frosting\" paint.",
     subtitle:"Rows and rows of cake and pie. Look with your eyes, and your sweet tooth.",
     alt:"Pie Counter by Wayne Thiebaud: rows of cake and pie slices on white plates along a counter",
     meet:"Wayne Thiebaud lived in California. As a teenager he worked for a little while drawing cartoons at Walt Disney's studio! He became a painter and an art teacher, and he loved painting ordinary things like pies, cakes and gumball machines.",
     intro:"You've looked at every slice. Now let's find a few special ones, and look at how the paint itself is made like frosting.",
     src:"images/pie-counter.jpg", tiles:"images/pie-counter.jpg",
-    music:"audio/waltz-of-the-flowers.mp3",
+    music:"audio/sugar-plum.mp3",
     prompts:[
       "Just look. Rows and rows of cake and pie, all lined up and waiting for you.",
       "Which slice would you choose? Don't say it yet. Just pick it with your eyes.",
@@ -477,8 +526,103 @@ window.WORKS = [
     ]
   },
   {
+    id:"johns", museum:"whitney", title:"Three Flags", artist:"Jasper Johns",
+    card:"A flag you've seen a thousand times, stacked up three times over.",
+    subtitle:"You know this flag. But have you ever really looked at it?",
+    alt:"Three Flags by Jasper Johns: three American flags stacked on top of each other, each one smaller and closer than the last",
+    meet:"Jasper Johns grew up in South Carolina and moved to New York to be an artist. One night he dreamed that he painted a big American flag. The next morning he got up and started one! He painted this, his most surprising flag, in 1958.",
+    intro:"You've looked at the whole stack. Now let's look again, really closely, at something you thought you already knew.",
+    src:"images/three-flags.jpg", tiles:"images/three-flags.jpg",
+    music:"audio/ives-variations-america.mp3",
+    prompts:[
+      "Just look. You've seen this flag so many times. Is anything different about this one?",
+      "How many flags can you see? Count them slowly.",
+      "Which flag looks the closest to you? Which one looks farthest away?",
+      "Look at the paint. Is it smooth like a real flag, or bumpy and brushy?",
+      "Why do you think the artist painted the same flag three times?"
+    ],
+    stops:[
+      {find:"Can you find the smallest flag?", cx:0.503, cy:0.49, box:{x:0.238, y:0.236, w:0.53, h:0.511}, areas:[{x:0.238, y:0.236, w:0.53, h:0.511}], title:"The smallest is the closest", body:"Here's something surprising: the smallest flag actually sticks out the farthest toward you. Johns stacked three separate canvases, like steps, with the biggest at the back and the smallest in front. Usually far-away things look small. Here it's the opposite!"},
+      {find:"Can you find the middle-sized flag, peeking out around the smallest one?", cx:0.5, cy:0.79, box:{x:0.153, y:0.161, w:0.701, h:0.674}, areas:[{x:0.153, y:0.161, w:0.701, h:0.674}], exclude:[{x:0.238, y:0.236, w:0.53, h:0.511}], hint:"all around the edges of the smallest flag", title:"The middle flag", body:"All around the smallest flag you can see a border of the middle one, like a picture frame. Each flag is about one quarter smaller than the one behind it."},
+      {find:"Now find the biggest flag, all the way at the back.", cx:0.5, cy:0.9, box:{x:0.044, y:0.059, w:0.917, h:0.881}, areas:[{x:0.044, y:0.059, w:0.917, h:0.881}], exclude:[{x:0.153, y:0.161, w:0.701, h:0.674}], hint:"all around the outside edges", title:"Not fifty stars!", body:"Look at the biggest flag's stars. The top row has 8, and there are 6 rows. That's 48 stars, not 50! When Johns painted this in 1958, there were only 48 states. Alaska and Hawaii joined the next year, and the flag got more stars."},
+      {find:"Which brush did Johns use? Try different brushes and reds from his flag, and paint some strokes on the stripe.", cx:0.87, cy:0.38, box:{x:0.78, y:0.24, w:0.18, h:0.28},
+        paint:{ look:"wax", check:"shortBroad", brushes:[0.008, 0.02, 0.045, 0.08], brush:0,
+          colors:[{name:"Deep red", hex:"#b12a32"}, {name:"Red", hex:"#bc3737"}, {name:"Warm red", hex:"#c54940"}, {name:"Light red", hex:"#c95b49"}],
+          say:{ good:"Those look a lot like Johns's strokes! Short and broad, one dab next to another.",
+                notBroad:"Try the biggest brush! Johns's strokes are wide and chunky, not thin and careful.",
+                notShort:"Try short little dabs instead of long lines. That's how Johns had to paint.",
+                more:"Nice painting! Try a few more short, broad dabs and see how close you can get." } },
+        title:"Painting with wax", body:"Johns mixed his colors into warm, melted wax. Each stroke cooled and hardened in a few seconds, right where he put it. That's why his flag is covered in short, broad dabs, and why it looks bumpy and handmade up close."}
+    ],
+    done:[
+      "Jasper Johns said the flag was something people saw but didn't really look at. They knew it so well that they stopped noticing it. So he painted it in a way that makes you look again.",
+      "He painted with warm wax, so every stroke shows. And he stacked three flags so the smallest one pops out toward you, the opposite of what your eyes expect. When you see the real one, look at it from the side: it sticks out almost like a sculpture.",
+      "When you see it at the Whitney, count the flags, count the stars, and then walk to the side to see how far the little flag sticks out. Then try it at home: pick something you see every day, and look at it like it's brand new."
+    ]
+  },
+  {
+    id:"okeeffe", museum:"whitney", title:"Music, Pink and Blue No. 2", artist:"Georgia O'Keeffe",
+    card:"Soft breathing curves & visual music.",
+    subtitle:"No people, no places. Just color, curving like music.",
+    alt:"Music, Pink and Blue No. 2 by Georgia O'Keeffe: soft pink, purple and orange curves fold around a deep blue shape",
+    meet:"Georgia O'Keeffe grew up on a big farm in Wisconsin. When she was twelve, she told a friend she was going to be an artist, and she did it. She loved to look very, very closely at things, and to paint them big.",
+    intro:"You've let the colors move around you. Now let's find some of the different 'notes' in this painting.",
+    src:"images/music-pink-blue.jpg", tiles:"images/music-pink-blue.jpg",
+    music:"audio/the-swan-cello.mp3",
+    prompts:[
+      "Just look. You don't have to find anything. Let the colors float in front of you.",
+      "Breathe in slowly… and out. Do the curves seem to breathe with you?",
+      "If this painting were music, would it be loud or soft? Fast or slow?",
+      "Follow one curve with your eyes, all the way from where it starts to where it ends.",
+      "Does it remind you of anything? A flower, a shell, a cloud? There's no wrong answer."
+    ],
+    stops:[
+      {find:"Can you find the deep blue shape, like a doorway?", cx:0.66, cy:0.7, box:{x:0.47, y:0.43, w:0.36, h:0.57}, title:"The quiet center", body:"Everything in the painting curves around this deep blue shape. It could be the quiet middle of a song, the inside of a shell, or a window onto the sky. O'Keeffe never said exactly what it was. She wanted you to feel it."},
+      {find:"Follow O'Keeffe's curves! Slide each bead along its wire, all the way to the other end: the blue bead on the blue curve, the orange on the orange, the red on the red.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // three wires, each traced along the middle of one color band (blue: just inside the blue shape's edge; orange: the sloping orange stroke at the top)
+        beads:{ r:0.024,
+          wires:[ {color:"#1f7fc4", path:[[0.669,0.966],[0.632,0.899],[0.604,0.829],[0.584,0.757],[0.539,0.689],[0.506,0.622],[0.485,0.551],[0.49,0.479],[0.564,0.453],[0.642,0.488],[0.705,0.539],[0.749,0.604],[0.771,0.676],[0.792,0.748],[0.804,0.82],[0.811,0.897],[0.812,0.974],[0.812,0.99]]},
+                  {color:"#f2853f", path:[[0.231,0.018],[0.271,0.04],[0.305,0.068],[0.336,0.104],[0.362,0.137],[0.398,0.16],[0.43,0.189],[0.467,0.216],[0.508,0.236],[0.555,0.236],[0.604,0.237],[0.653,0.239],[0.7,0.241],[0.75,0.245],[0.793,0.268],[0.828,0.295],[0.869,0.316],[0.906,0.341],[0.94,0.368],[0.95,0.378]]},
+                  {color:"#d6332b", path:[[0.231,0.977],[0.213,0.905],[0.196,0.832],[0.183,0.757],[0.179,0.681],[0.193,0.606],[0.219,0.536],[0.263,0.474],[0.346,0.445],[0.417,0.398],[0.498,0.369],[0.585,0.373],[0.671,0.388],[0.758,0.42],[0.835,0.457],[0.899,0.51],[0.948,0.572],[0.959,0.596]]} ],
+          start:"Slide each bead along its curve to the glowing end.", yay:"All the way along!" },
+        title:"Follow the curve", body:"O'Keeffe's curves carry your eyes around the painting the way the wire carries the beads: up, over and down, smooth the whole way, without a single sharp corner."},
+      {find:"Where is there a lot of action? Draw a circle around a busy part of the painting.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"busy", start:"Draw a circle with your finger around a busy part.",
+          say:{ good:"Yes! Lots going on in there.", miss:"Hmm, that part looks pretty calm. Look for where lots of colors and lines squeeze together.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one busy part." } },
+        title:"Where the curves crowd together", body:"Here the bands squeeze close together: thin lines, deep purples, a bright red-orange edge. Lots of change in a small space feels busy and loud, like the fast part of a song."},
+      {find:"Now find a calm part. Draw a circle around a quiet place.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"calm", start:"Draw a circle with your finger around a calm part.",
+          say:{ good:"Ahh, nice and calm.", miss:"Hmm, there's a lot going on there. Look for a big, soft area of just one color.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one calm part." } },
+        title:"A quiet place", body:"Big, smooth areas of one soft color, like the pale blue on the left or the deep blue in the middle, feel calm and slow, like one long note held for a while. Music needs quiet parts too."},
+      {find:"Now play the painting! Touch a color and hold it to hear it hum. Slide across the stripes to strum them like harp strings. Try two fingers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // bands match the colors in the map (red value >> 5); notes are all from one D major pentatonic chord
+        play:{ map:"images/music-pink-blue-bands.png", start:"Touch a color and hold it.",
+          bands:[
+            {name:"Deep blue",   sound:"organ",   freq:146.83, glow:"#1aa7ff", ring:"#0a5f96", say:"Deep blue hums low and calm, like an organ."},
+            {name:"Deep purple", sound:"cello",   freq:110.00, glow:"#c2318f", ring:"#8a1f66", say:"Deep purple sings low, like a cello."},
+            {name:"Violet",      sound:"bassoon", freq:164.81, glow:"#c860d8", ring:"#8e3aa0", say:"Violet hums like a bassoon."},
+            {name:"Pink",        sound:"voice",   freq:369.99, glow:"#ff7fb6", ring:"#c23f7c", say:"Pink sounds like someone humming: oooh."},
+            {name:"Coral",       sound:"bell",    freq:440.00, glow:"#ff5a3c", ring:"#c9302c", say:"The coral line rings like a church bell."},
+            {name:"Mint",        sound:"violin",  freq:493.88, glow:"#4fe0b0", ring:"#1f9a74", say:"Mint green sings like a violin."},
+            {name:"Pale blue",   sound:"flute",   freq:739.99, glow:"#7fa8ff", ring:"#4466c4", say:"Pale blue floats like a flute."},
+            {name:"Cream",       sound:"chime",   freq:880.00, glow:"#ffd27a", ring:"#b8862a", say:"Cream is the quietest: a tiny glass chime."} ] },
+        title:"Colors you can hear", body:"When she was a young artist, O'Keeffe read a book by the painter Wassily Kandinsky. He believed colors have sounds: light blue like a flute, deep blue like a cello or an organ, green like a violin, violet like a bassoon, orange like a church bell. Look how the curves spread out from the blue, ring after ring, like ripples from a sound. You just turned her painting back into music."},
+      {find:"Now make your own! Draw with your finger. Your lines will come out curving and swooping, like O'Keeffe's.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        paint:{ look:"swoop", swoop:true, blank:"#f4eee4", check:"any", brushes:[0.025, 0.05, 0.09], brush:1,
+          colors:[{name:"Pink", hex:"#ef7fb0"}, {name:"Lavender", hex:"#a98ad6"}, {name:"Blue", hex:"#1f8ccb"}, {name:"Coral", hex:"#f06a52"}, {name:"Mint", hex:"#8fd8bf"}, {name:"Deep purple", hex:"#7d2f7a"}],
+          say:{ good:"Look at those swoops!" } },
+        title:"Your own music painting", body:"No people, no places: just color and curves, like O'Keeffe. Does yours feel loud or quiet? Fast or slow? Try peeking under to see hers next to it."}
+    ],
+    done:[
+      "This painting doesn't show a person or a place. Georgia O'Keeffe wanted to find out whether colors and shapes alone could make you feel something, the way music does without any words.",
+      "Once, in an art class, a teacher played music and asked everyone to draw what they heard. O'Keeffe never forgot it. She talked about 'the idea that music could be translated into something for the eye.' She painted this one in 1918, the year she moved to New York.",
+      "Later she became famous for giant flowers and the desert hills of New Mexico, but you can already see her soft, curving shapes here. When you see it at the Whitney, stand still, breathe slowly, and let your eyes follow the curves around the blue."
+    ]
+  },
+  {
     id:"sloan", museum:"whitney", title:"Backyards, Greenwich Village", artist:"John Sloan",
-    role:"The Winter Action",
     card:"A snowman, two cats, and laundry flapping in the cold.",
     subtitle:"A snowy backyard in New York, seen from a window.",
     alt:"Backyards, Greenwich Village by John Sloan: children build a snowman in a snowy backyard under clotheslines, while two cats play and a girl watches from a window",
@@ -517,144 +661,52 @@ window.WORKS = [
     ]
   },
   {
-    id:"pelton", museum:"whitney", title:"Sea Change", artist:"Agnes Pelton",
-    role:"The Color Cloud",
-    card:"A glowing teardrop rising out of a soft green sea.",
-    subtitle:"A painting of change. What do you see?",
-    alt:"Sea Change by Agnes Pelton: a glowing white teardrop rises above soft mint-green waves under a deep blue sky",
-    meet:"Agnes Pelton grew up in Brooklyn, New York. Most painters of her time painted people and places. She painted glowing shapes that she saw in her imagination, and she liked to live in quiet places, far from the busy city.",
-    intro:"Now let's go looking for change.",
-    src:"images/sea-change.jpg", tiles:"images/sea-change.jpg",
-    music:"audio/arabesque-harp.mp3",
+    id:"motley", museum:"whitney", title:"Gettin' Religion", artist:"Archibald J. Motley Jr.",
+    card:"A blue night, a brass band, and a whole street dancing.",
+    subtitle:"It's night, the band is playing, and everybody's out.",
+    alt:"Gettin' Religion by Archibald J. Motley Jr.: a crowded street at night in deep blue light, with brass musicians, dancers, and neighbors watching from porches and windows",
+    meet:"Archibald Motley Jr. was born in New Orleans and grew up in Chicago, where he went to art school. He loved jazz and city nights, and he painted the people of his city's Black neighborhoods having a good time.",
+    intro:"You've soaked up the whole noisy night. Now let's find the people and the tiny details hiding in the blue.",
+    src:"images/gettin-religion.jpg", tiles:"images/gettin-religion.jpg",
+    music:"audio/canal-street-blues.mp3",
     prompts:[
-      "Just take it in. Let your eyes wander all over the painting, slowly, without looking for anything.",
-      "Now, does it remind you of something? An ocean? A cloud? A storm? A desert? It could be more than one thing. It could be nothing at all.",
-      "This is a painting of change. It's called Sea Change, after a song in a play by William Shakespeare.",
-      "In the song, a spirit named Ariel sings about a sailor deep under the sea: “Of his bones are coral made; those are pearls that were his eyes. Nothing of him that doth fade, but doth suffer a sea-change into something rich and strange.”",
-      "Where can you see change? Look for something rising, opening, melting, or turning into something new."
+      "Just look. It's nighttime, and the whole street is full of people. Can you almost hear it?",
+      "Everything is blue and purple, like the night is glowing. Where is the brightest light?",
+      "Find someone making music. What instrument are they playing?",
+      "Find someone dancing, someone walking, and someone just watching. Is everyone here for the same reason?",
+      "If you could step into this painting, what would you do first?"
     ],
     stops:[
-      {find:"Can you find the glowing white teardrop?", cx:0.25, cy:0.42, box:{x:0.18, y:0.32, w:0.13, h:0.24}, title:"The glow", body:"A soft white teardrop rises up, glowing like a lamp or a bubble or the moon. Pelton loved painting light that seems to shine from inside things, as if the painting were lit from within."},
-      {find:"Can you find a warm orange stripe near the bottom?", cx:0.5, cy:0.88, box:{x:0.05, y:0.82, w:0.9, h:0.12}, title:"A warm stripe", body:"Down at the bottom, layers of dark blue and green are crossed by a stripe of warm orange, like sunset glowing deep under the water. One warm color makes all the cool colors around it look even cooler."},
-      {find:"Follow the changes! Slide each bead along the curve it sits on, all the way to the other end.", cx:0.53, cy:0.7, box:{x:0.12, y:0.45, w:0.82, h:0.5},
-        // four curves traced over the painting: the pale curl by the teardrop, the big curve over the green form,
-        // the little hook below it, and the long edge of the dark green form
-        beads:{ r:0.017,
-          wires:[ {color:"#eef6ee", path:[[0.2069,0.7299],[0.1909,0.7393],[0.1744,0.7372],[0.1602,0.7281],[0.1482,0.7154],[0.1396,0.6949],[0.1394,0.6731],[0.1394,0.6482],[0.1406,0.6254],[0.1452,0.6015],[0.1543,0.5808],[0.166,0.5646],[0.1806,0.5526],[0.191,0.5385],[0.1971,0.5183],[0.208,0.5028],[0.2203,0.494]]},
-                  {color:"#7fdcb8", path:[[0.3078,0.643],[0.2945,0.6601],[0.279,0.6642],[0.2644,0.6541],[0.256,0.6363],[0.2506,0.6143],[0.2488,0.591],[0.2522,0.5699],[0.2608,0.5525],[0.2734,0.5363],[0.2896,0.5254],[0.3105,0.5244],[0.3287,0.5294],[0.3459,0.536],[0.3615,0.5437],[0.3761,0.5532],[0.3886,0.5648],[0.4015,0.5778],[0.4149,0.5933],[0.427,0.6112],[0.4395,0.6296],[0.4495,0.6492],[0.4588,0.6684],[0.4691,0.6841],[0.4711,0.6861]]},
-                  {color:"#26a08c", path:[[0.278,0.7736],[0.2644,0.7646],[0.251,0.7541],[0.237,0.7388],[0.2345,0.7157],[0.2496,0.7072],[0.2651,0.7169],[0.2762,0.731],[0.29,0.7395],[0.3054,0.7486],[0.3207,0.7586],[0.3354,0.7652],[0.3534,0.7688],[0.3684,0.7724],[0.3869,0.7753],[0.3911,0.7755]]},
-                  {color:"#2f6e58", path:[[0.5123,0.8815],[0.4968,0.8786],[0.4805,0.8728],[0.4673,0.8622],[0.4575,0.8426],[0.459,0.8196],[0.4669,0.8004],[0.4813,0.7875],[0.496,0.7801],[0.5131,0.7777],[0.5302,0.7772],[0.5459,0.7785],[0.5628,0.7799],[0.578,0.7774],[0.5957,0.7781],[0.6135,0.7814],[0.6292,0.7844],[0.6467,0.7886],[0.6641,0.7936],[0.6799,0.7999],[0.6972,0.8061],[0.7143,0.811],[0.7322,0.8157],[0.7502,0.8205],[0.7665,0.8267],[0.7814,0.8352],[0.7963,0.8436],[0.8113,0.8522],[0.8265,0.8605],[0.8404,0.8703],[0.8549,0.879],[0.87,0.8874],[0.8849,0.8961],[0.8994,0.9054],[0.9133,0.9149],[0.9186,0.9287]]} ],
-          start:"Slide each bead along its curve to the glowing end.", yay:"All the way along!" },
-        title:"Lines that keep moving", body:"Pelton's lines never sit still. They curl, loop and drift like seaweed swaying or smoke rising, so the whole painting seems to be changing as you look."},
-      {find:"A sea change is a total transformation: something old turns into something completely new. What looks old to you? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"keep", slot:"old", labels:{ old:"Old", new:"New" },
-          start:"Draw a circle around something that looks old.", say:{ small:"Draw a bigger circle, all the way around!" } },
-        title:"Your old", body:"There it goes, into the Old box. Now let's find the new."},
-      {find:"Now, what looks new? Draw a circle around it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"keep", slot:"new", labels:{ old:"Old", new:"New" },
-          start:"Draw a circle around something that looks new.", say:{ small:"Draw a bigger circle, all the way around!" } },
-        title:"Look at the transformation!", body:"Your old on one side, your new on the other. Everyone who looks at Sea Change finds a different old and a different new. There's no one right answer: each person sees the change in their own way."},
-      {find:"Pelton built up her glow in thin, see-through layers of color over a bright white ground, painting softly, \u201cwith the moth's wing.\u201d Brush very light coats over the white circle, again and again, and watch your color glow.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // coats: every crossing (even rubbing back and forth) is a new see-through coat that builds on the last
-        paint:{ look:"glaze", coats:true, blank:"#1f4c93", light:{ x:0.5, y:0.5, r:0.24 }, check:"layers", brushes:[0.05, 0.09, 0.15], brush:1,
-          colors:[{name:"Gold", hex:"#e8b83a"}, {name:"Mint", hex:"#5fd3a6"}, {name:"Sea green", hex:"#1f8f7e"}, {name:"Sky blue", hex:"#2f7fd8"}, {name:"Coral", hex:"#e8643a"}, {name:"Rose", hex:"#d8507a"}],
-          say:{ good:"See how it glows? The light goes through your thin layers and bounces off the white underneath.",
-                more:"Try brushing over the same spot again and again, and watch the color grow deeper!" } },
-        title:"Light, layer by layer", body:"Pelton didn't paint her glow all at once. She laid thin, see-through layers of color over a bright white ground. Light passes through the color, bounces off the white underneath and comes back out, so the painting seems lit from inside."}
+      {find:"Can you find the glowing streetlamp?", cx:0.63, cy:0.06, box:{x:0.58, y:0.0, w:0.1, h:0.13}, title:"The streetlamp", body:"The streetlamp glows like a little moon, and the whole street is bathed in its blue light. Motley was famous for his night scenes, painted in deep blues and purples, so the darkness feels warm and alive instead of scary."},
+      {find:"Can you find someone playing a shiny trumpet?", cx:0.37, cy:0.48, box:{x:0.3, y:0.42, w:0.14, h:0.14}, title:"The trumpet", body:"Here's a man blowing hard on his trumpet, cheeks full of air. A brass band is marching right down the middle of the street, and the music pulls everyone along with it."},
+      {find:"Can you find a tambourine?", cx:0.59, cy:0.71, box:{x:0.54, y:0.67, w:0.1, h:0.08}, title:"Shake, shake", body:"Someone is holding a tambourine, ready to shake it in time with the band. Look how many ways people make music here: trumpets, a trombone, a tambourine, and voices."},
+      {find:"Can you find a little dog trotting through the crowd?", cx:0.57, cy:0.95, box:{x:0.51, y:0.9, w:0.12, h:0.1}, title:"The little dog", body:"Down at everyone's feet, a small white dog trots along on a leash. Even the dog came out tonight! Motley packed the street so full that you could look for a long time and still find someone new."},
+      {find:"Can you find a child sitting on the porch steps?", cx:0.54, cy:0.46, box:{x:0.51, y:0.41, w:0.06, h:0.1}, title:"Front-row seat", body:"A child sits on the porch steps, watching everything go by. Up on the porch, a woman leans on the railing to watch too. Porches and steps are the best seats in the house when the street turns into a party."},
+      {find:"Look up at the tall building. Can you find people watching from the windows?", cx:0.86, cy:0.2, box:{x:0.73, y:0.0, w:0.27, h:0.4}, title:"Faces in the windows", body:"High in the windows, neighbors look down at the parade below. Some people join the crowd, and some watch from upstairs. Motley painted everyone, so the whole neighborhood is part of the picture."},
+      {find:"If you could step into this street, who would you be? Draw a circle around that person.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"any", start:"Draw a circle around the person you'd be.", say:{ small:"Draw a bigger circle, all the way around!" } },
+        title:"That's you!", body:"Look closely at your person. Are they playing, dancing, walking, or just watching? What do you think they can hear right now? Everyone on this street has their own reason for being out tonight."},
+      {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.975, box:{x:0.84, y:0.95, w:0.16, h:0.05}, areas:[{x:0.84, y:0.95, w:0.16, h:0.05}], title:"A. J. Motley Jr., 1948", body:"Motley signed his name in red, right on the street. He painted Bronzeville, the Black neighborhood on Chicago's South Side, where he loved to walk at night and watch the music, the dancing and the neighbors on their porches."},
+      {find:"We took Motley's night away! Drag your finger around the color wheel to bring the night back. Is it black? Tap Compare to check it against Motley's.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // filter: the painting's overall color (its average, scaled so the brightest channel is 1)
+        night:{ filter:[0.406, 0.363, 1.0], real:"Motley's" },
+        title:"Night is blue", body:"To take the night away, we took out blue, not black! Motley didn't paint the night black. Black would hide everyone and make the street gloomy. Instead he washed the whole scene in deep blue, so it feels like night but you can still see every dancer. And next to all that cool blue, the red dresses, the yellow windows and the glowing lamp shine even brighter."}
     ],
     done:[
-      "Agnes Pelton painted Sea Change in 1931, while she was living near the ocean on Long Island, in a house made from an old windmill. The next year, she moved to the California desert.",
-      "She didn't paint things she saw with her eyes. She painted feelings and visions that came to her when she sat very still and quiet. She hoped her paintings would make people feel calm and full of light.",
-      "The words 'sea change' come from a play by Shakespeare, about something under the sea changing into something 'rich and strange.' When you see it at the Whitney, look for the change: what's old, what's new, and what's still on its way."
-    ]
-  },
-  {
-    id:"stettheimer", museum:"whitney", title:"New York/Liberty", artist:"Florine Stettheimer",
-    role:"The Party",
-    card:"Lady Liberty, puffing boats & the carved eagle.",
-    subtitle:"New York is throwing a party, and everyone's invited.",
-    alt:"New York/Liberty by Florine Stettheimer: a golden Statue of Liberty, a harbor full of ships and flags, and the city skyline, in a frame topped by a carved eagle",
-    meet:"Florine Stettheimer was a painter and a poet who lived in New York City. She even designed the costumes and scenery for an opera! She hardly ever sold her paintings. She kept them for herself, her family and her friends.",
-    intro:"You've taken in the whole celebration. Now let's go and find the guests at this party.",
-    src:"images/new-york-liberty.jpg", tiles:"images/new-york-liberty.jpg",
-    music:"audio/stars-and-stripes.mp3",
-    prompts:[
-      "Just look. This is New York City, and it's having a party. Can you feel it?",
-      "Find the colors of the flag: red, white, and blue. How many places can you spot them?",
-      "Look at the water. What's floating on it? What's flying above it?",
-      "Look up at the tall buildings. Which one would you want to live at the top of?",
-      "If you were at this party, where would you want to stand?"
-    ],
-    stops:[
-      {find:"This painting is a party for America! Find the biggest flag, waving in the wind.", cx:0.65, cy:0.69, box:{x:0.52, y:0.62, w:0.26, h:0.15}, title:"Stars and stripes", body:"A giant American flag flaps over the battleship, so big it hangs right off the edge of the ship. Stettheimer painted this as World War I was ending, and the whole city was cheering."},
-      {find:"Ships dress up for parties too. Can you find a string of tiny party flags?", cx:0.64, cy:0.58, box:{x:0.52, y:0.54, w:0.24, h:0.08}, title:"Dressed for a party", body:"This gray warship is strung with a line of little colored flags, all the way up to the top of its mast. Sailors call that 'dressing ship,' and they do it to celebrate. Even the battleships came to the party."},
-      {find:"Every party needs a guest of honor. Can you find Lady Liberty, shining gold?", cx:0.275, cy:0.55, box:{x:0.2, y:0.4, w:0.15, h:0.28}, title:"The guest of honor", body:"The Statue of Liberty stands for freedom, and here she gets a party all her own. Stettheimer made her gold and built her up with thick paint so she pops right out of the picture, on a tall white base that says LIBERTY."},
-      {find:"The party is also for new inventions! Can you find an airplane in the sky?", cx:0.25, cy:0.29, box:{x:0.2, y:0.25, w:0.1, h:0.08}, title:"A brand-new flying machine", body:"An airplane zooms over the city. The first airplane had flown only fifteen years before this painting, so airplanes were still new and amazing. People came out just to watch them fly."},
-      {find:"Something else is floating in the sky, shaped like a giant cigar. Can you find it?", cx:0.74, cy:0.29, box:{x:0.68, y:0.26, w:0.12, h:0.06}, title:"An airship", body:"That long floating shape is an airship: a giant balloon with an engine, steered through the sky. In 1918 it was one of the newest, most exciting ways to fly."},
-      {find:"Find the tallest skyscraper in the city.", cx:0.39, cy:0.3, box:{x:0.32, y:0.18, w:0.3, h:0.3}, areas:[{x:0.36, y:0.19, w:0.05, h:0.27},{x:0.49, y:0.2, w:0.04, h:0.26}], focus:{x:0.32, y:0.18, w:0.3, h:0.3}, hint:"up in the middle, above the city", title:"Reaching for the sky", body:"In 1918, New York had the tallest buildings in the world. Steel frames and new electric elevators let builders stack floor on floor on floor. Stettheimer painted them shooting up like fireworks."},
-      {find:"Stettheimer's frame is part of the party. Try some other frames on her painting. Which one suits it best?", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        frames:{ real:"Stettheimer's", ask:"Does it suit the party?", wall:"images/frames/wall.jpg",
-          canvas:{x:0.16396, y:0.18311, w:0.67339, h:0.72412},
-          frames:[ {name:"Stettheimer's own", real:true, dot:"background:repeating-linear-gradient(45deg,#b8433a 0 4px,#efe6d2 4px 8px,#3d5878 8px 12px,#efe6d2 12px 16px);", say:"You picked Stettheimer's own frame, the one she made for this painting!"},
-                   {name:"Fancy gold", src:"images/frames/gold.webp", x:0.03058, y:0.08301, w:0.94014, h:0.92432, dot:"border:5px solid #c79a35;box-shadow:inset 0 0 0 2px #f5d77a;background:#e9e6df;"},
-                   {name:"Plain black", src:"images/frames/black.webp", x:0.11321, y:0.14502, w:0.77489, h:0.80029, dot:"border:3px solid #111;background:#e9e6df;"},
-                   {name:"Craftsman oak", src:"images/frames/oak.webp", x:0.03383, y:0.10742, w:0.93364, h:0.87549, dot:"border:5px solid #6e4524;background:#e9e6df;"},
-                   {name:"Thin silver", src:"images/frames/silver.webp", x:0.12362, y:0.15283, w:0.75407, h:0.78467, dot:"border:2px solid #c4c6c8;background:#e9e6df;"},
-                   {name:"No frame", dot:"border:1px dashed #9aa3ad;background:#e9e6df;"} ] },
-        title:"A frame for a party", body:"Stettheimer was painting a loud, happy celebration, so she designed a frame to join the fun: red, white and blue rope with tassels, and a golden eagle on top, like party decorations. Slide across to compare. A plain frame can make a painting feel calm. Hers makes it feel like a parade."}
-    ],
-    done:[
-      "Florine Stettheimer painted New York/Liberty in 1918 and 1919, just as a terrible world war was ending. The city was ready to celebrate, and so was she: flags, ships, airplanes, skyscrapers, and Lady Liberty in gold.",
-      "Stettheimer lived in New York with her mother and her sisters, and together they threw famous parties for artists, writers, and dancers. Her paintings often look like parties too: bright, busy, and full of fun little details.",
-      "The Whitney got this painting in 2017, so it's one of the newer arrivals at the museum. When you see it, find the flags, the airplane and the airship, then step back and look at the frame: the rope, the tassels and the carved eagle on top."
-    ]
-  },
-  {
-    id:"johns", museum:"whitney", title:"Three Flags", artist:"Jasper Johns",
-    role:"The Look-Again",
-    card:"A flag you've seen a thousand times, stacked up three times over.",
-    subtitle:"You know this flag. But have you ever really looked at it?",
-    alt:"Three Flags by Jasper Johns: three American flags stacked on top of each other, each one smaller and closer than the last",
-    meet:"Jasper Johns grew up in South Carolina and moved to New York to be an artist. One night he dreamed that he painted a big American flag. The next morning he got up and started one! He painted this, his most surprising flag, in 1958.",
-    intro:"You've looked at the whole stack. Now let's look again, really closely, at something you thought you already knew.",
-    src:"images/three-flags.jpg", tiles:"images/three-flags.jpg",
-    music:"audio/america-chimes.mp3",
-    prompts:[
-      "Just look. You've seen this flag so many times. Is anything different about this one?",
-      "How many flags can you see? Count them slowly.",
-      "Which flag looks the closest to you? Which one looks farthest away?",
-      "Look at the paint. Is it smooth like a real flag, or bumpy and brushy?",
-      "Why do you think the artist painted the same flag three times?"
-    ],
-    stops:[
-      {find:"Can you find the smallest flag?", cx:0.503, cy:0.49, box:{x:0.238, y:0.236, w:0.53, h:0.511}, areas:[{x:0.238, y:0.236, w:0.53, h:0.511}], title:"The smallest is the closest", body:"Here's something surprising: the smallest flag actually sticks out the farthest toward you. Johns stacked three separate canvases, like steps, with the biggest at the back and the smallest in front. Usually far-away things look small. Here it's the opposite!"},
-      {find:"Can you find the middle-sized flag, peeking out around the smallest one?", cx:0.5, cy:0.79, box:{x:0.153, y:0.161, w:0.701, h:0.674}, areas:[{x:0.153, y:0.161, w:0.701, h:0.674}], exclude:[{x:0.238, y:0.236, w:0.53, h:0.511}], hint:"all around the edges of the smallest flag", title:"The middle flag", body:"All around the smallest flag you can see a border of the middle one, like a picture frame. Each flag is about one quarter smaller than the one behind it."},
-      {find:"Now find the biggest flag, all the way at the back.", cx:0.5, cy:0.9, box:{x:0.044, y:0.059, w:0.917, h:0.881}, areas:[{x:0.044, y:0.059, w:0.917, h:0.881}], exclude:[{x:0.153, y:0.161, w:0.701, h:0.674}], hint:"all around the outside edges", title:"Not fifty stars!", body:"Look at the biggest flag's stars. The top row has 8, and there are 6 rows. That's 48 stars, not 50! When Johns painted this in 1958, there were only 48 states. Alaska and Hawaii joined the next year, and the flag got more stars."},
-      {find:"Which brush did Johns use? Try different brushes and reds from his flag, and paint some strokes on the stripe.", cx:0.87, cy:0.38, box:{x:0.78, y:0.24, w:0.18, h:0.28},
-        paint:{ look:"wax", check:"shortBroad", brushes:[0.008, 0.02, 0.045, 0.08], brush:0,
-          colors:[{name:"Deep red", hex:"#b12a32"}, {name:"Red", hex:"#bc3737"}, {name:"Warm red", hex:"#c54940"}, {name:"Light red", hex:"#c95b49"}],
-          say:{ good:"Those look a lot like Johns's strokes! Short and broad, one dab next to another.",
-                notBroad:"Try the biggest brush! Johns's strokes are wide and chunky, not thin and careful.",
-                notShort:"Try short little dabs instead of long lines. That's how Johns had to paint.",
-                more:"Nice painting! Try a few more short, broad dabs and see how close you can get." } },
-        title:"Painting with wax", body:"Johns mixed his colors into warm, melted wax. Each stroke cooled and hardened in a few seconds, right where he put it. That's why his flag is covered in short, broad dabs, and why it looks bumpy and handmade up close."}
-    ],
-    done:[
-      "Jasper Johns said the flag was something people saw but didn't really look at. They knew it so well that they stopped noticing it. So he painted it in a way that makes you look again.",
-      "He painted with warm wax, so every stroke shows. And he stacked three flags so the smallest one pops out toward you, the opposite of what your eyes expect. When you see the real one, look at it from the side: it sticks out almost like a sculpture.",
-      "When you see it at the Whitney, count the flags, count the stars, and then walk to the side to see how far the little flag sticks out. Then try it at home: pick something you see every day, and look at it like it's brand new."
+      "Archibald Motley Jr. painted city life in Chicago, especially Bronzeville, the Black neighborhood on the South Side, at night: the music, the dancing, the fancy clothes, and the neighbors talking on their porches.",
+      "He loved to fill a painting with people, each one doing something different, and to bathe the whole scene in deep, glowing blue. He painted Gettin' Religion in 1948.",
+      "Here's a fun connection: the Whitney got this painting in 2016 by trading in some works left to the museum by Josephine Hopper, Edward Hopper's wife. When you see it, find the streetlamp, the trumpet, the little dog, and the faces in the windows."
     ]
   },
   {
     id:"stella", museum:"whitney", title:"The Brooklyn Bridge", artist:"Joseph Stella",
-    role:"The Grand Finale",
     card:"Giant glowing castle arches & silver harp strings.",
     subtitle:"A bridge so big and bright it feels like a cathedral.",
     alt:"The Brooklyn Bridge: Variation on an Old Theme by Joseph Stella: the bridge's pointed arches and curving cables glow against a city at night",
     meet:"Joseph Stella grew up in a small mountain town in Italy. He first came to New York to study to be a doctor, like his older brother. But he loved drawing too much, so he became an artist instead.",
     intro:"You've stood under the bridge. Now let's find what Stella hid inside it.",
     src:"images/brooklyn-bridge.jpg", tiles:"images/brooklyn-bridge.jpg",
-    music:"audio/rhapsody-in-blue.mp3", musicStart:385,
+    music:"audio/rhapsody-in-blue-bernstein.mp3", musicStart:609,
     prompts:[
       "Just look up. You're standing right in the middle of a giant bridge, at night.",
       "Find the two tall pointed arches. Do they remind you of a castle, or a church?",
@@ -683,7 +735,7 @@ window.WORKS = [
   },
   {
     id:"calder", museum:"whitney", onView:false, title:"Calder's Circus", artist:"Alexander Calder",
-    role:"The Hook", kind:"sculpture",
+    kind:"sculpture",
     card:"Real miniature toys & recycled creatures.",
     subtitle:"A whole circus small enough to pack in a suitcase.",
     alt:"Calder's Circus by Alexander Calder: tiny wire and cloth performers around a little circus ring",
@@ -740,7 +792,6 @@ window.WORKS = [
   },
   {
     id:"pippin", museum:"whitney", onView:false, title:"The Buffalo Hunt", artist:"Horace Pippin",
-    role:"The Winter Action",
     card:"Charging herds & snow pillows on branches.",
     subtitle:"A snowstorm, a dark forest, and something big on the run.",
     alt:"The Buffalo Hunt by Horace Pippin: dark buffalo charge through deep snow beside a bare tree in a blizzard",
@@ -777,70 +828,7 @@ window.WORKS = [
     ]
   },
   {
-    id:"okeeffe", museum:"whitney", onView:false, title:"Music, Pink and Blue No. 2", artist:"Georgia O'Keeffe",
-    role:"The Color Cloud",
-    card:"Soft breathing curves & visual music.",
-    subtitle:"No people, no places. Just color, curving like music.",
-    alt:"Music, Pink and Blue No. 2 by Georgia O'Keeffe: soft pink, purple and orange curves fold around a deep blue shape",
-    meet:"Georgia O'Keeffe grew up on a big farm in Wisconsin. When she was twelve, she told a friend she was going to be an artist, and she did it. She loved to look very, very closely at things, and to paint them big.",
-    intro:"You've let the colors move around you. Now let's find some of the different 'notes' in this painting.",
-    src:"images/music-pink-blue.jpg", tiles:"images/music-pink-blue.jpg",
-    music:"audio/the-swan.mp3",
-    prompts:[
-      "Just look. You don't have to find anything. Let the colors float in front of you.",
-      "Breathe in slowly… and out. Do the curves seem to breathe with you?",
-      "If this painting were music, would it be loud or soft? Fast or slow?",
-      "Follow one curve with your eyes, all the way from where it starts to where it ends.",
-      "Does it remind you of anything? A flower, a shell, a cloud? There's no wrong answer."
-    ],
-    stops:[
-      {find:"Can you find the deep blue shape, like a doorway?", cx:0.66, cy:0.7, box:{x:0.47, y:0.43, w:0.36, h:0.57}, title:"The quiet center", body:"Everything in the painting curves around this deep blue shape. It could be the quiet middle of a song, the inside of a shell, or a window onto the sky. O'Keeffe never said exactly what it was. She wanted you to feel it."},
-      {find:"Follow O'Keeffe's curves! Slide each bead along its wire, all the way to the other end: the blue bead on the blue curve, the orange on the orange, the red on the red.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // three wires, each traced along the middle of one color band (blue: just inside the blue shape's edge; orange: the sloping orange stroke at the top)
-        beads:{ r:0.024,
-          wires:[ {color:"#1f7fc4", path:[[0.669,0.966],[0.632,0.899],[0.604,0.829],[0.584,0.757],[0.539,0.689],[0.506,0.622],[0.485,0.551],[0.49,0.479],[0.564,0.453],[0.642,0.488],[0.705,0.539],[0.749,0.604],[0.771,0.676],[0.792,0.748],[0.804,0.82],[0.811,0.897],[0.812,0.974],[0.812,0.99]]},
-                  {color:"#f2853f", path:[[0.231,0.018],[0.271,0.04],[0.305,0.068],[0.336,0.104],[0.362,0.137],[0.398,0.16],[0.43,0.189],[0.467,0.216],[0.508,0.236],[0.555,0.236],[0.604,0.237],[0.653,0.239],[0.7,0.241],[0.75,0.245],[0.793,0.268],[0.828,0.295],[0.869,0.316],[0.906,0.341],[0.94,0.368],[0.95,0.378]]},
-                  {color:"#d6332b", path:[[0.231,0.977],[0.213,0.905],[0.196,0.832],[0.183,0.757],[0.179,0.681],[0.193,0.606],[0.219,0.536],[0.263,0.474],[0.346,0.445],[0.417,0.398],[0.498,0.369],[0.585,0.373],[0.671,0.388],[0.758,0.42],[0.835,0.457],[0.899,0.51],[0.948,0.572],[0.959,0.596]]} ],
-          start:"Slide each bead along its curve to the glowing end.", yay:"All the way along!" },
-        title:"Follow the curve", body:"O'Keeffe's curves carry your eyes around the painting the way the wire carries the beads: up, over and down, smooth the whole way, without a single sharp corner."},
-      {find:"Where is there a lot of action? Draw a circle around a busy part of the painting.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"busy", start:"Draw a circle with your finger around a busy part.",
-          say:{ good:"Yes! Lots going on in there.", miss:"Hmm, that part looks pretty calm. Look for where lots of colors and lines squeeze together.",
-                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one busy part." } },
-        title:"Where the curves crowd together", body:"Here the bands squeeze close together: thin lines, deep purples, a bright red-orange edge. Lots of change in a small space feels busy and loud, like the fast part of a song."},
-      {find:"Now find a calm part. Draw a circle around a quiet place.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"calm", start:"Draw a circle with your finger around a calm part.",
-          say:{ good:"Ahh, nice and calm.", miss:"Hmm, there's a lot going on there. Look for a big, soft area of just one color.",
-                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one calm part." } },
-        title:"A quiet place", body:"Big, smooth areas of one soft color, like the pale blue on the left or the deep blue in the middle, feel calm and slow, like one long note held for a while. Music needs quiet parts too."},
-      {find:"Now play the painting! Touch a color and hold it to hear it hum. Slide across the stripes to strum them like harp strings. Try two fingers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // bands match the colors in the map (red value >> 5); notes are all from one D major pentatonic chord
-        play:{ map:"images/music-pink-blue-bands.png", start:"Touch a color and hold it.",
-          bands:[
-            {name:"Deep blue",   sound:"organ",   freq:146.83, glow:"#1aa7ff", ring:"#0a5f96", say:"Deep blue hums low and calm, like an organ."},
-            {name:"Deep purple", sound:"cello",   freq:110.00, glow:"#c2318f", ring:"#8a1f66", say:"Deep purple sings low, like a cello."},
-            {name:"Violet",      sound:"bassoon", freq:164.81, glow:"#c860d8", ring:"#8e3aa0", say:"Violet hums like a bassoon."},
-            {name:"Pink",        sound:"voice",   freq:369.99, glow:"#ff7fb6", ring:"#c23f7c", say:"Pink sounds like someone humming: oooh."},
-            {name:"Coral",       sound:"bell",    freq:440.00, glow:"#ff5a3c", ring:"#c9302c", say:"The coral line rings like a church bell."},
-            {name:"Mint",        sound:"violin",  freq:493.88, glow:"#4fe0b0", ring:"#1f9a74", say:"Mint green sings like a violin."},
-            {name:"Pale blue",   sound:"flute",   freq:739.99, glow:"#7fa8ff", ring:"#4466c4", say:"Pale blue floats like a flute."},
-            {name:"Cream",       sound:"chime",   freq:880.00, glow:"#ffd27a", ring:"#b8862a", say:"Cream is the quietest: a tiny glass chime."} ] },
-        title:"Colors you can hear", body:"When she was a young artist, O'Keeffe read a book by the painter Wassily Kandinsky. He believed colors have sounds: light blue like a flute, deep blue like a cello or an organ, green like a violin, violet like a bassoon, orange like a church bell. Look how the curves spread out from the blue, ring after ring, like ripples from a sound. You just turned her painting back into music."},
-      {find:"Now make your own! Draw with your finger. Your lines will come out curving and swooping, like O'Keeffe's.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        paint:{ look:"swoop", swoop:true, blank:"#f4eee4", check:"any", brushes:[0.025, 0.05, 0.09], brush:1,
-          colors:[{name:"Pink", hex:"#ef7fb0"}, {name:"Lavender", hex:"#a98ad6"}, {name:"Blue", hex:"#1f8ccb"}, {name:"Coral", hex:"#f06a52"}, {name:"Mint", hex:"#8fd8bf"}, {name:"Deep purple", hex:"#7d2f7a"}],
-          say:{ good:"Look at those swoops!" } },
-        title:"Your own music painting", body:"No people, no places: just color and curves, like O'Keeffe. Does yours feel loud or quiet? Fast or slow? Try peeking under to see hers next to it."}
-    ],
-    done:[
-      "This painting doesn't show a person or a place. Georgia O'Keeffe wanted to find out whether colors and shapes alone could make you feel something, the way music does without any words.",
-      "Once, in an art class, a teacher played music and asked everyone to draw what they heard. O'Keeffe never forgot it. She talked about 'the idea that music could be translated into something for the eye.' She painted this one in 1918, the year she moved to New York.",
-      "Later she became famous for giant flowers and the desert hills of New Mexico, but you can already see her soft, curving shapes here. When you see it at the Whitney, stand still, breathe slowly, and let your eyes follow the curves around the blue."
-    ]
-  },
-  {
     id:"manray", museum:"whitney", onView:false, title:"La Fortune", artist:"Man Ray",
-    role:"The Dream Riddle",
     card:"A giant green billiard table in the desert.",
     subtitle:"Something is very strange here. Can you figure out what?",
     alt:"La Fortune by Man Ray: a long green billiard table stretches across a desert under brightly colored clouds",
@@ -878,7 +866,7 @@ window.WORKS = [
     meet:"John Singer Sargent was an American who grew up traveling all over Europe with his family. He became the most popular portrait painter of his time. Rich and famous people in London, Paris and New York lined up to have him paint them.",
     intro:"You've met Mrs. Thursby. Now let's look closely, from her shoes to her eyebrows.",
     src:"images/mrs-charles-thursby.jpg", tiles:"images/mrs-charles-thursby.dzi", thumbPos:"50% 26%",
-    music:"audio/salut-d-amour.mp3",
+    music:"audio/study-in-velvet-and-ivory.mp3",
     prompts:[
       "Just look. This is Mrs. Thursby. She has been looking back at people for more than a hundred years.",
       "How is she sitting? Is she resting, or is she about to jump up?",
@@ -923,7 +911,7 @@ window.WORKS = [
     meet:"Mickalene Thomas grew up in New Jersey and makes her art in New York. Her own mother was a model, and was the first person she loved to make pictures of. The Newark Museum asked her to make this portrait of Tracey Norman, who grew up in Newark.",
     intro:"You've met Tracey. Now let's look closely at all the pieces of her room.",
     src:"images/isnt-she-lovely.jpg", tiles:"images/isnt-she-lovely.jpg", thumbPos:"60% 25%",
-    music:"audio/lovely-summertime.mp3",
+    music:"audio/isnt-she-lovely-bossa.mp3?v=2",   // v=2: the softer mix, so a phone doesn't replay the copy it saved
     prompts:[
       "Just look. This is Tracey Norman, sitting in a room full of color.",
       "How many different patterns can you count? Stripes, flowers, checks, zigzags...",
@@ -1019,6 +1007,68 @@ window.WORKS = [
       "The real buildings all match: red brick, gray roofs, stone arches. Davis kept the shapes but changed the colors, and he left out the people, the trees and the fountain. He painted how the square felt to him: bright, simple and sunny.",
       "At the Bruce, it hangs near the big, shadowy Arch of Titus. Two Americans visiting Europe, about sixty years apart. Look from one to the other. Which place would you rather visit?"
     ]
+  },
+  {
+    id:"bierstadt", museum:"bruce", title:"Lake at Franconia Notch, White Mountains", artist:"Albert Bierstadt",
+    card:"A still mountain lake, tall pine trees, and one small visitor on the shore.",
+    subtitle:"A quiet lake in the mountains of New Hampshire.",
+    alt:"Lake at Franconia Notch, White Mountains by Albert Bierstadt: a calm lake between wooded mountains under a pale sky, tall dark pine trees on the right, and a small deer standing on the rocky shore in front",
+    meet:"Albert Bierstadt was born in Germany and grew up in Massachusetts. He became famous for huge paintings of the mountains out West, some as wide as a classroom wall. His two brothers were photographers, and they took pictures of these same mountains in New Hampshire.",
+    intro:"You've stood by the lake for a while. Now let's look closely along the shore.",
+    src:"images/lake-at-franconia-notch.jpg", tiles:"images/lake-at-franconia-notch.jpg",
+    music:"audio/moldau.mp3", musicStart:45,
+    prompts:[
+      "Just look. This is a lake high in the mountains, on a very still day.",
+      "Listen with your eyes. Is this place loud or quiet?",
+      "Find where the mountains meet the water. Can you tell where the real ones stop and the reflection starts?",
+      "Look at the light. What time of day do you think it is?",
+      "If you could step into this painting, where would you stand? What would you hear?"
+    ],
+    stops:[
+      {find:"Can you find an animal by the water?", cx:0.6, cy:0.86, box:{x:0.565, y:0.8, w:0.075, h:0.105}, title:"One small deer", body:"A deer has come down to the lake for a drink. It's the only living creature in the whole painting, and it's tiny! Next to it, the trees and mountains look enormous. Bierstadt put it there to show you how big everything else is."},
+      {find:"Can you find the rocky shore at the very bottom?", cx:0.56, cy:0.94, box:{x:0.34, y:0.88, w:0.5, h:0.12}, title:"Where you're standing", body:"This is your spot. Bierstadt puts you down low, right at the water's edge, so you have to look up at the mountains. How small do you feel standing here?"},
+      {find:"Find the place where your eye can travel the deepest into the painting.", cx:0.665, cy:0.49, box:{x:0.6, y:0.4, w:0.14, h:0.18}, title:"Through the notch", body:"The two mountainsides slope down into a V, and your eye slides right through it, far, far away. A gap between mountains like this is called a notch. That's how Franconia Notch got its name."},
+      {find:"Can you find the mountains a second time?", cx:0.3, cy:0.76, box:{x:0.02, y:0.66, w:0.56, h:0.22}, title:"Upside down", body:"The lake is so still it works like a mirror. The mountains, the sky and the trees show up again, upside down in the water. Now the mountains look twice as tall!"},
+      {find:"Can you find one tree that has turned gold?", cx:0.885, cy:0.41, box:{x:0.855, y:0.33, w:0.065, h:0.16}, title:"A touch of fall", body:"Most of the trees are dark pines, but this one is turning yellow. It tells you the season: early fall in the mountains, when the leaves start to change."},
+      {find:"Look at the trees. Draw a circle around some trees that are close to you.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.74, y:0.08, w:0.26, h:0.66}], hint:{x:0.87, y:0.46},
+          start:"Draw a circle with your finger around trees that are close.",
+          say:{ good:"Yes! You can almost count the branches.", miss:"Hmm, those look far away. Look for trees where you can see every branch.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just a few close trees." } },
+        title:"Close: big, dark and sharp", body:"Trees close to you are tall and dark, and Bierstadt painted their branches and needles one by one. You could almost count them."},
+      {find:"Now draw a circle around some trees that are far, far away.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.26, y:0.36, w:0.42, h:0.26}, {x:0.56, y:0.3, w:0.2, h:0.33}], hint:{x:0.5, y:0.48},
+          start:"Draw a circle with your finger around trees that are far away.",
+          say:{ good:"Yes! Way, way off in the distance.", miss:"Those look pretty close. Look deep into the painting, where the mountains turn pale and soft.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just a few far-away trees." } },
+        title:"Far: pale, soft and blue", body:"Far-away trees melt into a smooth blur, and they turn paler and bluer, because there's so much air between you and them. Bierstadt used this trick to push the mountains far back, and that makes them feel huge."},
+      {find:"Now you be the artist! Drag the deer anywhere and make it any size you like. Try a giant deer on top of a mountain!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        deer:{ sprite:"images/bierstadt-deer.png?v=2", bg:"images/lake-at-franconia-notch-nodeer.jpg", box:{x:0.5667, y:0.8075, w:0.068, h:0.1002}, min:0.5, max:9, real:"Bierstadt's" },
+        title:"Why such a little deer?", body:"Slide across to see Bierstadt's deer. With a giant deer, the mountains shrink into hills and the lake turns into a puddle. Bierstadt chose a tiny one, so the mountains look enormous, and you feel small standing in front of them. Which one feels more like really being there?"}
+    ],
+    done:[
+      "Albert Bierstadt painted Lake at Franconia Notch in the 1860s. Franconia Notch is a real pass between the mountains of New Hampshire, and its lakes are still there today.",
+      "He used tricks to make you feel small: one tiny deer, a low spot on the shore, a lake like a mirror, and far-away mountains painted pale and soft. The real painting is small, painted on paper, but the place feels enormous.",
+      "At the Bruce, find O'Keeffe's White Flower on Red Earth too. Bierstadt fit a whole mountain valley onto a small sheet. O'Keeffe made one little flower fill a big canvas. Which one makes you feel smaller?"
+    ]
+  },
+  {
+    id:"whiteflower", museum:"bruce", title:"White Flower on Red Earth, No. 1", artist:"Georgia O'Keeffe",
+    card:"One giant white flower, so close you could almost fall into it.",
+    subtitle:"A desert flower, painted much bigger than life.",
+    alt:"White Flower on Red Earth, No. 1 by Georgia O'Keeffe: one huge white flower with soft, rounded petals fills almost the whole canvas, with a green and yellow center, gray-green spiky leaves at the edges and red earth behind",
+    meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and her husband, the photographer Alfred Stieglitz, wrote its name on a label on the back.",
+    intro:"You've let the flower open up in front of you. Now let's look even closer.",
+    src:"images/white-flower-on-red-earth.jpg", tiles:"images/white-flower-on-red-earth.jpg",
+    prompts:[
+      "Just look. One flower, painted much, much bigger than a real one.",
+      "Pretend you're a tiny bee flying into the middle. Where would you land?",
+      "How many petals can you count? Do they look soft or stiff?",
+      "Look at the edges. What's peeking out from behind the flower?",
+      "Why do you think she painted it so big? How does it make you feel?"
+    ],
+    stops:[],
+    done:[]
   }
 ];
 
@@ -1067,5 +1117,5 @@ window.PAIRS = [
         say:{a:"It does look just like the real arch. Is looking right the same as being true?", b:"The colors are made up, but maybe the feeling is real. Can a feeling be true?", both:"Maybe there's more than one way to tell the truth about a place.", neither:"Maybe every painting is partly made up. Even a careful one leaves things out."}}
     ],
     end:{title:"Two ways to tell the truth", body:"There was no wrong answer to that last one. One painting shows how a place looked. The other shows how a place felt. Think of somewhere you love. Would you paint how it looks, or how it feels?"}
-  }
+  },
 ];
