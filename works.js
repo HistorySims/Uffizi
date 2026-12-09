@@ -1067,8 +1067,39 @@ window.WORKS = [
       "Look at the edges. What's peeking out from behind the flower?",
       "Why do you think she painted it so big? How does it make you feel?"
     ],
-    stops:[],
-    done:[]
+    stops:[
+      {find:"Can you find a petal that's too big to fit in the painting?", cx:0.62, cy:0.05, box:{x:0.42, y:0, w:0.4, h:0.14},
+        areas:[{x:0.42, y:0, w:0.4, h:0.12}, {x:0.22, y:0.88, w:0.38, h:0.12}],
+        title:"Too big to fit", body:"This petal runs right off the edge of the canvas, and so does the one at the bottom. O'Keeffe zoomed in so close that the flower doesn't fit, like looking at it through a magnifying glass. A real flower like this could sit in your hand!"},
+      {find:"Can you find the little green ball right in the middle?", cx:0.484, cy:0.468, box:{x:0.44, y:0.42, w:0.09, h:0.1},
+        title:"The bullseye", body:"Every petal and every curly yellow line points to this green ball, like the rings on a target. Wherever you look, your eye ends up back here, at the heart of the flower."},
+      {find:"Can you find a gray shadow where one petal tucks under another?", cx:0.525, cy:0.7, box:{x:0.42, y:0.56, w:0.2, h:0.28},
+        areas:[{x:0.49, y:0.58, w:0.07, h:0.24}, {x:0.58, y:0.35, w:0.24, h:0.09}, {x:0.33, y:0.56, w:0.13, h:0.1}, {x:0.06, y:0.4, w:0.12, h:0.08}, {x:0.6, y:0.05, w:0.08, h:0.28}], focus:{x:0.3, y:0.45, w:0.44, h:0.45},
+        title:"Soft as clay", body:"O'Keeffe used gentle gray shadows where the petals fold and overlap. They make the petals look round and thick, almost like they're shaped from clay or carved from stone, not thin like paper. Big, heavy shapes make the flower feel even bigger."},
+      {find:"Can you find something prickly peeking out from behind the flower?", cx:0.86, cy:0.86, box:{x:0.7, y:0.7, w:0.3, h:0.3},
+        areas:[{x:0.7, y:0.7, w:0.3, h:0.3}, {x:0.88, y:0.16, w:0.12, h:0.18}, {x:0, y:0.2, w:0.1, h:0.5}, {x:0, y:0.4, w:0.13, h:0.18}, {x:0.93, y:0.42, w:0.07, h:0.09}],
+        title:"Prickly neighbors", body:"Gray-green leaves with sharp, spiky edges poke out around the petals. Next to all that spiky stuff, the petals look even softer and smoother."},
+      {find:"Can you find the ground the flower is growing in?", cx:0.1, cy:0.9, box:{x:0, y:0.78, w:0.22, h:0.22},
+        areas:[{x:0, y:0.76, w:0.2, h:0.24}, {x:0, y:0, w:0.15, h:0.18}, {x:0.8, y:0, w:0.2, h:0.16}, {x:0.6, y:0.86, w:0.25, h:0.14}, {x:0.93, y:0.55, w:0.07, h:0.15}],
+        title:"Red earth", body:"That's the red earth of New Mexico, the desert O'Keeffe loved. She painted it in warm reds and pinks, and against all that red, the white flower glows even brighter."},
+      {find:"Draw a circle around the softest-looking spot in the painting.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.17, y:0.05, w:0.3, h:0.3}, {x:0.5, y:0.02, w:0.32, h:0.3}, {x:0.62, y:0.3, w:0.33, h:0.25}, {x:0.55, y:0.58, w:0.38, h:0.25}, {x:0.22, y:0.62, w:0.35, h:0.33}, {x:0.06, y:0.42, w:0.3, h:0.35}, {x:0.03, y:0.18, w:0.18, h:0.3}], hint:{x:0.3, y:0.2},
+          start:"Draw a circle with your finger around the softest spot you can find.",
+          say:{ good:"Yes! So smooth you want to touch it.", miss:"Hmm, that looks a little sharp. Look for a smooth, round part of a petal.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one soft spot." } },
+        title:"Soft", body:"O'Keeffe blended her paint so smoothly that you can hardly see a brushstroke. The petals look like velvet."},
+      {find:"Now draw a circle around the sharpest, prickliest spot.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.7, y:0.7, w:0.3, h:0.3}, {x:0.86, y:0.14, w:0.14, h:0.22}, {x:0, y:0.18, w:0.12, h:0.55}, {x:0.92, y:0.4, w:0.08, h:0.12}], hint:{x:0.87, y:0.86},
+          start:"Draw a circle with your finger around the sharpest spot you can find.",
+          say:{ good:"Ouch! Yes, those look prickly.", miss:"That looks pretty soft. Look around the edges for spiky leaves.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one sharp spot." } },
+        title:"Sharp", body:"O'Keeffe put soft and sharp side by side so each one feels stronger. The spiky leaves make the petals look softer, and the soft petals make the leaves look pricklier. Which would you rather touch?"}
+    ],
+    done:[
+      "Georgia O'Keeffe painted White Flower on Red Earth, No. 1 in New Mexico in 1943.",
+      "She took a flower you could hold in your hand and made it fill a whole canvas. She zoomed in until it ran off the edges, left out the sky and the tiny details, and shaded the petals until they looked as heavy as stone. She said people are too busy to really look at a little flower, so she painted it big to surprise them into looking.",
+      "At the Bruce, find Bierstadt's Lake at Franconia Notch too. He made you tiny next to the mountains. O'Keeffe made you tiny next to a flower. Which one makes you feel smaller?"
+    ]
   }
 ];
 
