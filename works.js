@@ -381,7 +381,7 @@ window.WORKS = [
     meet:"Agnes Pelton grew up in Brooklyn, New York. Most painters of her time painted people and places. She painted glowing shapes that she saw in her imagination, and she liked to live in quiet places, far from the busy city.",
     intro:"Now let's go looking for change.",
     src:"images/sea-change.jpg", tiles:"images/sea-change.jpg",
-    music:"audio/arabesque-harp.mp3",
+    music:"audio/danse-sacree-harp.mp3",
     prompts:[
       "Just take it in. Let your eyes wander all over the painting, slowly, without looking for anything.",
       "Now, does it remind you of something? An ocean? A cloud? A storm? A desert? It could be more than one thing. It could be nothing at all.",
@@ -479,7 +479,7 @@ window.WORKS = [
     meet:"Wayne Thiebaud lived in California. As a teenager he worked for a little while drawing cartoons at Walt Disney's studio! He became a painter and an art teacher, and he loved painting ordinary things like pies, cakes and gumball machines.",
     intro:"You've looked at every slice. Now let's find a few special ones, and look at how the paint itself is made like frosting.",
     src:"images/pie-counter.jpg", tiles:"images/pie-counter.jpg",
-    music:"audio/waltz-of-the-flowers.mp3",
+    music:"audio/sugar-plum.mp3",
     prompts:[
       "Just look. Rows and rows of cake and pie, all lined up and waiting for you.",
       "Which slice would you choose? Don't say it yet. Just pick it with your eyes.",
@@ -533,7 +533,7 @@ window.WORKS = [
     meet:"Jasper Johns grew up in South Carolina and moved to New York to be an artist. One night he dreamed that he painted a big American flag. The next morning he got up and started one! He painted this, his most surprising flag, in 1958.",
     intro:"You've looked at the whole stack. Now let's look again, really closely, at something you thought you already knew.",
     src:"images/three-flags.jpg", tiles:"images/three-flags.jpg",
-    music:"audio/america-chimes.mp3",
+    music:"audio/ives-variations-america.mp3",
     prompts:[
       "Just look. You've seen this flag so many times. Is anything different about this one?",
       "How many flags can you see? Count them slowly.",
@@ -568,7 +568,7 @@ window.WORKS = [
     meet:"Georgia O'Keeffe grew up on a big farm in Wisconsin. When she was twelve, she told a friend she was going to be an artist, and she did it. She loved to look very, very closely at things, and to paint them big.",
     intro:"You've let the colors move around you. Now let's find some of the different 'notes' in this painting.",
     src:"images/music-pink-blue.jpg", tiles:"images/music-pink-blue.jpg",
-    music:"audio/the-swan.mp3",
+    music:"audio/the-swan-cello.mp3",
     prompts:[
       "Just look. You don't have to find anything. Let the colors float in front of you.",
       "Breathe in slowly… and out. Do the curves seem to breathe with you?",
@@ -706,7 +706,7 @@ window.WORKS = [
     meet:"Joseph Stella grew up in a small mountain town in Italy. He first came to New York to study to be a doctor, like his older brother. But he loved drawing too much, so he became an artist instead.",
     intro:"You've stood under the bridge. Now let's find what Stella hid inside it.",
     src:"images/brooklyn-bridge.jpg", tiles:"images/brooklyn-bridge.jpg",
-    music:"audio/rhapsody-in-blue.mp3", musicStart:385,
+    music:"audio/rhapsody-in-blue-bernstein.mp3", musicStart:609,
     prompts:[
       "Just look up. You're standing right in the middle of a giant bridge, at night.",
       "Find the two tall pointed arches. Do they remind you of a castle, or a church?",
