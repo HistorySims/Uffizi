@@ -1155,4 +1155,25 @@ window.PAIRS = [
     ],
     end:{title:"Two ways to tell the truth", body:"There was no wrong answer to that last one. One painting shows how a place looked. The other shows how a place felt. Think of somewhere you love. Would you paint how it looks, or how it feels?"}
   },
+  {
+    id:"bierstadt-okeeffe", museum:"bruce", a:"bierstadt", b:"whiteflower", names:["The Lake", "The Flower"],
+    title:"Big and small", sub:"Bierstadt and O'Keeffe", cover:"images/pair-bierstadt-okeeffe.jpg",
+    card:"A whole mountain valley and one single flower. Which one...?",
+    questions:[
+      {q:"Which one has an animal?", answer:"a", yes:"One tiny deer, down by the water. O'Keeffe's flower doesn't have a single visitor, not even a bee."},
+      {q:"Which one has a person?", answer:"neither", yes:"Nobody at all. In both paintings, the only person there is you."},
+      {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky and the ground, so you can't tell how big her flower really is."},
+      {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"O'Keeffe's flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
+      {q:"Which one has something too big to fit in the picture?", answer:"both", yes:"O'Keeffe's petals run off the edges, and so do Bierstadt's mountains and tall pines. When something doesn't fit, it feels huge."},
+      {q:"Which one has a smoother painted surface?", answer:"b", view:{a:{x:0.79, y:0.28, w:0.19, h:0.26}, b:{x:0.16, y:0.08, w:0.28, h:0.32}},
+        yes:"O'Keeffe blended her paint until the brushstrokes almost disappear. Bierstadt built his trees out of lots of little dabs you can see up close."},
+      {q:"Which one is quieter?",
+        say:{a:"The lake is so still it works like a mirror. What sounds do you think you'd hear?", b:"Up close, inside a flower, the whole world goes quiet. What would a bee hear?", both:"Both are very still. Nothing is moving, not even the water.", neither:"Interesting! What do you hear? Wind? Water? Buzzing?"}},
+      {q:"Which one would you rather step into?",
+        say:{a:"You'd be on the rocky shore with the deer. What would you do first?", b:"You'd be bee-sized, landing on a giant petal! What would it feel like?", both:"The shore first, then shrink down to bee size?", neither:"Fair! Where would you rather be instead?"}},
+      {q:"Which one makes nature big?",
+        say:{a:"Bierstadt makes nature big by making you small: one tiny deer, a low spot on the shore, mountains fading far away.", b:"O'Keeffe makes nature big by zooming in: one flower, so close it can't fit, with no sky to measure it against.", both:"Yes! Two opposite tricks. Bierstadt makes you small, and O'Keeffe makes the flower giant. Either way, nature wins.", neither:"Hmm, look again at the tiny deer, and at the petals running off the edges. Which trick feels biggest to you?"}}
+    ],
+    end:{title:"Two ways to make nature big", body:"There was no wrong answer to that last one. Bierstadt fit a whole valley onto a small sheet and made you feel tiny inside it. O'Keeffe took a flower you could hold and made it bigger than you. Next time you're outside, try both: stand back and look at something huge, then crouch down and look at something tiny, really close."}
+  },
 ];
