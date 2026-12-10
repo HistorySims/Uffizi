@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-09k";
+  window.APP_VERSION = "2026-12-10a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-09k"></script>
+<script src="works.js?v=2026-12-10a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -251,6 +251,9 @@
   .size-row{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:420px;margin:0 auto;}
   .size-row span{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600;}
   #deerSize{flex:1;min-width:0;height:36px;accent-color:#c9a24b;touch-action:pan-x;}
+  #bloomPanel .paint-actions .btn{padding:0 12px;white-space:nowrap;}
+  @media (max-width:420px){ #bloomPanel .paint-actions .btn{padding:0 10px;font-size:.8rem;} }
+  #bloomTray .sticker-btn{width:52px;height:52px;background:#3a2622;}
   #collagePanel .paint-actions{flex-wrap:nowrap;gap:6px;}
   #collagePanel .paint-actions .btn{padding:0 12px;white-space:nowrap;}
   .frame-tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:430px;}
@@ -491,6 +494,15 @@
           <button class="btn btn-ghost" id="deerBack">Put it back</button>
           <button class="btn btn-ghost" id="deerCompare" aria-pressed="false">Compare</button>
           <button class="btn btn-primary" id="deerDone">I'm done</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="bloomPanel">
+        <div class="light-status" id="bloomStatus" aria-live="polite"></div>
+        <div class="sticker-tray" id="bloomTray" role="group" aria-label="Choose a piece"></div>
+        <div class="paint-row paint-actions" style="flex-wrap:nowrap;gap:6px">
+          <button class="btn btn-ghost" id="bloomUndo" disabled>Undo</button>
+          <button class="btn btn-ghost" id="bloomMiddle">Change middle</button>
+          <button class="btn btn-primary" id="bloomNext" disabled>Next flower</button>
         </div>
       </div>
       <div class="paint-panel hidden" id="framesPanel">
@@ -1068,7 +1080,7 @@
     $("showMeBtn").classList.add("hidden");
     setFeedback("", "");
     resetReveal();
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1081,6 +1093,7 @@
     if(s.frames){ enterFrames(s); return; }
     if(s.fill){ enterFill(s); return; }
     if(s.deer){ enterDeer(s); return; }
+    if(s.bloom){ enterBloom(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1106,9 +1119,10 @@
   function exitActivity(){
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
-    $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden");
+    $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden");
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
+    bl.drag = null; bl.gallery = false;
     fr.compare = false; fr.slide = false; cancelAnimationFrame(fr.anim);
     col.drawing = null; col.slide = false; col.compare = false; cancelAnimationFrame(col.anim);
     face.grabs = {}; face.nav = {}; face.slide = false; face.compare = false; cancelAnimationFrame(face.anim); cancelAnimationFrame(face.tween);
@@ -1126,7 +1140,7 @@
     if(!act.ctx || !osd || !act.mode || actCanvas().classList.contains("hidden")) return;
     sizeActCanvas();
     act.ctx.clearRect(0,0,actCanvas().width,actCanvas().height);
-    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else { drawStickerLayer(); }
+    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else { drawStickerLayer(); }
   }
   function canvasPoint(e){
     var r = actCanvas().getBoundingClientRect();
@@ -3151,6 +3165,289 @@
     };
     dr.anim = requestAnimationFrame(step);
   }
+  /* ----- bloom: build your own flowers, then see them next to the artist's -----
+     Pick a middle, then tap to add petals around it: a petal's base sits on the middle and its tip goes where
+     you tapped. Drag a petal to swing it around the middle (and in or out, to make it shorter or longer).
+     After `count` flowers, all of them show side by side with the real painting.
+     cfg: {bg (the painting without its flower), center:{x,y} (fractions), len (a petal's usual length, a
+     fraction of the painting's height), count, real (the label on the artist's own)} */
+  var BLOOM_PETALS = [ // half the outline (base to the middle of the tip), as curves; the other half is its mirror
+    { name:"Round white petal", color:"#f3efe6", w:1.0,  segs:[[-0.25,-0.05,-0.6,-0.45,-0.52,-0.78],[-0.46,-1.04,-0.12,-1.05,0,-0.95]] },
+    { name:"Pointed pink petal", color:"#f0a3b6", w:0.9, segs:[[-0.3,-0.2,-0.5,-0.55,-0.32,-0.8],[-0.2,-0.92,-0.05,-0.97,0,-1]] },
+    { name:"Long yellow petal", color:"#f4cf45", w:1.0,  segs:[[-0.12,-0.1,-0.14,-0.5,-0.13,-0.85],[-0.12,-0.98,-0.03,-1.0,0,-1]] },
+    { name:"Heart-shaped purple petal", color:"#9a72c6", w:0.9, segs:[[-0.3,-0.15,-0.62,-0.6,-0.46,-0.92],[-0.36,-1.05,-0.1,-1.03,0,-0.85]] },
+    { name:"Frilly orange petal", color:"#ef8a3e", w:1.0, segs:[[-0.3,-0.15,-0.56,-0.5,-0.5,-0.8],[-0.5,-0.9,-0.42,-0.96,-0.36,-0.9],[-0.33,-1.0,-0.21,-1.0,-0.18,-0.94],[-0.15,-1.02,-0.03,-1.03,0,-0.96]] },
+    { name:"Spoon-shaped blue petal", color:"#7fa3df", w:1.0, segs:[[-0.06,-0.1,-0.08,-0.45,-0.2,-0.7],[-0.33,-0.88,-0.15,-1.03,0,-1]] }
+  ];
+  var BLOOM_MIDDLES = [
+    { name:"A green bead with curly yellow threads, like O'Keeffe's", kind:"bead" },
+    { name:"A big brown button, like a sunflower", kind:"button" },
+    { name:"A dark eye, like a poppy", kind:"eye" },
+    { name:"A fuzzy orange pom-pom", kind:"pom" }
+  ];
+  var bl = { cfg:null, bg:null, real:null, mid:-1, petal:0, petals:[], drag:null, made:[], step:"middle", gallery:false };
+  function bloomOutline(t){ // the whole outline as a list of curves, starting at the base
+    if(t.path) return t.path;
+    var L = t.segs.map(function(s){ return s.map(function(v, i){ return i % 2 === 0 ? v * t.w : v; }); });
+    var R = [], prev = [0, 0];
+    var starts = [[0, 0]].concat(L.map(function(s){ return [s[4], s[5]]; }));
+    for(var i = L.length - 1; i >= 0; i--){ // the mirror half, from the tip back to the base
+      var s = L[i], a = starts[i];
+      R.push([-s[2], s[3], -s[0], s[1], -a[0], a[1]]);
+    }
+    t.path = L.concat(R);
+    var poly = [], p = [0, 0];
+    t.path.forEach(function(s){
+      for(var k = 1; k <= 8; k++){
+        var u = k / 8, v = 1 - u;
+        poly.push([v*v*v*p[0] + 3*v*v*u*s[0] + 3*v*u*u*s[2] + u*u*u*s[4], v*v*v*p[1] + 3*v*v*u*s[1] + 3*v*u*u*s[3] + u*u*u*s[5]]);
+      }
+      p = [s[4], s[5]];
+    });
+    t.poly = poly;
+    return t.path;
+  }
+  function bloomPetalPath(ctx, t){
+    var path = bloomOutline(t);
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    path.forEach(function(s){ ctx.bezierCurveTo(s[0], s[1], s[2], s[3], s[4], s[5]); });
+    ctx.closePath();
+  }
+  // one petal, base at (0,0) pointing up, 1 unit long: smooth color, darker toward the middle, soft gray folds
+  function bloomDrawPetal(ctx, t, lenPx, lifted){
+    ctx.save();
+    ctx.scale(lenPx, lenPx);
+    bloomPetalPath(ctx, t);
+    ctx.shadowColor = "rgba(70,40,30," + (lifted ? 0.5 : 0.32) + ")";
+    ctx.shadowBlur = lenPx * (lifted ? 0.12 : 0.06); ctx.shadowOffsetY = lenPx * (lifted ? 0.04 : 0.015);
+    ctx.fillStyle = t.color; ctx.fill();
+    ctx.shadowColor = "transparent";
+    ctx.save(); ctx.clip();
+    var g = ctx.createLinearGradient(0, 0, 0, -1);
+    g.addColorStop(0, "rgba(60,50,40,.42)"); g.addColorStop(0.3, "rgba(60,50,40,.12)"); g.addColorStop(0.65, "rgba(255,255,255,.18)"); g.addColorStop(1, "rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(-1, -1.2, 2, 1.3);
+    var side = ctx.createLinearGradient(-0.55, 0, 0.55, 0); // a soft fold down one side, so it looks rounded
+    side.addColorStop(0, "rgba(70,60,60,.2)"); side.addColorStop(0.35, "rgba(70,60,60,0)"); side.addColorStop(0.75, "rgba(255,255,255,.12)"); side.addColorStop(1, "rgba(70,60,60,.14)");
+    ctx.fillStyle = side; ctx.fillRect(-1, -1.2, 2, 1.3);
+    ctx.restore();
+    ctx.lineWidth = 0.006; ctx.strokeStyle = "rgba(90,70,60,.25)"; ctx.stroke();
+    ctx.restore();
+  }
+  function bloomDrawMiddle(ctx, kind, r){
+    ctx.save();
+    var g, i, a;
+    if(kind === "bead"){
+      g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 2.6);
+      g.addColorStop(0, "rgba(214,226,90,.9)"); g.addColorStop(0.45, "rgba(226,226,120,.45)"); g.addColorStop(1, "rgba(230,230,150,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.lineCap = "round";
+      for(i = 0; i < 9; i++){
+        a = i / 9 * Math.PI * 2 + 0.3;
+        var c = Math.cos(a), s = Math.sin(a), bend = (i % 2 ? 0.35 : -0.25);
+        ctx.beginPath(); ctx.moveTo(c * r * 0.5, s * r * 0.5);
+        ctx.quadraticCurveTo(Math.cos(a + bend) * r * 1.7, Math.sin(a + bend) * r * 1.7, Math.cos(a + bend * 0.6) * r * 2.8, Math.sin(a + bend * 0.6) * r * 2.8);
+        ctx.strokeStyle = "#c9a92e"; ctx.lineWidth = r * 0.2; ctx.stroke();
+        ctx.strokeStyle = "#f0dc5a"; ctx.lineWidth = r * 0.12; ctx.stroke();
+      }
+      g = ctx.createRadialGradient(-r * 0.18, -r * 0.2, r * 0.05, 0, 0, r * 0.62);
+      g.addColorStop(0, "#c9de86"); g.addColorStop(0.55, "#6f9a35"); g.addColorStop(1, "#3f6a22");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.6, 0, Math.PI * 2); ctx.fill();
+    } else if(kind === "button"){
+      ctx.fillStyle = "#e49b2c"; ctx.beginPath(); ctx.arc(0, 0, r * 1.45, 0, Math.PI * 2); ctx.fill();
+      g = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r * 1.3);
+      g.addColorStop(0, "#7a4a1e"); g.addColorStop(1, "#3b1f0d");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(240,190,90,.55)";
+      for(i = 0; i < 90; i++){ // seeds in a spiral, like a sunflower
+        var rr = Math.sqrt(i / 90) * r * 1.2, aa = i * 2.39996;
+        ctx.beginPath(); ctx.arc(Math.cos(aa) * rr, Math.sin(aa) * rr, r * 0.05, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if(kind === "eye"){
+      g = ctx.createRadialGradient(0, 0, r * 0.6, 0, 0, r * 1.9);
+      g.addColorStop(0, "rgba(60,20,70,.85)"); g.addColorStop(1, "rgba(60,20,70,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.9, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#1c0c20";
+      for(i = 0; i < 28; i++){ a = i / 28 * Math.PI * 2; ctx.beginPath(); ctx.arc(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2, r * 0.09, 0, Math.PI * 2); ctx.fill(); }
+      g = ctx.createRadialGradient(-r * 0.2, -r * 0.25, r * 0.05, 0, 0, r * 0.9);
+      g.addColorStop(0, "#4a2a52"); g.addColorStop(1, "#140816");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 0.9, 0, Math.PI * 2); ctx.fill();
+    } else {
+      g = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 1.2);
+      g.addColorStop(0, "#ffe36a"); g.addColorStop(1, "#f0a43a");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.2, 0, Math.PI * 2); ctx.fill();
+      var seed = 7, rnd = function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+      for(i = 0; i < 150; i++){
+        var d = Math.sqrt(rnd()) * r * 1.55, b = rnd() * Math.PI * 2;
+        ctx.fillStyle = rnd() < 0.5 ? "#e8792e" : "#f7b844";
+        ctx.beginPath(); ctx.arc(Math.cos(b) * d, Math.sin(b) * d, r * (0.08 + rnd() * 0.06), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+  function bloomSize(){ var sz = osdImgSize(); return { x:sz.x, y:sz.y, len:bl.cfg.len * sz.y, r:0.05 * sz.y, cx:bl.cfg.center.x * sz.x, cy:bl.cfg.center.y * sz.y }; }
+  // the whole flower, in painting pixels
+  function bloomDrawFlower(ctx, petals, mid, S, lifted){
+    petals.forEach(function(p, i){
+      ctx.save(); ctx.translate(S.cx, S.cy); ctx.rotate(p.a);
+      bloomDrawPetal(ctx, BLOOM_PETALS[p.t], p.k * S.len, lifted === i);
+      ctx.restore();
+    });
+    if(mid >= 0){ ctx.save(); ctx.translate(S.cx, S.cy); bloomDrawMiddle(ctx, BLOOM_MIDDLES[mid].kind, S.r); ctx.restore(); }
+  }
+  function bloomIcon(draw){
+    var c = document.createElement("canvas"); c.width = c.height = 88;
+    var x = c.getContext("2d"); draw(x); return c.toDataURL();
+  }
+  function buildBloomTray(){
+    var tray = $("bloomTray"); tray.innerHTML = "";
+    var list = bl.step === "middle" ? BLOOM_MIDDLES : BLOOM_PETALS;
+    list.forEach(function(it, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "sticker-btn";
+      b.setAttribute("aria-label", it.name); b.title = it.name;
+      var on = bl.step === "middle" ? i === bl.mid : i === bl.petal;
+      b.setAttribute("aria-pressed", String(on));
+      var img = document.createElement("img"); img.alt = "";
+      img.src = it.icon || (it.icon = bloomIcon(function(x){
+        x.translate(44, bl.step === "middle" ? 44 : 80);
+        if(bl.step === "middle"){ bloomDrawMiddle(x, it.kind, it.kind === "bead" ? 15 : 26); } else { bloomDrawPetal(x, it, 72, false); }
+      }));
+      b.appendChild(img);
+      b.addEventListener("click", function(){
+        if(bl.step === "middle"){ bl.mid = i; bl.step = "petals"; buildBloomTray(); }
+        else { bl.petal = i; buildBloomTray(); }
+        bloomCount(); redrawActivity();
+      });
+      tray.appendChild(b);
+    });
+    tray.classList.toggle("big", false);
+  }
+  function enterBloom(s){
+    var cfg = s.bloom; act.mode = "bloom"; bl.cfg = cfg;
+    var load = function(src){ var im = new Image(); im.onload = function(){ if(act.mode === "bloom"){ redrawActivity(); } }; im.src = src; return im; };
+    bl.bg = load(cfg.bg); bl.real = load(currentPainting.src);
+    resumeBloom(s);
+  }
+  function resumeBloom(s){
+    state.findPhase = "bloom";
+    bl.made = []; bloomFresh();
+    $("findQ").textContent = s.find;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    if(osd){ fitToStop(s); osd.setMouseNavEnabled(false); }
+    showActCanvas("bloom");
+    $("frameFind").classList.add("no-map");
+    $("bloomPanel").classList.remove("hidden");
+    bloomCount(); redrawActivity(); updateGuides();
+  }
+  function bloomFresh(){ bl.mid = -1; bl.petal = 0; bl.petals = []; bl.drag = null; bl.step = "middle"; bl.gallery = false; buildBloomTray(); }
+  function bloomCount(){
+    var n = bl.made.length + 1, total = bl.cfg.count || 3, last = n >= total;
+    $("bloomStatus").textContent = "Flower " + n + " of " + total + " · " +
+      (bl.step === "middle" ? "Pick a middle" : bl.petals.length ? "Drag a petal to turn it" : "Tap around the middle to add petals");
+    $("bloomUndo").disabled = !bl.petals.length;
+    $("bloomMiddle").classList.toggle("hidden", bl.step === "middle");
+    $("bloomNext").textContent = last ? "See all four" : "Next flower";
+    if(total !== 3){ $("bloomNext").textContent = last ? "See them all" : "Next flower"; }
+    $("bloomNext").disabled = bl.step === "middle" || bl.petals.length < 3;
+  }
+  function bloomHit(p){ // the top petal under a point (painting pixels), or -1
+    var S = bloomSize();
+    for(var i = bl.petals.length - 1; i >= 0; i--){
+      var q = bl.petals[i], L = q.k * S.len, dx = p.x - S.cx, dy = p.y - S.cy;
+      var c = Math.cos(-q.a), s = Math.sin(-q.a), lx = (dx * c - dy * s) / L, ly = (dx * s + dy * c) / L;
+      var t = BLOOM_PETALS[q.t]; bloomOutline(t);
+      if(inPoly(lx, ly, t.poly)) return i;
+    }
+    return -1;
+  }
+  function bloomAim(p, q){ // point a petal at p: its angle, and its length from how far away p is
+    var S = bloomSize(), dx = p.x - S.cx, dy = p.y - S.cy;
+    q.a = Math.atan2(dx, -dy);
+    q.k = Math.max(0.45, Math.min(1.9, Math.sqrt(dx * dx + dy * dy) / S.len));
+  }
+  function drawBloomLayer(){
+    var ctx = act.ctx, sz = osdImgSize(); if(!sz) return;
+    if(bl.gallery){ drawBloomGallery(ctx); return; }
+    var R = paintingRect(), o = toScreen({ x:0, y:0 }), k = imgPxToScreen();
+    ctx.save();
+    ctx.beginPath(); ctx.rect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0); ctx.clip();
+    ctx.setTransform(k, 0, 0, k, o.x, o.y);
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    if(bl.bg.complete && bl.bg.naturalWidth){ ctx.drawImage(bl.bg, 0, 0, sz.x, sz.y); }
+    var S = bloomSize();
+    if(bl.mid < 0){ // a faint ring shows where the middle goes
+      ctx.setLineDash([S.r * 0.35, S.r * 0.3]); ctx.lineWidth = S.r * 0.12; ctx.strokeStyle = "rgba(255,255,255,.75)";
+      ctx.beginPath(); ctx.arc(S.cx, S.cy, S.r * 1.3, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+    }
+    bloomDrawFlower(ctx, bl.petals, bl.mid, S, bl.drag ? bl.drag.i : -1);
+    ctx.restore();
+  }
+  function bloomSnapshot(){
+    var sz = osdImgSize(), c = document.createElement("canvas"); c.width = Math.round(sz.x); c.height = Math.round(sz.y);
+    var x = c.getContext("2d");
+    if(bl.bg.complete && bl.bg.naturalWidth){ x.drawImage(bl.bg, 0, 0, sz.x, sz.y); }
+    bloomDrawFlower(x, bl.petals, bl.mid, bloomSize(), -1);
+    return c;
+  }
+  function drawBloomGallery(ctx){
+    var W = actCanvas().width, H = actCanvas().height, d = act.dpr, pad = 10 * d, gap = 8 * d, lab = 0;
+    ctx.fillStyle = "#070b0a"; ctx.fillRect(0, 0, W, H);
+    var items = bl.made.map(function(c, i){ return { im:c, name:"Flower " + (i + 1) }; });
+    items.push({ im:bl.real, name:bl.cfg.real || "The real one", real:true });
+    var cols = 2, rows = Math.ceil(items.length / cols);
+    var cw = (W - pad * 2 - gap * (cols - 1)) / cols, ch = (H - pad * 2 - gap * (rows - 1)) / rows;
+    var sz = osdImgSize(), ar = sz.x / sz.y;
+    items.forEach(function(it, i){
+      var cx = pad + (i % cols) * (cw + gap), cy = pad + Math.floor(i / cols) * (ch + gap);
+      var w = Math.min(cw, ch * ar), h = w / ar, x = cx + (cw - w) / 2, y = cy + (ch - h) / 2;
+      if(it.im && (it.im.width || it.im.naturalWidth)){ ctx.drawImage(it.im, x, y, w, h); }
+      if(it.real){ ctx.strokeStyle = "#e0bd6a"; ctx.lineWidth = 2.5 * d; ctx.strokeRect(x, y, w, h); }
+      ctx.font = "600 " + (12 * d) + "px system-ui, sans-serif";
+      var tw = ctx.measureText(it.name).width + 14 * d;
+      ctx.fillStyle = it.real ? "rgba(201,162,75,.95)" : "rgba(10,14,13,.78)";
+      ctx.beginPath(); if(ctx.roundRect){ ctx.roundRect(x + 6 * d, y + 6 * d, tw, 22 * d, 11 * d); } else { ctx.rect(x + 6 * d, y + 6 * d, tw, 22 * d); } ctx.fill();
+      ctx.fillStyle = it.real ? "#1a1408" : "#f3efe6"; ctx.textBaseline = "middle";
+      ctx.fillText(it.name, x + 13 * d, y + 17 * d);
+    });
+  }
+  // A tap adds a petal pointing at it (on top of the others, so they can overlap); pressing a petal and
+  // moving swings that petal instead.
+  function bloomAdd(p){
+    if(bl.petals.length >= 24){ $("bloomStatus").textContent = "That's a lot of petals! Drag one to move it."; return -1; }
+    var q = { t:bl.petal, a:0, k:1 }; bloomAim(p, q); bl.petals.push(q); return bl.petals.length - 1;
+  }
+  function bloomDown(e){
+    if(!osd || state.findPhase !== "bloom" || bl.gallery) return;
+    e.preventDefault();
+    try{ actCanvas().setPointerCapture(e.pointerId); }catch(_){}
+    if(bl.mid < 0){ $("bloomStatus").textContent = "Pick a middle first, from the row below!"; return; }
+    var p = toImage(e), i = bloomHit(p), c = canvasPoint(e);
+    if(i < 0){ i = bloomAdd(p); if(i < 0) return; bl.drag = { id:e.pointerId, i:i, moved:true }; }
+    else { bl.drag = { id:e.pointerId, i:i, moved:false, p:p, x:c.x, y:c.y }; }
+    bloomCount(); redrawActivity();
+  }
+  function bloomMove(e){
+    var g = bl.drag; if(!g || g.id !== e.pointerId) return;
+    e.preventDefault();
+    if(!g.moved){ var c = canvasPoint(e); if(Math.hypot(c.x - g.x, c.y - g.y) < 8 * act.dpr) return; g.moved = true; }
+    bloomAim(toImage(e), bl.petals[g.i]); redrawActivity();
+  }
+  function bloomUp(){
+    var g = bl.drag; if(!g) return;
+    if(!g.moved){ bloomAdd(g.p); }
+    bl.drag = null; bloomCount(); redrawActivity();
+  }
+  function bloomNext(){
+    bl.made.push(bloomSnapshot());
+    if(bl.made.length >= (bl.cfg.count || 3)){ finishBloom(); return; }
+    bloomFresh(); bloomCount(); redrawActivity();
+  }
+  function finishBloom(){
+    var s = STOPS[state.findIndex];
+    state.findPhase = "revealed"; bl.drag = null; bl.gallery = true;
+    $("bloomPanel").classList.add("hidden");
+    showActivityCaption(s, "");
+    redrawActivity();
+  }
   /* ----- frames: try other frames on a painting -----
      cfg: {canvas:{x,y,w,h} (the painted canvas, fractions of the picture), wall (the wall without the real
      frame), frames:[{name, src?, x,y,w,h (fractions), dot (a little picture of it, CSS)}]. A frame with no src
@@ -4045,9 +4342,9 @@
     };
     stk.anim = requestAnimationFrame(step);
   }
-  function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } }
-  function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } }
-  function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } }
+  function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } }
+  function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } }
+  function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } }
   function setFeedback(txt, cls){
     var f=$("feedback"); f.textContent=txt; f.className="feedback";
     if(txt){ if(cls) f.classList.add(cls); void f.offsetWidth; f.classList.add("show"); }
@@ -4306,16 +4603,19 @@
   $("deerBack").addEventListener("click", function(){ deerHome(); deerCount(); redrawActivity(); });
   $("deerCompare").addEventListener("click", function(){ setDeerCompare(!dr.compare); });
   $("deerDone").addEventListener("click", finishDeer);
+  $("bloomUndo").addEventListener("click", function(){ bl.petals.pop(); bloomCount(); redrawActivity(); });
+  $("bloomMiddle").addEventListener("click", function(){ bl.step = "middle"; buildBloomTray(); bloomCount(); redrawActivity(); });
+  $("bloomNext").addEventListener("click", bloomNext);
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;

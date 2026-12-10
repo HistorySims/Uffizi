@@ -48,6 +48,9 @@ window.MUSEUMS = [
 //   collage:{figure, wallpapers, real} = draw shapes on the background and fill them with wallpapers. figure = the
 //     painting with its background see-through (drawn back on top, so people and things stay in front);
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
+//   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
+//     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
+//     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
 //   face:{crop, erase, parts, up, down, presets, ask, rest, real, back} = move parts of a painted face (eyebrows).
 //     crop (optional) = a sharp close-up laid over the zoomed-in painting; parts = the painter's own strokes as see-through
 //     cut-outs (inner = which side is nearer the nose, line = where the stroke's middle runs at its inner end,
@@ -1093,7 +1096,10 @@ window.WORKS = [
           start:"Draw a circle with your finger around the sharpest spot you can find.",
           say:{ good:"Ouch! Yes, those look prickly.", miss:"That looks pretty soft. Look around the edges for spiky leaves.",
                 hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one sharp spot." } },
-        title:"Sharp", body:"O'Keeffe put soft and sharp side by side so each one feels stronger. The spiky leaves make the petals look softer, and the soft petals make the leaves look pricklier. Which would you rather touch?"}
+        title:"Sharp", body:"O'Keeffe put soft and sharp side by side so each one feels stronger. The spiky leaves make the petals look softer, and the soft petals make the leaves look pricklier. Which would you rather touch?"},
+      {find:"Now you be the artist! Pick a middle, then tap around it to add petals. Drag a petal to turn it. Make three flowers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        bloom:{ bg:"images/white-flower-on-red-earth-bare.jpg", center:{x:0.484, y:0.468}, len:0.34, count:3, real:"O'Keeffe's" },
+        title:"Four flowers", body:"Here are your three flowers next to O'Keeffe's. She chose one green middle with curly yellow threads, and big, soft, rounded petals that overlap like a fan. Then she zoomed in so close that they run off the edges. Which of yours would you hang next to hers?"}
     ],
     done:[
       "Georgia O'Keeffe painted White Flower on Red Earth, No. 1 in New Mexico in 1943.",
