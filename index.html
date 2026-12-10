@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-10a";
+  window.APP_VERSION = "2026-12-10b";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-10a"></script>
+<script src="works.js?v=2026-12-10b"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -3284,7 +3284,7 @@
     }
     ctx.restore();
   }
-  function bloomSize(){ var sz = osdImgSize(); return { x:sz.x, y:sz.y, len:bl.cfg.len * sz.y, r:0.05 * sz.y, cx:bl.cfg.center.x * sz.x, cy:bl.cfg.center.y * sz.y }; }
+  function bloomSize(){ var sz = osdImgSize(); return { x:sz.x, y:sz.y, len:bl.cfg.len * sz.y, r:0.065 * sz.y, cx:bl.cfg.center.x * sz.x, cy:bl.cfg.center.y * sz.y }; }
   // the whole flower, in painting pixels
   function bloomDrawFlower(ctx, petals, mid, S, lifted){
     petals.forEach(function(p, i){
@@ -3362,7 +3362,7 @@
   function bloomAim(p, q){ // point a petal at p: its angle, and its length from how far away p is
     var S = bloomSize(), dx = p.x - S.cx, dy = p.y - S.cy;
     q.a = Math.atan2(dx, -dy);
-    q.k = Math.max(0.45, Math.min(1.9, Math.sqrt(dx * dx + dy * dy) / S.len));
+    q.k = Math.max(0.85, Math.min(1.6, Math.sqrt(dx * dx + dy * dy) / S.len)); // always big: O'Keeffe's fill the canvas
   }
   function drawBloomLayer(){
     var ctx = act.ctx, sz = osdImgSize(); if(!sz) return;

@@ -1098,7 +1098,7 @@ window.WORKS = [
                 hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one sharp spot." } },
         title:"Sharp", body:"O'Keeffe put soft and sharp side by side so each one feels stronger. The spiky leaves make the petals look softer, and the soft petals make the leaves look pricklier. Which would you rather touch?"},
       {find:"Now you be the artist! Pick a middle, then tap around it to add petals. Drag a petal to turn it. Make three flowers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        bloom:{ bg:"images/white-flower-on-red-earth-bare.jpg", center:{x:0.484, y:0.468}, len:0.34, count:3, real:"O'Keeffe's" },
+        bloom:{ bg:"images/white-flower-on-red-earth-bare.jpg", center:{x:0.484, y:0.468}, len:0.55, count:3, real:"O'Keeffe's" },
         title:"Four flowers", body:"Here are your three flowers next to O'Keeffe's. She chose one green middle with curly yellow threads, and big, soft, rounded petals that overlap like a fan. Then she zoomed in so close that they run off the edges. Which of yours would you hang next to hers?"}
     ],
     done:[
