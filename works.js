@@ -48,6 +48,9 @@ window.MUSEUMS = [
 //   collage:{figure, wallpapers, real} = draw shapes on the background and fill them with wallpapers. figure = the
 //     painting with its background see-through (drawn back on top, so people and things stay in front);
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
+//   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
+//     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
+//     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
 //   face:{crop, erase, parts, up, down, presets, ask, rest, real, back} = move parts of a painted face (eyebrows).
 //     crop (optional) = a sharp close-up laid over the zoomed-in painting; parts = the painter's own strokes as see-through
 //     cut-outs (inner = which side is nearer the nose, line = where the stroke's middle runs at its inner end,
@@ -1067,8 +1070,42 @@ window.WORKS = [
       "Look at the edges. What's peeking out from behind the flower?",
       "Why do you think she painted it so big? How does it make you feel?"
     ],
-    stops:[],
-    done:[]
+    stops:[
+      {find:"Can you find a petal that's too big to fit in the painting?", cx:0.62, cy:0.05, box:{x:0.42, y:0, w:0.4, h:0.14},
+        areas:[{x:0.42, y:0, w:0.4, h:0.12}, {x:0.22, y:0.88, w:0.38, h:0.12}],
+        title:"Too big to fit", body:"This petal runs right off the edge of the canvas, and so does the one at the bottom. O'Keeffe zoomed in so close that the flower doesn't fit, like looking at it through a magnifying glass. A real flower like this could sit in your hand!"},
+      {find:"Can you find the little green ball right in the middle?", cx:0.484, cy:0.468, box:{x:0.44, y:0.42, w:0.09, h:0.1},
+        title:"The bullseye", body:"Every petal and every curly yellow line points to this green ball, like the rings on a target. Wherever you look, your eye ends up back here, at the heart of the flower."},
+      {find:"Can you find a gray shadow where one petal tucks under another?", cx:0.525, cy:0.7, box:{x:0.42, y:0.56, w:0.2, h:0.28},
+        areas:[{x:0.49, y:0.58, w:0.07, h:0.24}, {x:0.58, y:0.35, w:0.24, h:0.09}, {x:0.33, y:0.56, w:0.13, h:0.1}, {x:0.06, y:0.4, w:0.12, h:0.08}, {x:0.6, y:0.05, w:0.08, h:0.28}], focus:{x:0.3, y:0.45, w:0.44, h:0.45},
+        title:"Soft as clay", body:"O'Keeffe used gentle gray shadows where the petals fold and overlap. They make the petals look round and thick, almost like they're shaped from clay or carved from stone, not thin like paper. Big, heavy shapes make the flower feel even bigger."},
+      {find:"Can you find something prickly peeking out from behind the flower?", cx:0.86, cy:0.86, box:{x:0.7, y:0.7, w:0.3, h:0.3},
+        areas:[{x:0.7, y:0.7, w:0.3, h:0.3}, {x:0.88, y:0.16, w:0.12, h:0.18}, {x:0, y:0.2, w:0.1, h:0.5}, {x:0, y:0.4, w:0.13, h:0.18}, {x:0.93, y:0.42, w:0.07, h:0.09}],
+        title:"Prickly neighbors", body:"Gray-green leaves with sharp, spiky edges poke out around the petals. Next to all that spiky stuff, the petals look even softer and smoother."},
+      {find:"Can you find the ground the flower is growing in?", cx:0.1, cy:0.9, box:{x:0, y:0.78, w:0.22, h:0.22},
+        areas:[{x:0, y:0.76, w:0.2, h:0.24}, {x:0, y:0, w:0.15, h:0.18}, {x:0.8, y:0, w:0.2, h:0.16}, {x:0.6, y:0.86, w:0.25, h:0.14}, {x:0.93, y:0.55, w:0.07, h:0.15}],
+        title:"Red earth", body:"That's the red earth of New Mexico, the desert O'Keeffe loved. She painted it in warm reds and pinks, and against all that red, the white flower glows even brighter."},
+      {find:"Draw a circle around the softest-looking spot in the painting.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.17, y:0.05, w:0.3, h:0.3}, {x:0.5, y:0.02, w:0.32, h:0.3}, {x:0.62, y:0.3, w:0.33, h:0.25}, {x:0.55, y:0.58, w:0.38, h:0.25}, {x:0.22, y:0.62, w:0.35, h:0.33}, {x:0.06, y:0.42, w:0.3, h:0.35}, {x:0.03, y:0.18, w:0.18, h:0.3}], hint:{x:0.3, y:0.2},
+          start:"Draw a circle with your finger around the softest spot you can find.",
+          say:{ good:"Yes! So smooth you want to touch it.", miss:"Hmm, that looks a little sharp. Look for a smooth, round part of a petal.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one soft spot." } },
+        title:"Soft", body:"O'Keeffe blended her paint so smoothly that you can hardly see a brushstroke. The petals look like velvet."},
+      {find:"Now draw a circle around the sharpest, prickliest spot.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", zones:[{x:0.7, y:0.7, w:0.3, h:0.3}, {x:0.86, y:0.14, w:0.14, h:0.22}, {x:0, y:0.18, w:0.12, h:0.55}, {x:0.92, y:0.4, w:0.08, h:0.12}], hint:{x:0.87, y:0.86},
+          start:"Draw a circle with your finger around the sharpest spot you can find.",
+          say:{ good:"Ouch! Yes, those look prickly.", miss:"That looks pretty soft. Look around the edges for spiky leaves.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one sharp spot." } },
+        title:"Sharp", body:"O'Keeffe put soft and sharp side by side so each one feels stronger. The spiky leaves make the petals look softer, and the soft petals make the leaves look pricklier. Which would you rather touch?"},
+      {find:"Now you be the artist! Pick a middle, then tap around it to add petals. Drag a petal to turn it. Make three flowers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        bloom:{ bg:"images/white-flower-on-red-earth-bare.jpg", center:{x:0.484, y:0.468}, len:0.55, count:3, real:"O'Keeffe's" },
+        title:"Four flowers", body:"Here are your three flowers next to O'Keeffe's. She chose one green middle with curly yellow threads, and big, soft, rounded petals that overlap like a fan. Then she zoomed in so close that they run off the edges. Which of yours would you hang next to hers?"}
+    ],
+    done:[
+      "Georgia O'Keeffe painted White Flower on Red Earth, No. 1 in New Mexico in 1943.",
+      "She took a flower you could hold in your hand and made it fill a whole canvas. She zoomed in until it ran off the edges, left out the sky and the tiny details, and shaded the petals until they looked as heavy as stone. She said people are too busy to really look at a little flower, so she painted it big to surprise them into looking.",
+      "At the Bruce, find Bierstadt's Lake at Franconia Notch too. He made you tiny next to the mountains. O'Keeffe made you tiny next to a flower. Which one makes you feel smaller?"
+    ]
   }
 ];
 
@@ -1117,5 +1154,26 @@ window.PAIRS = [
         say:{a:"It does look just like the real arch. Is looking right the same as being true?", b:"The colors are made up, but maybe the feeling is real. Can a feeling be true?", both:"Maybe there's more than one way to tell the truth about a place.", neither:"Maybe every painting is partly made up. Even a careful one leaves things out."}}
     ],
     end:{title:"Two ways to tell the truth", body:"There was no wrong answer to that last one. One painting shows how a place looked. The other shows how a place felt. Think of somewhere you love. Would you paint how it looks, or how it feels?"}
+  },
+  {
+    id:"bierstadt-okeeffe", museum:"bruce", a:"bierstadt", b:"whiteflower", names:["The Lake", "The Flower"],
+    title:"Big and small", sub:"Bierstadt and O'Keeffe", cover:"images/pair-bierstadt-okeeffe.jpg",
+    card:"A whole mountain valley and one single flower. Which one...?",
+    questions:[
+      {q:"Which one has an animal?", answer:"a", yes:"One tiny deer, down by the water. O'Keeffe's flower doesn't have a single visitor, not even a bee."},
+      {q:"Which one has a person?", answer:"neither", yes:"Nobody at all. In both paintings, the only person there is you."},
+      {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky and the ground, so you can't tell how big her flower really is."},
+      {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"O'Keeffe's flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
+      {q:"Which one has something too big to fit in the picture?", answer:"both", yes:"O'Keeffe's petals run off the edges, and so do Bierstadt's mountains and tall pines. When something doesn't fit, it feels huge."},
+      {q:"Which one has a smoother painted surface?", answer:"b", view:{a:{x:0.79, y:0.28, w:0.19, h:0.26}, b:{x:0.16, y:0.08, w:0.28, h:0.32}},
+        yes:"O'Keeffe blended her paint until the brushstrokes almost disappear. Bierstadt built his trees out of lots of little dabs you can see up close."},
+      {q:"Which one is quieter?",
+        say:{a:"The lake is so still it works like a mirror. What sounds do you think you'd hear?", b:"Up close, inside a flower, the whole world goes quiet. What would a bee hear?", both:"Both are very still. Nothing is moving, not even the water.", neither:"Interesting! What do you hear? Wind? Water? Buzzing?"}},
+      {q:"Which one would you rather step into?",
+        say:{a:"You'd be on the rocky shore with the deer. What would you do first?", b:"You'd be bee-sized, landing on a giant petal! What would it feel like?", both:"The shore first, then shrink down to bee size?", neither:"Fair! Where would you rather be instead?"}},
+      {q:"Which one makes nature big?",
+        say:{a:"Bierstadt makes nature big by making you small: one tiny deer, a low spot on the shore, mountains fading far away.", b:"O'Keeffe makes nature big by zooming in: one flower, so close it can't fit, with no sky to measure it against.", both:"Yes! Two opposite tricks. Bierstadt makes you small, and O'Keeffe makes the flower giant. Either way, nature wins.", neither:"Hmm, look again at the tiny deer, and at the petals running off the edges. Which trick feels biggest to you?"}}
+    ],
+    end:{title:"Two ways to make nature big", body:"There was no wrong answer to that last one. Bierstadt fit a whole valley onto a small sheet and made you feel tiny inside it. O'Keeffe took a flower you could hold and made it bigger than you. Next time you're outside, try both: stand back and look at something huge, then crouch down and look at something tiny, really close."}
   },
 ];
