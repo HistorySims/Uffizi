@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-10c";
+  window.APP_VERSION = "2026-12-14a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-10c"></script>
+<script src="works.js?v=2026-12-14a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -684,6 +684,12 @@
     var works = worksIn(currentMuseum);
     var ordered = works.filter(function(p){ return p.onView !== false; })
       .concat(works.filter(function(p){ return p.onView === false; }));
+    // each "Which one?" comes right after the second of its two works
+    var pairs = pairsIn(currentMuseum), placed = {}, seen = {};
+    var pairCard = function(p){
+      placed[p.id] = true;
+      return makeCard({ img:p.cover, alt:"", role:"Which one?", title:p.title, sub:p.sub, text:p.card, button:"Let's compare", onChoose:function(){ state.demo = false; startPair(p); } });
+    };
     ordered.forEach(function(painting, idx){
       if(painting.onView === false && (idx === 0 || ordered[idx-1].onView !== false)){
         var h = document.createElement("h3"); h.className = "grid-heading"; h.textContent = "Not on view right now";
@@ -697,11 +703,10 @@
         offView: painting.onView === false,
         onChoose:function(){ selectPainting(painting); }
       }));
+      seen[painting.id] = true;
+      pairs.forEach(function(p){ if(!placed[p.id] && seen[p.a] && seen[p.b]){ grid.appendChild(pairCard(p)); } });
     });
-    pairsIn(currentMuseum).forEach(function(p, n){
-      if(!n){ var h = document.createElement("h3"); h.className = "grid-heading"; h.style.color = "var(--gold)"; h.textContent = "Look at two together"; grid.appendChild(h); }
-      grid.appendChild(makeCard({ img:p.cover, alt:"", role:"Which one?", title:p.title, sub:p.sub, text:p.card, button:"Let's compare", onChoose:function(){ state.demo = false; startPair(p); } }));
-    });
+    pairs.forEach(function(p){ if(!placed[p.id]){ grid.appendChild(pairCard(p)); } }); // a pair whose works aren't both here
   }
   /* ---------- which one? Two works side by side and a ladder of questions, from plain looking to thinking.
      PAIRS: {a, b (work ids), names:[a, b], questions:[{q, view:{a:box, b:box} (the part of each to show),
