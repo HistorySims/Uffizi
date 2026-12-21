@@ -50,7 +50,8 @@ window.MUSEUMS = [
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
 //   squiggle:{blank, towers, band, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; a
 //     line that crosses itself fills its loop with red, gold or black. blank = the canvas with nothing on it;
-//     towers = [[x0, y0, x1, y1], ...]: the camera goes up the left side of each and down the right, then along
+//     towers = [[x0, y0, x1, y1], ...] (spread a little wider than the artist's, so a kid's towers keep some space
+//     between them): the camera goes up the left side of each and down the right, then along
 //     band = [x0, y0, x1, y1] (fractions); zoom = how much of the width is in view; pace = how fast the canvas
 //     slides (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it
 //     pulls back and the real painting slides in next to yours.
@@ -1194,7 +1195,7 @@ window.WORKS = [
     stops:[
       {find:"Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         squiggle:{ blank:"images/norman-lewis-blank.jpg",
-          towers:[[0.041,0.06,0.2,0.78], [0.239,0.05,0.45,0.78], [0.496,0.03,0.669,0.78], [0.672,0.08,0.808,0.78], [0.836,0.065,0.95,0.78]],
+          towers:[[0.041,0.06,0.2,0.78], [0.239,0.05,0.45,0.78], [0.475,0.03,0.625,0.78], [0.67,0.08,0.80,0.78], [0.85,0.065,0.96,0.78]],
           band:[0.046,0.74,0.966,0.96], zoom:0.17, pace:40, ink:[0.0012,0.006], real:"Lewis's" },
         title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted, then along the bottom. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
