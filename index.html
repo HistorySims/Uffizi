@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21h";
+  window.APP_VERSION = "2026-12-21i";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21h"></script>
+<script src="works.js?v=2026-12-21i"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -3541,8 +3541,7 @@
     dr.anim = requestAnimationFrame(step);
   }
   /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
-     camera follows a route sketched over the artist's own layout (for Lewis, up and down each of his towers,
-     then along the bottom), so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
+     camera follows a route sketched over the artist's own layout (for Lewis, up and down each of his towers), so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
      loop fills with red, gold or black, and so does a shape walled in by several lines. At the end the camera pulls back and the artist's painting slides
      in next to yours.
      The ink is calligraphic, like a broad pen: thin going one way and thick the other, fuller when you go

@@ -1226,7 +1226,7 @@ window.WORKS = [
       {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         squiggle:{ blank:"images/norman-lewis-blank.jpg",
           // the camera's route, sketched with the route tuner (tune-route.html): up the left side of each tower and
-          // down its right side, across the bottom to the next, then back along the bottom, right to left
+          // down its right side, then across the bottom to the next
           path:[[0.06,0.8], [0.045,0.55], [0.045,0.17], [0.07,0.15], [0.13,0.15], [0.152,0.19], [0.15,0.75],
                 [0.21,0.78], [0.255,0.79], [0.29,0.75],
                 [0.285,0.32], [0.283,0.14], [0.31,0.12], [0.36,0.12], [0.38,0.15], [0.385,0.69],
@@ -1235,10 +1235,9 @@ window.WORKS = [
                 [0.67,0.68], [0.71,0.66], [0.735,0.58],
                 [0.735,0.16], [0.745,0.125], [0.765,0.2], [0.766,0.72],
                 [0.884,0.72],
-                [0.89,0.4], [0.891,0.145], [0.91,0.138], [0.935,0.17], [0.945,0.2], [0.934,0.8], [0.91,0.85],
-                [0.36,0.85], [0.28,0.86], [0.12,0.85]],
-          zoom:0.1, pace:40, ink:[0.0012,0.006], real:"Lewis's" },
-        title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted, then along the bottom. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
+                [0.89,0.4], [0.891,0.145], [0.91,0.138], [0.935,0.17], [0.945,0.2], [0.934,0.8]],
+          zoom:0.1, pace:52, ink:[0.0012,0.006], real:"Lewis's" },
+        title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
     done:[
       "Norman Lewis painted this in 1953, the same year as von Wiegand's Sign of Keeping Still. He called it Untitled, which means he didn't give it a name, so you get to decide what you see.",
