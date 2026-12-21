@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21e";
+  window.APP_VERSION = "2026-12-21f";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21e"></script>
+<script src="works.js?v=2026-12-21f"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -3591,7 +3591,7 @@
     var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
     var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
     sq.cfg.towers.forEach(function(t){
-      var tw = t[2] - t[0], xl = X(t[0] + tw / 4), xr = X(t[2] - tw / 4);   // centered on its left half, then its right half
+      var mid = (t[0] + t[2]) / 2, off = Math.min((t[2] - t[0]) / 4, vw * 0.18), xl = X(mid - off), xr = X(mid + off);   // its left side, then its right side (kept close in, so towers stay apart)
       var top = Y(t[1] - pad + vh / 2), bot = Y(Math.max(t[1] - pad + vh / 2, t[3] + pad - vh / 2));
       pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
     });
