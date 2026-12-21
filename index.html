@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21f";
+  window.APP_VERSION = "2026-12-21g";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21f"></script>
+<script src="works.js?v=2026-12-21g"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -3543,7 +3543,7 @@
   /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
      camera follows the artist's own layout, up the left side of each tower and down the right, then along
      the bottom, so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
-     loop fills with red, gold or black. At the end the camera pulls back and the artist's painting slides
+     loop fills with red, gold or black, and so does a shape walled in by several lines. At the end the camera pulls back and the artist's painting slides
      in next to yours.
      The ink is calligraphic, like a broad pen: thin going one way and thick the other, fuller when you go
      slowly, with pointed ends and sharp corners where you zigzag. Lines are kept in painting pixels, so
@@ -3591,7 +3591,7 @@
     var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
     var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
     sq.cfg.towers.forEach(function(t){
-      var mid = (t[0] + t[2]) / 2, off = Math.min((t[2] - t[0]) / 4, vw * 0.18), xl = X(mid - off), xr = X(mid + off);   // its left side, then its right side (kept close in, so towers stay apart)
+      var tw = t[2] - t[0], xl = X(t[0] + tw / 4), xr = X(t[2] - tw / 4);   // up its left side, then down its right side
       var top = Y(t[1] - pad + vh / 2), bot = Y(Math.max(t[1] - pad + vh / 2, t[3] + pad - vh / 2));
       pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
     });
@@ -3825,6 +3825,96 @@
     if(KK.length > 6 && Math.hypot(k0.sx - k1.sx, k0.sy - k1.sy) < 30 && sqAreaS(KK) > 26 * 26){ sqFill(KK, c, true); return; }
     var S = c.spine.slice(c.loopFrom), a = S[0], b = S[S.length - 1], kc = sqCss();
     if(S.length > 6 && Math.hypot(a.x - b.x, a.y - b.y) * kc < 30){ sqFill(S, c); }
+    sqEnclosed(c);
+  }
+  // Shapes walled in by more than one line: a V, then a line across it, makes a triangle. Draw the ink near the
+  // new line onto a small grid, flood in from the edges, and whatever the flood can't reach is walled in. Each
+  // walled-in shape that touches the new line, and isn't colored yet, gets colored.
+  function sqEnclosed(c){
+    var sz = osdImgSize(), S = c.spine; if(!sz || S.length < 2) return;
+    var kc = sqCss(), v = sqView(), cell = 2 / kc;   // a grid square is about 2 screen pixels
+    var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+    S.forEach(function(p){ bx0 = Math.min(bx0, p.x); by0 = Math.min(by0, p.y); bx1 = Math.max(bx1, p.x); by1 = Math.max(by1, p.y); });
+    var mx = v[0] * sz.x * 0.75, my = v[1] * sz.y * 0.75;   // look about a screen around the new line
+    var x0 = bx0 - mx, y0 = by0 - my, x1 = bx1 + mx, y1 = by1 + my;
+    var GW = Math.ceil((x1 - x0) / cell), GH = Math.ceil((y1 - y0) / cell);
+    if(GW * GH > 700000){ cell *= Math.sqrt(GW * GH / 700000); GW = Math.ceil((x1 - x0) / cell); GH = Math.ceil((y1 - y0) / cell); }
+    if(GW < 4 || GH < 4) return;
+    var cv = document.createElement("canvas"); cv.width = GW; cv.height = GH;
+    var g = cv.getContext("2d"), lw = Math.max(sqThin(), cell * 2);
+    g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
+    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000";
+    var near = function(o){ return !(o.x1 < x0 || o.x0 > x1 || o.y1 < y0 || o.y0 > y1); };
+    var line = function(st, width){
+      var P = st.spine; if(P.length < 2) return;
+      if(!st.chunks.some(near)) return;
+      g.lineWidth = width; g.beginPath(); g.moveTo(P[0].x, P[0].y);
+      for(var i = 1; i < P.length; i++){ g.lineTo(P[i].x, P[i].y); }
+      g.stroke();
+    };
+    sq.strokes.forEach(function(st){ if(!st.dot){ line(st, lw); } });
+    var ink = g.getImageData(0, 0, GW, GH).data;
+    // the new line on its own, a little wider, to tell which shapes touch it
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
+    line(c, lw + cell * 3);
+    var mine = g.getImageData(0, 0, GW, GH).data;
+    // the shapes already colored
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
+    g.fillStyle = "#000"; sq.fills.forEach(function(f){ if(near(f)){ g.fill(f.path); } });
+    var done = g.getImageData(0, 0, GW, GH).data;
+    var N = GW * GH, lab = new Int32Array(N), Q = new Int32Array(N);   // 0 = open, -1 = ink, -2 = outside, k > 0 = shape k
+    for(var i = 0; i < N; i++){ if(ink[i * 4 + 3] > 60){ lab[i] = -1; } }
+    var flood = function(start, mark){
+      var h = 0, t = 0, n = 0; Q[t++] = start; lab[start] = mark;
+      while(h < t){
+        var q = Q[h++], x = q % GW, y = (q - x) / GW; n++;
+        if(x > 0 && !lab[q - 1]){ lab[q - 1] = mark; Q[t++] = q - 1; }
+        if(x < GW - 1 && !lab[q + 1]){ lab[q + 1] = mark; Q[t++] = q + 1; }
+        if(y > 0 && !lab[q - GW]){ lab[q - GW] = mark; Q[t++] = q - GW; }
+        if(y < GH - 1 && !lab[q + GW]){ lab[q + GW] = mark; Q[t++] = q + GW; }
+      }
+      return t;
+    };
+    for(var ex = 0; ex < GW; ex++){ if(!lab[ex]){ flood(ex, -2); } if(!lab[N - GW + ex]){ flood(N - GW + ex, -2); } }
+    for(var ey = 0; ey < GH; ey++){ if(!lab[ey * GW]){ flood(ey * GW, -2); } if(!lab[ey * GW + GW - 1]){ flood(ey * GW + GW - 1, -2); } }
+    var minCells = (16 / 2) * (16 / 2) * Math.pow(2 / kc / cell, 2), shapes = [], k = 0;
+    for(var j = 0; j < N; j++){
+      if(lab[j]) continue;
+      k++; var count = flood(j, k), touch = 0, colored = 0;
+      for(var m = 0; m < count; m++){ var q = Q[m]; if(mine[q * 4 + 3] > 60){ touch++; } if(done[q * 4 + 3] > 60){ colored++; } }
+      if(count >= minCells && touch > 0 && colored < count * 0.4){ shapes.push({ k:k, cells:Q.slice(0, count) }); }
+    }
+    shapes.sort(function(a, b){ return b.cells.length - a.cells.length; });
+    shapes.slice(0, 16).forEach(function(sh){
+      // grow the shape a little so its edge tucks under the ink, then outline it row by row
+      var grow = Math.max(1, Math.round(lw / cell / 2 + 0.5)), inS = new Uint8Array(N), gx0 = GW, gy0 = GH, gx1 = 0, gy1 = 0;
+      for(var m = 0; m < sh.cells.length; m++){
+        var q = sh.cells[m], qx = q % GW, qy = (q - qx) / GW; inS[q] = 1;
+        gx0 = Math.min(gx0, qx); gx1 = Math.max(gx1, qx); gy0 = Math.min(gy0, qy); gy1 = Math.max(gy1, qy);
+      }
+      gx0 = Math.max(0, gx0 - grow); gy0 = Math.max(0, gy0 - grow); gx1 = Math.min(GW - 1, gx1 + grow); gy1 = Math.min(GH - 1, gy1 + grow);
+      var path = new Path2D(), fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9;
+      for(var y = gy0; y <= gy1; y++){
+        var run = -1;
+        for(var x = gx0; x <= gx1 + 1; x++){
+          var on = false;
+          if(x <= gx1){
+            for(var dy = -grow; dy <= grow && !on; dy++){
+              var yy = y + dy; if(yy < 0 || yy >= GH) continue;
+              for(var dx = -grow; dx <= grow; dx++){ var xx = x + dx; if(xx >= 0 && xx < GW && inS[yy * GW + xx] && dx * dx + dy * dy <= grow * grow + 1){ on = true; break; } }
+            }
+          }
+          if(on && run < 0){ run = x; }
+          else if(!on && run >= 0){
+            var px = x0 + run * cell, py = y0 + y * cell, pw = (x - run) * cell;
+            path.rect(px, py, pw, cell * 1.02);
+            fx0 = Math.min(fx0, px); fy0 = Math.min(fy0, py); fx1 = Math.max(fx1, px + pw); fy1 = Math.max(fy1, py + cell);
+            run = -1;
+          }
+        }
+      }
+      sqAddFill(path, c, fx0, fy0, fx1, fy1);
+    });
   }
   // --- loops and their colors ---
   function sqHit(a, b, c, d){ // where segments ab and cd cross, or null
@@ -3878,6 +3968,10 @@
       x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
     });
     path.closePath();
+    sqAddFill(path, c, x0, y0, x1, y1);
+    return true;
+  }
+  function sqAddFill(path, c, x0, y0, x1, y1){
     var kind = sq.colors % 3;
     sq.fills.push({ path:path, gold:kind === 1, style:kind === 0 ? SQ_RED : SQ_INK, seed:Math.random() * 6.3, born:performance.now(), stroke:c.n, x0:x0, y0:y0, x1:x1, y1:y1 });
     sq.colors++; c.loops++; c.lastKind = ["red", "gold", "black"][kind];
@@ -4679,7 +4773,7 @@
     var inside = 0, sum = 0, W = lasso.mw, H = lasso.mh;
     for(var y=0; y<H; y++){ for(var x=0; x<W; x++){ if(inPoly((x + 0.5) / W, (y + 0.5) / H, poly)){ inside++; sum += lasso.map[y * W + x]; } } }
     var share = inside / (W * H), msg, ok = false;
-    if(share < 0.012){ msg = say.small || "Draw a bigger circle, all the way around!"; }
+    if(share < (cfg.small || 0.012)){ msg = say.small || "Draw a bigger circle, all the way around!"; }
     else if(share > 0.55){ msg = say.big || "That's most of the painting! Circle just one part."; }
     else {
       var avg = sum / inside;
@@ -5442,6 +5536,7 @@
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;
     selectPainting(painting);
+    startBgAudio();   // the button tap lets the music start
     enterFind();
     // wait for this painting to open in the viewer (not the one before), then go straight to the stop
     var opened = false, tries = 0;
