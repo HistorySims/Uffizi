@@ -48,6 +48,10 @@ window.MUSEUMS = [
 //   collage:{figure, wallpapers, real} = draw shapes on the background and fill them with wallpapers. figure = the
 //     painting with its background see-through (drawn back on top, so people and things stay in front);
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
+//   squiggle:{path, zoom, secs, real} = draw along while the painting slides slowly past; a line that crosses
+//     itself fills its loop with red or gold. path = [[x, y], ...] where the camera travels (x = fraction of the
+//     width; y: 0 = as high as it goes, 1 = as low); zoom = how much of the width is in view; secs = the trip.
+//     At the end it pulls back and your lines, on bare linen, slide next to the real painting.
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
 //     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
 //     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
@@ -1185,8 +1189,16 @@ window.WORKS = [
       "Pick one black line and follow it as far as you can. Where does it go?",
       "If this painting made a sound, what would it be? Quiet or loud? Fast or slow?"
     ],
-    stops:[],
-    done:[]
+    stops:[
+      {find:"Squiggle along with Miles Davis! The painting will slide slowly past. Draw as it moves: loops, zigzags, curls. Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        squiggle:{ path:[[0.12,0],[0.12,1],[0.35,1],[0.35,0],[0.58,0],[0.58,1],[0.75,1],[0.75,0],[0.9,0],[0.9,1],[0.12,1]], zoom:0.3, secs:100, real:"Lewis's" },
+        title:"Your squiggles and his", body:"Slide across to see Lewis's lines. Did yours tangle up everywhere? Lewis gathered his into five tall towers, with a little bare linen in between, so each one stands up like a figure. A few years before, he painted pictures called Jazz Band and Jazz Musicians. Can you still see a band in here?"}
+    ],
+    done:[
+      "Norman Lewis painted this in 1953, the same year as von Wiegand's Sign of Keeping Still. He called it Untitled, which means he didn't give it a name, so you get to decide what you see.",
+      "In the 1940s he painted people you could recognize: musicians, neighbors, families in Harlem. Then he let the people melt into lines and color. He showed in New York with painters like Jackson Pollock and Mark Rothko, but for a long time museums paid much less attention to him, because he was Black. Today his paintings hang in museums all over the country.",
+      "At the Bruce, stand far back and find the five towers. Then walk up close until it's all lines, and back again: like a jazz tune, from the melody out into the solos and home."
+    ]
   }
 ];
 
