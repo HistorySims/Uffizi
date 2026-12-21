@@ -1138,12 +1138,12 @@ window.WORKS = [
           stillSay:"Shhh. You found the still center. Everything keeps still.", hushSay:"The band stopped. Tap a block to start it up again.",
           voices:{
             red:   {kind:"vibes", from:0,  say:"Red plays the tune on the vibraphone: metal bars that shimmer."},
-            yellow:{kind:"vibes", from:2,  say:"Yellow plays the tune on the vibraphone too, starting a little higher."},
-            blue:  {kind:"vibes", from:4,  say:"Blue starts the tune higher still, so it fits right in with red and yellow."},
+            yellow:{kind:"vibes", from:2,  say:"Yellow plays the vibraphone too, starting a little higher."},
+            blue:  {kind:"vibes", from:4,  say:"Blue plays the vibraphone, starting higher still."},
             black: {kind:"piano", from:-7, say:"Black plays the tune low on the piano."},
             white: {kind:"piano", from:7,  say:"White plays the tune high on the piano."},
             dark:  {kind:"drum", drums:["kick"], say:"The darkest gray plays the tune's beat on the bass drum."},
-            slate: {kind:"drum", drums:["tomHigh", "tomLow"], say:"Slate gray plays the tune's zigzag on two drums: high, low, high, low."},
+            slate: {kind:"drum", drums:["tomHigh", "tomLow"], say:"Slate gray plays the zigzag on two drums: high, low, high, low."},
             gray:  {kind:"drum", drums:["brush"], say:"Gray plays the snare drum with wire brushes. Swish!"},
             pale:  {kind:"drum", drums:["hat"], say:"Pale gray plays the hi-hat: tss, tss."},
             light: {kind:"drum", drums:["ride"], say:"The lightest gray rings the cymbal, nice and slow."}

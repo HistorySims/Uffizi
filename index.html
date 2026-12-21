@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21b";
+  window.APP_VERSION = "2026-12-21c";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21b"></script>
+<script src="works.js?v=2026-12-21c"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -215,6 +215,7 @@
   #stickerPanel .paint-actions .btn{padding:0 12px;white-space:nowrap;}
   @media (max-width:420px){ #stickerPanel .paint-actions .btn{padding:0 10px;font-size:.8rem;} }
   #stickerPanel .light-status{font-size:1rem;min-height:1.3em;}
+  #playPanel .light-status{line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center;} /* room for two lines, so a longer one never resizes the painting */
   .sticker-tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:400px;}
   .sticker-btn{width:44px;height:44px;border-radius:11px;border:1.5px solid var(--foam-faint);background:#0b1210;
     display:inline-flex;align-items:center;justify-content:center;padding:4px;transition:transform .12s ease;}
