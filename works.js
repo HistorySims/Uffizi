@@ -53,9 +53,11 @@ window.MUSEUMS = [
 //     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
 //   play:{map, bands, start} = play the painting: touch a color to hear it. map = an image whose red value >> 5 is the
 //     band at each pixel; bands = [{name, sound, freq, glow, ring, say}]. Or, for a painting built of rectangles,
-//     play:{blocks, voices, tempo, start, wait, stillSay, hushSay}: every block {x,y,w,h, c = its color} plays in a
-//     boogie-woogie band, big blocks low and little ones high; still:true = the block that stops the band. voices =
-//     what each color plays (kind: chord, high, blue, bass, snap, or drum with drums:[...] from biggest block down).
+//     play:{blocks, voices, tempo, start, wait, stillSay, hushSay}: every block {x,y,w,h, c = its color, ring} plays
+//     the same short tune, like the voices of a fugue, over a walking bass: ring 0 (the outside) slow and low, and
+//     each ring in twice as fast and an octave higher; still:true = the block that stops the band. voices = what each
+//     color plays (kind: vibes or piano, from = scale steps up to start the tune; or drum, with drums:[one drum,
+//     or a high and a low one for the tune's zigzag]).
 //   face:{crop, erase, parts, up, down, presets, ask, rest, real, back} = move parts of a painted face (eyebrows).
 //     crop (optional) = a sharp close-up laid over the zoomed-in painting; parts = the painter's own strokes as see-through
 //     cut-outs (inner = which side is nearer the nose, line = where the stroke's middle runs at its inner end,
@@ -1120,6 +1122,7 @@ window.WORKS = [
     meet:"Charmion von Wiegand was a newspaper reporter in Moscow, in Russia, before she became a painter. Back home in New York, she went to interview the famous painter Piet Mondrian, and they became close friends. She helped turn his writing into English, and his crisp blocks of color changed the way she painted. \"From that first meeting,\" she said, \"my eyes were transformed.\"",
     intro:"You've let your eyes spiral all the way in. Now let's turn the blocks into music.",
     src:"images/sign-of-keeping-still.jpg", tiles:"images/sign-of-keeping-still.jpg",
+    music:"audio/vendome.mp3",
     prompts:[
       "Just look. Nothing in this painting is a thing. It's only blocks of color, fitted together like a puzzle.",
       "Count the colors. How many can you find? Don't forget black, white and all the grays.",
@@ -1128,41 +1131,42 @@ window.WORKS = [
       "Is this painting loud or quiet? Busy or still? Could it be both at once?"
     ],
     stops:[
-      {find:"Now play the painting like a jazz band! Tap a block to start the music, hold one to keep it going, and slide across the spiral to play a run. Try two fingers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // every block is in the band, by its color; big blocks play low, little ones high. The tiny white square in the middle stops the band.
-        play:{ tempo:126, start:"Tap any block to start the band.", wait:"The band is waiting for you. Tap a block to start again.",
+      {find:"Now play the painting! Every block plays the same little tune: big blocks slow and low, little ones fast and high. Tap a few and hear the tune chase itself. Hold one to keep it going.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // every block plays the same tune, like the voices of a fugue, on its color's instrument. ring = how far in it sits
+        // (0 = the outside): each ring in plays the tune twice as fast and an octave higher. The tiny white square in the middle stops the band.
+        play:{ tempo:116, start:"Tap any block. Try a big one, then a little one.", wait:"The band is waiting for you. Tap a block to start again.",
           stillSay:"Shhh. You found the still center. Everything keeps still.", hushSay:"The band stopped. Tap a block to start it up again.",
           voices:{
-            red:   {kind:"chord", say:"Red plays piano chords. Bam!"},
-            yellow:{kind:"high",  say:"Yellow plays the high notes. Hold it down for a trill!"},
-            blue:  {kind:"blue",  say:"Blue plays a blue note: a bluesy one that slides up."},
-            black: {kind:"bass",  say:"Black plays the big bass."},
-            dark:  {kind:"drum", drums:["kick"], say:"The darkest gray is the big bass drum. Boom!"},
-            slate: {kind:"drum", drums:["tomLow", "tomHigh"], say:"Slate gray plays the tom-toms."},
-            gray:  {kind:"drum", drums:["snare", "rim"], say:"Gray plays the snare drum. Hold it for a drum roll!"},
+            red:   {kind:"vibes", from:0,  say:"Red plays the tune on the vibraphone: metal bars that shimmer."},
+            yellow:{kind:"vibes", from:2,  say:"Yellow plays the tune on the vibraphone too, starting a little higher."},
+            blue:  {kind:"vibes", from:4,  say:"Blue starts the tune higher still, so it fits right in with red and yellow."},
+            black: {kind:"piano", from:-7, say:"Black plays the tune low on the piano."},
+            white: {kind:"piano", from:7,  say:"White plays the tune high on the piano."},
+            dark:  {kind:"drum", drums:["kick"], say:"The darkest gray plays the tune's beat on the bass drum."},
+            slate: {kind:"drum", drums:["tomHigh", "tomLow"], say:"Slate gray plays the tune's zigzag on two drums: high, low, high, low."},
+            gray:  {kind:"drum", drums:["brush"], say:"Gray plays the snare drum with wire brushes. Swish!"},
             pale:  {kind:"drum", drums:["hat"], say:"Pale gray plays the hi-hat: tss, tss."},
-            light: {kind:"drum", drums:["ride"], say:"The lightest gray rings the cymbal."},
-            white: {kind:"snap",  say:"White snaps its fingers. Hold it to snap on the beat."}
+            light: {kind:"drum", drums:["ride"], say:"The lightest gray rings the cymbal, nice and slow."}
           },
           blocks:[
-            {x:0, y:0, w:0.535, h:0.213, c:"white"}, {x:0.535, y:0, w:0.151, h:0.217, c:"black"}, {x:0.686, y:0, w:0.314, h:0.217, c:"blue"},
-            {x:0.686, y:0.217, w:0.314, h:0.049, c:"light"}, {x:0.686, y:0.266, w:0.314, h:0.074, c:"red"}, {x:0.686, y:0.34, w:0.314, h:0.12, c:"black"},
-            {x:0.686, y:0.46, w:0.314, h:0.212, c:"white"}, {x:0, y:0.213, w:0.22, h:0.184, c:"red"}, {x:0, y:0.397, w:0.218, h:0.045, c:"white"},
-            {x:0, y:0.442, w:0.218, h:0.083, c:"black"}, {x:0, y:0.525, w:0.218, h:0.147, c:"blue"}, {x:0.22, y:0.213, w:0.122, h:0.101, c:"black"},
-            {x:0.342, y:0.213, w:0.194, h:0.102, c:"gray"}, {x:0.536, y:0.217, w:0.15, h:0.123, c:"yellow"}, {x:0.535, y:0.34, w:0.151, h:0.185, c:"blue"},
-            {x:0.515, y:0.525, w:0.171, h:0.147, c:"red"}, {x:0.218, y:0.525, w:0.297, h:0.147, c:"slate"}, {x:0.218, y:0.442, w:0.102, h:0.083, c:"yellow"},
-            {x:0.22, y:0.314, w:0.1, h:0.128, c:"pale"}, {x:0.32, y:0.315, w:0.145, h:0.049, c:"white"}, {x:0.465, y:0.315, w:0.071, h:0.059, c:"red"},
-            {x:0.465, y:0.374, w:0.07, h:0.087, c:"gray"}, {x:0.32, y:0.461, w:0.215, h:0.064, c:"white"}, {x:0.32, y:0.364, w:0.049, h:0.097, c:"dark"},
-            {x:0.369, y:0.364, w:0.064, h:0.022, c:"yellow"}, {x:0.433, y:0.364, w:0.032, h:0.06, c:"blue"}, {x:0.369, y:0.424, w:0.096, h:0.037, c:"slate"},
-            {x:0.369, y:0.386, w:0.025, h:0.038, c:"red"}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white"},
-            {x:0.396, y:0.672, w:0.14, h:0.328, c:"black"}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow"}
+            {x:0, y:0, w:0.535, h:0.213, c:"white", ring:0}, {x:0.535, y:0, w:0.151, h:0.217, c:"black", ring:0}, {x:0.686, y:0, w:0.314, h:0.217, c:"blue", ring:0},
+            {x:0.686, y:0.217, w:0.314, h:0.049, c:"light", ring:0}, {x:0.686, y:0.266, w:0.314, h:0.074, c:"red", ring:0}, {x:0.686, y:0.34, w:0.314, h:0.12, c:"black", ring:0},
+            {x:0.686, y:0.46, w:0.314, h:0.212, c:"white", ring:0}, {x:0, y:0.213, w:0.22, h:0.184, c:"red", ring:0}, {x:0, y:0.397, w:0.218, h:0.045, c:"white", ring:0},
+            {x:0, y:0.442, w:0.218, h:0.083, c:"black", ring:0}, {x:0, y:0.525, w:0.218, h:0.147, c:"blue", ring:0}, {x:0.22, y:0.213, w:0.122, h:0.101, c:"black", ring:1},
+            {x:0.342, y:0.213, w:0.194, h:0.102, c:"gray", ring:1}, {x:0.536, y:0.217, w:0.15, h:0.123, c:"yellow", ring:1}, {x:0.535, y:0.34, w:0.151, h:0.185, c:"blue", ring:1},
+            {x:0.515, y:0.525, w:0.171, h:0.147, c:"red", ring:1}, {x:0.218, y:0.525, w:0.297, h:0.147, c:"slate", ring:1}, {x:0.218, y:0.442, w:0.102, h:0.083, c:"yellow", ring:1},
+            {x:0.22, y:0.314, w:0.1, h:0.128, c:"pale", ring:1}, {x:0.32, y:0.315, w:0.145, h:0.049, c:"white", ring:2}, {x:0.465, y:0.315, w:0.071, h:0.059, c:"red", ring:2},
+            {x:0.465, y:0.374, w:0.07, h:0.087, c:"gray", ring:2}, {x:0.32, y:0.461, w:0.215, h:0.064, c:"white", ring:2}, {x:0.32, y:0.364, w:0.049, h:0.097, c:"dark", ring:2},
+            {x:0.369, y:0.364, w:0.064, h:0.022, c:"yellow", ring:3}, {x:0.433, y:0.364, w:0.032, h:0.06, c:"blue", ring:3}, {x:0.369, y:0.424, w:0.096, h:0.037, c:"slate", ring:3},
+            {x:0.369, y:0.386, w:0.025, h:0.038, c:"red", ring:3}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white", ring:0},
+            {x:0.396, y:0.672, w:0.14, h:0.328, c:"black", ring:0}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow", ring:0}
           ] },
-        title:"Boogie-woogie blocks", body:"Von Wiegand's friend Mondrian loved boogie-woogie, a bouncy kind of piano jazz, and she watched him paint two pictures named after it. The left hand keeps a steady walking beat, like a grid, and the right hand jumps in with bright notes, like blocks of color. Did you hear it? Big blocks play low and little ones play high, so the spiral climbs as it curls in, all the way to one tiny square that keeps still."}
+        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."}
     ],
     done:[
       "Charmion von Wiegand painted The Sign of Keeping Still in 1953. Keeping Still is the name of a sign in the I Ching, a very old book of wisdom from China that she studied. Its picture is a mountain: calm, steady, not moving.",
-      "From her friend Mondrian she learned to build a painting out of straight edges and flat, bright colors. Then she added her own idea: the blocks spiral in, smaller and smaller, to one tiny white square. In the middle of all that bright, busy color, there's one still, quiet spot.",
-      "When you see it at the Bruce, let your eyes spiral all the way into the middle and take one slow breath. Then go find Norman Lewis's painting from the very same year, 1953. Same year, two totally different ways to paint with nothing but color and line."
+      "From her friend Mondrian she learned to build a painting out of straight edges and flat, bright colors. Then she went her own way. Instead of balancing her blocks all across the canvas the way he did, she lined them up around a center: they spiral in, smaller and smaller, to one tiny white square. It's a still, quiet spot in the middle of all that bright, busy color.",
+      "When you see it at the Bruce, let your eyes spiral all the way into the middle and take one slow breath. Then go find Norman Lewis's painting from the very same year, 1953. Same year, two totally different ways to paint with nothing but color and line, and two kinds of jazz to go with them."
     ]
   },
   {
@@ -1173,6 +1177,7 @@ window.WORKS = [
     meet:"Norman Lewis grew up in Harlem, in New York City, and taught himself to draw from books. As a young man he worked on ships that sailed to South America and the Caribbean. Later, while he was pressing clothes in a tailor shop, he found out that the sculptor Augusta Savage had an art studio in the same building. She became his teacher.",
     intro:"You've wandered through the tangles. Now let's look closer.",
     src:"images/norman-lewis-untitled-1953.jpg", tiles:"images/norman-lewis-untitled-1953.jpg",
+    music:"audio/solar.mp3",
     prompts:[
       "Just look. Let your eyes wander up and down the tangles.",
       "How many tall towers can you count? Do they look like people, trees, buildings, or something else?",
