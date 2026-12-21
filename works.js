@@ -50,8 +50,8 @@ window.MUSEUMS = [
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
 //   squiggle:{blank, towers, band, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; a
 //     line that crosses itself fills its loop with red, gold or black. blank = the canvas with nothing on it;
-//     towers = [[x0, y0, x1, y1], ...] (spread a little wider than the artist's, so a kid's towers keep some space
-//     between them): the camera goes up the left side of each and down the right, then along
+//     towers = [[x0, y0, x1, y1], ...] = the artist's own towers: the camera goes up the left side of each and
+//     down the right, then along
 //     band = [x0, y0, x1, y1] (fractions); zoom = how much of the width is in view; pace = how fast the canvas
 //     slides (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it
 //     pulls back and the real painting slides in next to yours.
@@ -1193,10 +1193,41 @@ window.WORKS = [
       "If this painting made a sound, what would it be? Quiet or loud? Fast or slow?"
     ],
     stops:[
-      {find:"Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+      {find:"Lewis's lines can be curvy and smooth, or pointy and sharp. Draw a circle around a shape that's sharp.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", small:0.004, zones:[{x:0.03, y:0.04, w:0.18, h:0.92}, {x:0.225, y:0.02, w:0.24, h:0.94}, {x:0.47, y:0, w:0.2, h:0.96}, {x:0.655, y:0.05, w:0.17, h:0.91}, {x:0.83, y:0.04, w:0.15, h:0.92}], hint:{x:0.893, y:0.22, r:0.045},
+          start:"Draw a circle with your finger around something sharp.",
+          say:{ good:"Ouch! That's a sharp one.", miss:"Hmm, that's bare canvas. Look in the towers for a point, like a thorn or a triangle.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one sharp shape." } },
+        title:"Sharp", body:"Triangles, thorns, zigzags: once you start looking, there are points everywhere. Many of Lewis's black strokes swell thick in the middle and end in a sharp tip, as if he flicked the brush. Sharp shapes feel quick and sudden, like a loud, high note."},
+      {find:"Now find the curliest place. Draw a circle around a spot full of squiggles and curls.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", small:0.005,
+          zones:[{x:0.33, y:0.45, w:0.12, h:0.16}, {x:0.35, y:0.67, w:0.12, h:0.16}, {x:0.21, y:0.34, w:0.11, h:0.16}, {x:0.04, y:0.62, w:0.13, h:0.2},
+                 {x:0.08, y:0.3, w:0.11, h:0.15}, {x:0.58, y:0.3, w:0.12, h:0.15}, {x:0.87, y:0.81, w:0.11, h:0.14}, {x:0.85, y:0.6, w:0.1, h:0.13}],
+          hint:{x:0.388, y:0.53, r:0.05},
+          start:"Draw a circle with your finger around the curliest spot you can find.",
+          say:{ good:"Swirly! Yes.", miss:"Hmm, look for a line that curls around and around, like a snail shell.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one curly spot." } },
+        title:"Curls", body:"Some of Lewis's lines curl around and around like a snail shell or a spring. Right next to the sharp points, the curls feel smooth and slow. Lewis kept sharp and smooth side by side, the way a jazz tune mixes quick, punchy notes with long, sliding ones."},
+      {find:"Where's the most action? Draw a circle around a part where lots of things are happening at once.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"zone", small:0.006, zones:[{x:0.03, y:0.04, w:0.18, h:0.92}, {x:0.225, y:0.02, w:0.24, h:0.94}, {x:0.47, y:0, w:0.2, h:0.96}, {x:0.655, y:0.05, w:0.17, h:0.91}, {x:0.83, y:0.04, w:0.15, h:0.92}], hint:{x:0.6, y:0.82, r:0.07},
+          start:"Draw a circle with your finger around a part with lots of action.",
+          say:{ good:"Yes! Everything's piled up in there.", miss:"Hmm, that part is pretty empty. Look for where lines, red and gold all crowd together.",
+                hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one busy part." } },
+        title:"A crowd", body:"Lines cross over lines, and red and gold squeeze in between. It's crowded and noisy, like a whole band playing at once. Look along the bottom: that's where the towers all crowd together."},
+      {find:"Now find a place where nothing is happening at all.", cx:0.455, cy:0.25, box:{x:0, y:0, w:1, h:1},
+        areas:[{x:0.195, y:0, w:0.045, h:0.62}, {x:0.43, y:0, w:0.045, h:0.6}, {x:0, y:0, w:0.13, h:0.075}, {x:0.62, y:0, w:0.38, h:0.045},
+               {x:0.965, y:0, w:0.035, h:0.85}, {x:0, y:0, w:0.04, h:0.5}, {x:0, y:0.955, w:0.85, h:0.045}],
+        hint:"in the gaps between the towers",
+        title:"Room to breathe", body:"Between the towers, Lewis left the canvas bare. Empty spaces are like the rests in music, when the band stops for a moment. Without them, the five towers would melt into one big tangle."},
+      {find:"Lewis painted with just three colors on bare canvas: black, red and shiny gold. Draw a circle around the color you notice first.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        circle:{ want:"any", min:0.0015, start:"Draw a circle around the color that grabs you first.", say:{ good:"Good eye! Let's look closer.", small:"Draw a bigger circle, all the way around!" } },
+        title:"Why these colors?", body:"Nobody knows for sure why Lewis chose them, but you can think like a painter. Which color did he use the most? Which the least? Red is hot and loud, so a little goes a long way. The gold is real metallic paint that shines when you move, maybe like brass horns under stage lights. What do these colors remind you of? If you painted jazz, which colors would you pick?"},
+      {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.943, box:{x:0.86, y:0.91, w:0.12, h:0.065}, areas:[{x:0.87, y:0.92, w:0.1, h:0.05}],
+        title:"Norman Lewis, '53", body:"Down in the corner he signed his name in capital letters, with 53 for 1953. His signature is painted in the same black as his lines, almost as if it's one more squiggle."},
+      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         squiggle:{ blank:"images/norman-lewis-blank.jpg",
-          towers:[[0.041,0.06,0.2,0.78], [0.239,0.05,0.45,0.78], [0.475,0.03,0.625,0.78], [0.67,0.08,0.80,0.78], [0.85,0.065,0.96,0.78]],
-          band:[0.046,0.74,0.966,0.96], zoom:0.17, pace:40, ink:[0.0012,0.006], real:"Lewis's" },
+          towers:[[0.041,0.06,0.2,0.78], [0.239,0.05,0.45,0.78], [0.496,0.03,0.669,0.78], [0.672,0.08,0.808,0.78], [0.836,0.065,0.95,0.78]],
+          band:[0.046,0.74,0.966,0.96], zoom:0.14, pace:40, ink:[0.0012,0.006], real:"Lewis's" },
         title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted, then along the bottom. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
     done:[
