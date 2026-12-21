@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21d";
+  window.APP_VERSION = "2026-12-21e";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21d"></script>
+<script src="works.js?v=2026-12-21e"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -217,7 +217,9 @@
   #stickerPanel .paint-actions .btn{padding:0 12px;white-space:nowrap;}
   @media (max-width:420px){ #stickerPanel .paint-actions .btn{padding:0 10px;font-size:.8rem;} }
   #stickerPanel .light-status{font-size:1rem;min-height:1.3em;}
-  #playPanel .light-status{line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center;} /* room for two lines, so a longer one never resizes the painting */
+  #playPanel .light-status, #squigglePanel .light-status{line-height:1.3;min-height:2.6em;display:flex;align-items:center;justify-content:center;}
+  @keyframes sqPop{0%{transform:scale(.9);opacity:.2;}60%{transform:scale(1.05);opacity:1;}100%{transform:scale(1);}}
+  #squiggleStatus.pop{animation:sqPop .45s ease-out;} /* room for two lines, so a longer one never resizes the painting */
   .sticker-tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:400px;}
   .sticker-btn{width:44px;height:44px;border-radius:11px;border:1.5px solid var(--foam-faint);background:#0b1210;
     display:inline-flex;align-items:center;justify-content:center;padding:4px;transition:transform .12s ease;}
@@ -1007,7 +1009,7 @@
       refit = setTimeout(function(){
         var s = STOPS[state.findIndex];
         if(state.findPhase === "intro" || state.findPhase === "seeking"){ osdHome(); }
-        else if(s){ fitToStop(s, true); }
+        else if(s && state.findPhase !== "squiggle"){ fitToStop(s, true); }   // (the squiggle trip places its own camera)
       }, 0);
     });
     return osd;
@@ -1137,7 +1139,7 @@
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden");
-    sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
+    sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
     bl.drag = null; bl.gallery = false;
@@ -3538,78 +3540,293 @@
     };
     dr.anim = requestAnimationFrame(step);
   }
-  /* ----- squiggle along: the painting slides slowly past (up and down each tower, then along the bottom)
-     while the music plays, and you draw over it. A line that crosses itself makes a loop, and the loop
-     fills with red or gold. At the end the camera pulls back and your lines, on bare linen, sit next to
-     the artist's. Lines are kept in painting pixels, so they ride along with the painting as it moves,
-     and a finger held still keeps drawing as the painting slides under it.
-     cfg: {path:[[x,y],...] where the camera travels (x = fraction of the width; y: 0 = as high as it goes,
-     1 = as low), zoom (how much of the width is in view), secs (how long the trip takes), real} */
-  var sq = { cfg:null, strokes:[], fills:[], cur:null, pos:0, wait:0, last:0, raf:0, moving:false, compare:false,
-             split:0.5, slide:false, anim:0, linen:null, legs:null, total:0, colors:0, timer:0 };
-  var SQ_RED = "#e85a2c", SQ_GOLD = ["#e3dca0", "#bdb36a", "#9c9150"];
-  function enterSquiggle(s){ act.mode = "squiggle"; sq.cfg = s.squiggle; resumeSquiggle(s); }
+  /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
+     camera follows the artist's own layout, up the left side of each tower and down the right, then along
+     the bottom, so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
+     loop fills with red, gold or black. At the end the camera pulls back and the artist's painting slides
+     in next to yours.
+     The ink is calligraphic, like a broad pen: thin going one way and thick the other, fuller when you go
+     slowly, with pointed ends and sharp corners where you zigzag. Lines are kept in painting pixels, so
+     they ride along with the canvas, and a finger held still keeps drawing as the canvas slides under it.
+     cfg: {blank (the canvas with nothing on it), towers:[[x0, y0, x1, y1], ...] and band:[x0, y0, x1, y1]
+     (fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
+     slides, in screen pixels a second), ink:[thin, thick] (fractions of the width), real} */
+  var sq = { cfg:null, strokes:[], fills:[], cur:null, dist:0, wait:0, last:0, raf:0, moving:false, compare:false,
+             split:0.5, slide:false, anim:0, blank:null, route:null, cam:null, colors:0, timer:0, moves:0, said:"", sayTimer:0 };
+  var SQ_INK = "#24170a", SQ_RED = "#d4521f", SQ_GOLD = ["#8d7838", "#cdb76d", "#a48f4c"], SQ_NIB = -0.7;
+  function enterSquiggle(s){
+    act.mode = "squiggle"; sq.cfg = s.squiggle;
+    sq.blank = new Image(); sq.blank.onload = function(){ if(act.mode === "squiggle"){ redrawActivity(); } }; sq.blank.src = sq.cfg.blank;
+    resumeSquiggle(s);
+  }
   function resumeSquiggle(s){
     state.findPhase = "squiggle";
     cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
-    sq.strokes = []; sq.fills = []; sq.cur = null; sq.pos = 0; sq.wait = 1.6; sq.last = 0; sq.colors = 0;
-    sq.compare = false; sq.slide = false; sq.moving = true;
-    sqLegs();
+    sq.strokes = []; sq.fills = []; sq.cur = null; sq.dist = 0; sq.wait = 1.6; sq.last = 0; sq.colors = 0; sq.moves = 0; sq.said = ""; clearTimeout(sq.sayTimer);
+    sq.compare = false; sq.slide = false; sq.moving = true; sq.route = null; sq.cam = null;
     $("findQ").textContent = s.find;
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     showActCanvas("squiggle");
     $("frameFind").classList.add("no-map");
     $("squigglePanel").classList.remove("hidden");
-    if(osd){ osd.setMouseNavEnabled(false); sqPlace(0); }
-    sqCount(); redrawActivity(); updateGuides();
+    $("sqBar").style.width = "0%";
+    if(osd){
+      osd.setMouseNavEnabled(false);
+      sqRoute(); sq.cam = sqAt(0); sqPlace(false);   // glide in to where the trip starts
+    }
+    sqButtons(); $("squiggleStatus").textContent = "Get ready to squiggle along with the music!";
+    redrawActivity(); updateGuides();
     sq.raf = requestAnimationFrame(sqTick);
   }
-  // the trip, measured so the camera moves at one steady speed (up-and-down counts a bit less than across,
-  // because the view only travels part of the height)
-  function sqLegs(){
-    var p = sq.cfg.path, legs = [], total = 0;
-    for(var i = 1; i < p.length; i++){
-      var d = Math.hypot(p[i][0] - p[i-1][0], (p[i][1] - p[i-1][1]) * 0.45);
-      legs.push(d); total += d;
-    }
-    sq.legs = legs; sq.total = total;
-  }
-  function sqView(){ // how much of the painting is in view: [width, height] as fractions
+  function sqView(){ // how much of the painting is in view while the canvas slides: [width, height], as fractions
     var sz = osdImgSize(), c = osd.viewport.getContainerSize();
-    var fa = c.y / Math.max(1, c.x), vw = sq.cfg.zoom || 0.36, vh = vw * sz.x / sz.y * fa;
-    if(vh > 0.7){ vh = 0.7; vw = vh / (sz.x / sz.y * fa); }
+    var ar = sz.x / sz.y, fa = c.y / Math.max(1, c.x), vw = sq.cfg.zoom || 0.17, vh = vw * ar * fa;
+    if(vh < 0.26){ vh = 0.26; vw = vh / (ar * fa); }   // a wide screen shows a little more
+    if(vh > 0.7){ vh = 0.7; vw = vh / (ar * fa); }
     return [Math.min(1, vw), Math.min(1, vh)];
   }
-  function sqPlace(u){ // put the camera at fraction u of the way along the trip
-    var sz = osdImgSize(); if(!sz) return;
-    var p = sq.cfg.path, d = u * sq.total, i = 0;
-    while(i < sq.legs.length - 1 && d > sq.legs[i]){ d -= sq.legs[i]; i++; }
-    var t = sq.legs[i] ? Math.min(1, d / sq.legs[i]) : 1;
-    var x = p[i][0] + (p[i+1][0] - p[i][0]) * t, y = p[i][1] + (p[i+1][1] - p[i][1]) * t;
-    var v = sqView(), cx = Math.max(v[0] / 2, Math.min(1 - v[0] / 2, x)), cy = v[1] / 2 + y * (1 - v[1]);
-    var rect = new OpenSeadragon.Rect((cx - v[0] / 2) * sz.x, (cy - v[1] / 2) * sz.y, v[0] * sz.x, v[1] * sz.y);
-    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle(rect), true);
+  // the trip: up the left side of each tower and down the right, then along the bottom
+  function sqRoute(){
+    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1], pad = 0.02, pts = [];
+    var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
+    var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
+    sq.cfg.towers.forEach(function(t){
+      var tw = t[2] - t[0], xl = X(t[0] + tw / 4), xr = X(t[2] - tw / 4);   // centered on its left half, then its right half
+      var top = Y(t[1] - pad + vh / 2), bot = Y(Math.max(t[1] - pad + vh / 2, t[3] + pad - vh / 2));
+      pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
+    });
+    var b = sq.cfg.band, by = Y((b[1] + b[3]) / 2);
+    pts.push([X(b[2] + pad - vw / 2), by], [X(b[0] - pad + vw / 2), by]);
+    var legs = [], total = 0;
+    for(var i = 1; i < pts.length; i++){
+      var d = Math.hypot((pts[i][0] - pts[i-1][0]) * sz.x, (pts[i][1] - pts[i-1][1]) * sz.y);
+      legs.push(d); total += d;
+    }
+    // painting pixels a second that slide the canvas `pace` screen pixels a second
+    var speed = (sq.cfg.pace || 40) * vw * sz.x / Math.max(1, c.x);
+    sq.route = { pts:pts, legs:legs, total:Math.max(1, total), speed:speed, vw:vw, vh:vh, key:c.x + "x" + c.y };
+  }
+  function sqAt(d){ // the camera's spot, d painting pixels along the trip
+    var r = sq.route, i = 0;
+    while(i < r.legs.length - 1 && d > r.legs[i]){ d -= r.legs[i]; i++; }
+    var t = r.legs[i] ? Math.max(0, Math.min(1, d / r.legs[i])) : 1, a = r.pts[i], b = r.pts[i + 1];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  }
+  function sqPlace(now){
+    var sz = osdImgSize(); if(!sz || !sq.cam) return;
+    var vw = sq.route.vw, vh = sq.route.vh;
+    var rect = new OpenSeadragon.Rect((sq.cam[0] - vw / 2) * sz.x, (sq.cam[1] - vh / 2) * sz.y, vw * sz.x, vh * sz.y);
+    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle(rect), now !== false);
   }
   function sqTick(now){
-    if(act.mode !== "squiggle" || !sq.moving) return;
+    if(act.mode !== "squiggle" || !sq.moving || !osd) return;
     var dt = sq.last ? Math.min(0.1, (now - sq.last) / 1000) : 0; sq.last = now;
-    if(sq.wait > 0){ sq.wait -= dt; } else { sq.pos += dt; }
-    var secs = sq.cfg.secs || 90, u = Math.min(1, sq.pos / secs);
-    if(osd){ sqPlace(u); }
-    if(sq.cur && sq.cur.at){ sqAdd(osd.viewport.viewerElementToImageCoordinates(sq.cur.at)); }
+    var c = osd.viewport.getContainerSize();
+    if(sq.route.key !== c.x + "x" + c.y){ // the screen changed size: same place on a new route
+      var u0 = sq.dist / sq.route.total; sqRoute(); sq.dist = u0 * sq.route.total; sq.cam = sqAt(sq.dist); sqPlace();
+    }
+    if(sq.wait > 0){
+      sq.wait -= dt; if(sq.wait <= 0 && !sq.said){ $("squiggleStatus").textContent = "Squiggle along! Draw a loop to color it in."; }
+    } else {
+      sq.dist += sq.route.speed * dt;
+      // the camera eases after its target, so it turns the corners smoothly
+      var t = sqAt(sq.dist), a = 1 - Math.exp(-dt / 0.45);
+      sq.cam = [sq.cam[0] + (t[0] - sq.cam[0]) * a, sq.cam[1] + (t[1] - sq.cam[1]) * a];
+      sqPlace();
+    }
+    // a finger held still keeps drawing as the canvas slides under it (a moving finger's own events do this already)
+    if(sq.cur && sq.cur.at && now - sq.cur.moved > 120){ sqInput(sq.cur, osd.viewport.viewerElementToImageCoordinates(sq.cur.at), now, sq.cur.at.x, sq.cur.at.y); }
+    var u = Math.min(1, sq.dist / sq.route.total);
     $("sqBar").style.width = (u * 100).toFixed(1) + "%";
     redrawActivity();
     if(u >= 1){ finishSquiggle(); return; }
     sq.raf = requestAnimationFrame(sqTick);
   }
-  function sqCount(){
-    var n = sq.fills.length;
-    $("sqUndo").disabled = !sq.strokes.length;
-    $("squiggleStatus").textContent = sq.wait > 0 && !sq.strokes.length ? "Get ready to squiggle along with the music!"
-      : n ? (n === 1 ? "1 loop colored in! Keep squiggling." : n + " loops colored in! Keep squiggling.")
-      : "Squiggle along! Draw a loop to color it in.";
+  function sqButtons(){ $("sqUndo").disabled = !sq.strokes.length; }
+  // No score, no counting: now and then (every fifth line or so) a little jazzy praise for what you just did.
+  var SQ_PRAISE = {
+    red:["Red hot!", "Red hot! Now you're cookin'."], gold:["Ooh, shiny gold!", "Gold! Smooth as a trumpet."],
+    black:["Bold black. Cool!", "Black and bold, like a bass note."],
+    loop:["Loop-de-loop! Now that swings.", "Round and round, like a drum roll!"],
+    zigzag:["Zig-zag-zig! Sharp, like a trumpet blast.", "Pointy! That one's got some bite."],
+    long:["Ride that line! Hold that note.", "A long, long line. Cool!"],
+    slow:["Slow and bold, like a bass note.", "Big and slow. Groovy."],
+    quick:["Quick and thin, like a cymbal: ting!", "Zip! Quick as a drum fill."],
+    smooth:["Smooth, like a trumpet line.", "Ooh, smooth. Miles would dig it."],
+    dot:["Bop! A dot.", "Doo-bop!"],
+    any:["Groovy!", "Dig it!", "Now you're cookin'!", "Yeah, that swings!", "Keep that groove going!", "Cool, cool, cool."]
+  };
+  function sqPraise(c){
+    if(++sq.moves % 5) return;
+    var len = c.s * sqCss(), secs = Math.max(0.05, ((c.raw ? c.raw.t : c.t0) - c.t0) / 1000), v = len / secs / 1000;   // screen pixels a millisecond
+    var kind = c.dot ? "dot" : c.loops ? (Math.random() < 0.6 ? c.lastKind : "loop") : c.corners >= 3 ? "zigzag"
+      : secs > 4 ? "long" : v < 0.15 ? "slow" : v > 0.6 ? "quick" : (len > 150 && c.corners <= 1) ? "smooth" : "any";
+    if(Math.random() < 0.25){ kind = "any"; }
+    var list = SQ_PRAISE[kind], say = list[Math.floor(Math.random() * list.length)];
+    if(say === sq.said){ say = list[(list.indexOf(say) + 1) % list.length]; }
+    if(say === sq.said){ say = SQ_PRAISE.any[Math.floor(Math.random() * SQ_PRAISE.any.length)]; }
+    sq.said = say;
+    var el = $("squiggleStatus"); el.textContent = say;
+    el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    clearTimeout(sq.sayTimer);
+    sq.sayTimer = setTimeout(function(){ if(state.findPhase === "squiggle"){ el.textContent = "Squiggle along with the music!"; } }, 4000);
   }
-  function sqPen(){ var sz = osdImgSize(); return (sq.cfg.pen || 0.0038) * sz.x; }
+
+  // --- the ink ---
+  function sqThin(){ return (sq.cfg.ink ? sq.cfg.ink[0] : 0.0012) * osdImgSize().x; }
+  function sqThick(){ return (sq.cfg.ink ? sq.cfg.ink[1] : 0.006) * osdImgSize().x; }
+  function sqCss(){ return imgPxToScreen() / act.dpr; }   // screen (CSS) pixels per painting pixel
+  // one more point from the finger (in painting pixels): smooth it, then add it to the line
+  function sqInput(c, p, t, sx, sy){
+    c.raw = { x:p.x, y:p.y, t:t, sx:sx, sy:sy };
+    if(!c.sm){ c.sm = { x:p.x, y:p.y }; } else { c.sm.x += (p.x - c.sm.x) * 0.75; c.sm.y += (p.y - c.sm.y) * 0.75; }
+    var K = c.knots, L = K[K.length - 1], kc = sqCss();
+    if(L){
+      var d = Math.hypot(c.sm.x - L.x, c.sm.y - L.y) * kc;
+      if(d < 2.5) return;
+      // going fast lifts the pen a little: thinner; going slowly presses it down: fuller
+      var v = d / Math.max(4, t - L.t), press = Math.max(0.2, Math.min(1, 1.25 - v / 0.35));
+      c.press += (press - c.press) * 0.35;
+    }
+    K.push({ x:c.sm.x, y:c.sm.y, t:t, sx:sx, sy:sy });
+    sqScreenLoop(c);
+    sqSpline(c, false);
+    sqCommit(c, false);
+  }
+  function sqTurn(a, b, d){ // how sharply the line turns at b (radians)
+    var x1 = b.x - a.x, y1 = b.y - a.y, x2 = d.x - b.x, y2 = d.y - b.y, l = Math.hypot(x1, y1) * Math.hypot(x2, y2);
+    return l < 1e-9 ? 0 : Math.acos(Math.max(-1, Math.min(1, (x1 * x2 + y1 * y2) / l)));
+  }
+  function sqCR(P0, P1, P2, P3, t){ // a smooth curve through the knots (centripetal Catmull-Rom), from P1 to P2
+    var d01 = Math.max(1e-4, Math.sqrt(Math.hypot(P1.x - P0.x, P1.y - P0.y))), d12 = Math.max(1e-4, Math.sqrt(Math.hypot(P2.x - P1.x, P2.y - P1.y)));
+    var d23 = Math.max(1e-4, Math.sqrt(Math.hypot(P3.x - P2.x, P3.y - P2.y)));
+    var t0 = 0, t1 = d01, t2 = t1 + d12, t3 = t2 + d23, u = t1 + (t2 - t1) * t;
+    var L = function(a, b, ta, tb){ var f = (u - ta) / (tb - ta); return { x:a.x + (b.x - a.x) * f, y:a.y + (b.y - a.y) * f }; };
+    var A1 = L(P0, P1, t0, t1), A2 = L(P1, P2, t1, t2), A3 = L(P2, P3, t2, t3);
+    var B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
+    return L(B1, B2, t1, t2);
+  }
+  // turn the knots into a dense, smooth line (the "spine"); a sharp turn stays a sharp corner
+  function sqSpline(c, flush){
+    var K = c.knots, n = K.length, kc = sqCss();
+    if(n && c.emitted < 0){ sqSpine(c, K[0].x, K[0].y, false); c.emitted = 0; }
+    while(c.emitted < n - (flush ? 1 : 2)){
+      var j = c.emitted + 1, P1 = K[j - 1], P2 = K[j], P0 = K[j - 2], P3 = K[j + 1];
+      var corner = !!P3 && sqTurn(P1, P2, P3) > 1.1;
+      if(!P0 || P1.corner){ P0 = { x:2 * P1.x - P2.x, y:2 * P1.y - P2.y }; }
+      if(!P3 || corner){ P3 = { x:2 * P2.x - P1.x, y:2 * P2.y - P1.y }; }
+      if(corner){ P2.corner = true; }
+      var m = Math.max(1, Math.ceil(Math.hypot(P2.x - P1.x, P2.y - P1.y) * kc / 3));
+      for(var q = 1; q <= m; q++){ var p = sqCR(P0, P1, P2, P3, q / m); sqSpine(c, p.x, p.y, q === m && corner); }
+      c.emitted = j;
+      if(c.waitKnot >= 0 && j >= c.waitKnot){ c.loopFrom = Math.max(c.loopFrom, c.spine.length - 2); c.waitKnot = -1; }
+    }
+  }
+  function sqSpine(c, x, y, corner){
+    var S = c.spine, prev = S[S.length - 1], thin = sqThin(), thick = sqThick(), w = thin;
+    if(prev){
+      var dx = x - prev.x, dy = y - prev.y, ds = Math.hypot(dx, dy);
+      if(ds < 1e-3){ if(corner && !prev.corner){ prev.corner = true; c.corners++; } return; }
+      c.s += ds;
+      // a broad pen held at a slant: thin along the slant, thick across it
+      var dir = Math.pow(Math.abs(Math.sin(Math.atan2(dy, dx) - SQ_NIB)), 2);
+      var target = thin + (thick - thin) * dir * c.press;
+      w = prev.w0 + (target - prev.w0) * Math.min(1, ds / (thick * 1.2));
+    }
+    S.push({ x:x, y:y, w0:w, s:c.s, corner:corner });
+    if(corner){ c.corners++; }
+    sqLoopCheck(c);
+  }
+  function sqTaper(d, len){ var x = Math.min(1, d / len); return x >= 1 ? 1 : 0.06 + 0.94 * Math.sin(x * Math.PI / 2); }
+  function sqEdges(P, i, w){ // the two edges of the ink at P[i]: [left x, left y, right x, right y]; a corner gets a (short) point
+    var c = P[i], a = P[i - 1] || c, b = P[i + 1] || c;
+    var d1x = c.x - a.x, d1y = c.y - a.y, d2x = b.x - c.x, d2y = b.y - c.y, l1 = Math.hypot(d1x, d1y), l2 = Math.hypot(d2x, d2y);
+    if(l1 < 1e-6){ d1x = d2x; d1y = d2y; l1 = l2; }
+    if(l2 < 1e-6){ d2x = d1x; d2y = d1y; l2 = l1; }
+    if(l1 < 1e-6) return null;
+    d1x /= l1; d1y /= l1; d2x /= l2; d2y /= l2;
+    var nx = -(d1y + d2y), ny = d1x + d2x, nl = Math.hypot(nx, ny);
+    if(nl < 1e-3){ nx = d1x; ny = d1y; nl = 1; }   // a full turn back: the point goes straight ahead
+    nx /= nl; ny /= nl;
+    var m = (w / 2) / Math.max(0.5, -nx * d1y + ny * d1x);
+    return [c.x + nx * m, c.y + ny * m, c.x - nx * m, c.y - ny * m];
+  }
+  // ink is drawn as little triangles, all turning the same way, so where they overlap they simply join up
+  function sqTri(path, ax, ay, bx, by, cx, cy){
+    if((bx - ax) * (cy - ay) - (by - ay) * (cx - ax) < 0){ var tx = bx, ty = by; bx = cx; by = cy; cx = tx; cy = ty; }
+    path.moveTo(ax, ay); path.lineTo(bx, by); path.lineTo(cx, cy); path.closePath();
+  }
+  function sqQuad(path, A, B){ sqTri(path, A[0], A[1], B[0], B[1], B[2], B[3]); sqTri(path, A[0], A[1], B[2], B[3], A[2], A[3]); }
+  function sqDot(path, x, y, r){ path.moveTo(x + r, y); path.arc(x, y, r, 0, Math.PI * 2); path.closePath(); }
+  function sqGrow(ch, x0, y0, x1, y1){ ch.x0 = Math.min(ch.x0, x0); ch.y0 = Math.min(ch.y0, y0); ch.x1 = Math.max(ch.x1, x1); ch.y1 = Math.max(ch.y1, y1); }
+  function sqChunk(c){ // a stroke is kept in pieces, so only the pieces in view get drawn
+    var ch = c.chunks[c.chunks.length - 1];
+    if(!ch || ch.n >= 120){
+      ch = { p:new Path2D(), n:0, x0:1e9, y0:1e9, x1:-1e9, y1:-1e9 };
+      c.chunks.push(ch);
+      if(c.lastQuad){ sqQuad(ch.p, c.lastQuad[0], c.lastQuad[1]); }   // overlap the last piece, so no seam shows
+    }
+    return ch;
+  }
+  function sqAddQuad(c, A, B){
+    var ch = sqChunk(c); sqQuad(ch.p, A, B); ch.n++;
+    sqGrow(ch, Math.min(A[0], A[2], B[0], B[2]), Math.min(A[1], A[3], B[1], B[3]), Math.max(A[0], A[2], B[0], B[2]), Math.max(A[1], A[3], B[1], B[3]));
+    c.lastQuad = [A, B];
+  }
+  // draw for good the part of the line that is far enough behind the pen that it won't change any more
+  function sqCommit(c, final){
+    var S = c.spine, n = S.length, end = n ? S[n - 1].s : 0, thick = sqThick(), Te = thick * 2;
+    while(c.done < n){
+      var i = c.done;
+      if(!final && (i >= n - 1 || end - S[i].s < Te)) break;
+      var w = S[i].w0 * sqTaper(S[i].s, thick * 1.4) * (final ? sqTaper(end - S[i].s, Te) : 1);
+      var e = sqEdges(S, i, w);
+      if(e){
+        if(c.prevEdge){ sqAddQuad(c, c.prevEdge, e); }
+        if(S[i].corner){ var ch = sqChunk(c); sqDot(ch.p, S[i].x, S[i].y, w / 2); sqGrow(ch, S[i].x - w, S[i].y - w, S[i].x + w, S[i].y + w); }
+        c.prevEdge = e;
+      }
+      c.done++;
+    }
+  }
+  // the newest bit of line, redrawn every frame with a pointed tip that follows the finger
+  function sqTail(c){
+    var S = c.spine; if(!S.length) return null;
+    var base = Math.max(0, c.done - 1), P = S.slice(base), thick = sqThick();
+    var L = P[P.length - 1], s = L.s, w0 = L.w0;
+    [c.knots[c.knots.length - 1], c.sm].forEach(function(q){ // straight on to the finger (the curve catches up a moment later)
+      if(!q) return;
+      var Z = P[P.length - 1], d = Math.hypot(q.x - Z.x, q.y - Z.y);
+      if(d < 0.5) return;
+      s += d; P.push({ x:q.x, y:q.y, w0:w0, s:s });
+    });
+    var end = P[P.length - 1].s, Te = thick * 2, path = new Path2D(), prev = c.done > 0 ? c.prevEdge : null;
+    if(c.lastQuad){ sqQuad(path, c.lastQuad[0], c.lastQuad[1]); }
+    if(P.length < 2 && !prev){ sqDot(path, P[0].x, P[0].y, thick * 0.3); return path; }
+    for(var i = c.done - base; i < P.length; i++){
+      var w = P[i].w0 * sqTaper(P[i].s, thick * 1.4) * sqTaper(end - P[i].s, Te), e = sqEdges(P, i, w);
+      if(e){ if(prev){ sqQuad(path, prev, e); } prev = e; }
+    }
+    return path;
+  }
+  function sqEnd(c){ // the finger lifted: catch up to where it let go, and finish with a pointed end
+    var K = c.knots, Z = K[K.length - 1], r = c.raw;
+    if(r && (!Z || Math.hypot(r.x - Z.x, r.y - Z.y) > 0.5)){ K.push({ x:r.x, y:r.y, t:r.t, sx:r.sx, sy:r.sy }); }
+    sqSpline(c, true);
+    if(c.spine.length < 2 || c.s < sqThick() * 0.6){ // just a tap: a dot
+      var p = c.spine[0] || K[0]; if(!p) return;
+      var ch = sqChunk(c), rr = sqThick() * 0.4; sqDot(ch.p, p.x, p.y, rr); sqGrow(ch, p.x - rr, p.y - rr, p.x + rr, p.y + rr);
+      c.dot = true; return;
+    }
+    sqCommit(c, true);
+    // a line that ends near where its loop began closes it: where the finger began on the screen (the canvas
+    // slides while you draw), or where the line began on the canvas
+    var KK = K.slice(c.kLoopFrom), k0 = KK[0], k1 = KK[KK.length - 1];
+    if(KK.length > 6 && Math.hypot(k0.sx - k1.sx, k0.sy - k1.sy) < 30 && sqAreaS(KK) > 26 * 26){ sqFill(KK, c, true); return; }
+    var S = c.spine.slice(c.loopFrom), a = S[0], b = S[S.length - 1], kc = sqCss();
+    if(S.length > 6 && Math.hypot(a.x - b.x, a.y - b.y) * kc < 30){ sqFill(S, c); }
+  }
+  // --- loops and their colors ---
   function sqHit(a, b, c, d){ // where segments ab and cd cross, or null
     var r1 = b.x - a.x, r2 = b.y - a.y, s1 = d.x - c.x, s2 = d.y - c.y, den = r1 * s2 - r2 * s1;
     if(Math.abs(den) < 1e-9) return null;
@@ -3621,37 +3838,53 @@
     for(var i = 0, j = poly.length - 1; i < poly.length; j = i++){ a += (poly[j].x + poly[i].x) * (poly[j].y - poly[i].y); }
     return Math.abs(a / 2);
   }
-  function sqFill(poly, stroke){
-    var sz = osdImgSize(), min = sq.cfg.minLoop || 0.028;
-    if(poly.length < 4 || sqArea(poly) < Math.pow(min * sz.x, 2)) return false;
-    sq.fills.push({ poly:poly, gold:sq.colors % 2 === 1, born:performance.now(), stroke:stroke });
-    sq.colors++;
-    try{ if(navigator.vibrate){ navigator.vibrate(12); } }catch(_){}
-    sqCount();
-    return true;
-  }
-  function sqAdd(p){ // one more point on the line being drawn; look for a loop it just closed
-    var c = sq.cur, pts = c.pts, n = pts.length, last = pts[n - 1];
-    var step = 1.5 * act.dpr / Math.max(1e-6, imgPxToScreen());
-    if(last && Math.hypot(p.x - last.x, p.y - last.y) < step) return;
-    var pen = sqPen(), w = pen;
-    if(last){ // a slanted nib: thick one way, thin the other
-      var ang = Math.atan2(p.y - last.y, p.x - last.x);
-      w = pen * (0.4 + 0.9 * Math.abs(Math.sin(ang - Math.PI / 4)));
-      w = Math.round(w / pen * 4) / 4 * pen;
-    }
-    pts.push({ x:p.x, y:p.y, w:w }); n++;
-    if(n < 4) return;
-    var a = pts[n - 2], b = pts[n - 1];
-    for(var i = n - 4; i >= c.loopFrom; i--){
-      var x = sqHit(a, b, pts[i], pts[i + 1]);
+  function sqLoopCheck(c){ // did the newest bit of line cross an earlier bit? then that loop gets colored
+    var S = c.spine, n = S.length; if(n < 4 || c.waitKnot >= 0) return;
+    var a = S[n - 2], b = S[n - 1], x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y);
+    for(var i = n - 4, stop = Math.max(c.loopFrom, n - 9000); i >= stop; i--){
+      var p = S[i], q = S[i + 1];
+      if((p.x > x1 && q.x > x1) || (p.x < x0 && q.x < x0) || (p.y > y1 && q.y > y1) || (p.y < y0 && q.y < y0)) continue;
+      var x = sqHit(a, b, p, q);
       if(x){
-        var poly = [x].concat(pts.slice(i + 1, n - 1));
-        if(sqFill(poly, sq.strokes.length - 1)){ c.loopFrom = n - 2; }
-        break;
+        if(sqFill([x].concat(S.slice(i + 1, n - 1)), c)){ c.loopFrom = n - 2; c.kLoopFrom = Math.max(c.kLoopFrom, c.knots.length - 1); }
+        return;
       }
     }
   }
+  // the finger made a loop on the screen (even if the canvas slid on meanwhile): color the shape it made on the canvas
+  function sqAreaS(K){ return sqArea(K.map(function(k){ return { x:k.sx, y:k.sy }; })); }
+  function sqScreenLoop(c){
+    var K = c.knots, n = K.length; if(n < 4) return;
+    var a = K[n - 2], b = K[n - 1];
+    for(var i = n - 4, stop = Math.max(c.kLoopFrom, n - 3000); i >= stop; i--){
+      var p = K[i], q = K[i + 1];
+      var r1 = b.sx - a.sx, r2 = b.sy - a.sy, s1 = q.sx - p.sx, s2 = q.sy - p.sy, den = r1 * s2 - r2 * s1;
+      if(Math.abs(den) < 1e-9) continue;
+      var t = ((p.sx - a.sx) * s2 - (p.sy - a.sy) * s1) / den, u = ((p.sx - a.sx) * r2 - (p.sy - a.sy) * r1) / den;
+      if(!(t > 0 && t <= 1 && u >= 0 && u <= 1)) continue;
+      var loop = K.slice(i + 1, n - 1);
+      if(loop.length < 3 || sqAreaS(loop) < 26 * 26) return;   // too small: just a little knot
+      var poly = [{ x:p.x + (q.x - p.x) * u, y:p.y + (q.y - p.y) * u }].concat(loop, [{ x:a.x + (b.x - a.x) * t, y:a.y + (b.y - a.y) * t }]);
+      if(sqFill(poly, c, true)){ c.kLoopFrom = n - 2; c.waitKnot = n - 1; }
+      return;
+    }
+  }
+  function sqFill(poly, c, sized){
+    var kc = sqCss(), min = 26 / kc;
+    if(poly.length < 4 || (!sized && sqArea(poly) < min * min)) return false;
+    var path = new Path2D(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    poly.forEach(function(p, i){
+      if(i){ path.lineTo(p.x, p.y); } else { path.moveTo(p.x, p.y); }
+      x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+    });
+    path.closePath();
+    var kind = sq.colors % 3;
+    sq.fills.push({ path:path, gold:kind === 1, style:kind === 0 ? SQ_RED : SQ_INK, seed:Math.random() * 6.3, born:performance.now(), stroke:c.n, x0:x0, y0:y0, x1:x1, y1:y1 });
+    sq.colors++; c.loops++; c.lastKind = ["red", "gold", "black"][kind];
+    try{ if(navigator.vibrate){ navigator.vibrate(12); } }catch(_){}
+    return true;
+  }
+  // --- the finger ---
   function squiggleDown(e){
     if(!osd) return;
     e.preventDefault();
@@ -3659,103 +3892,86 @@
     if(sq.compare){ cancelAnimationFrame(sq.anim); sq.slide = true; sqSlide(e); return; }
     if(state.findPhase !== "squiggle" || sq.cur) return;
     var r = actCanvas().getBoundingClientRect();
-    sq.cur = { id:e.pointerId, pts:[], loopFrom:0, at:new OpenSeadragon.Point(e.clientX - r.left, e.clientY - r.top) };
-    sq.strokes.push(sq.cur.pts);
-    sqAdd(toImage(e)); sqCount(); redrawActivity();
+    var t = e.timeStamp || performance.now();
+    sq.cur = { id:e.pointerId, n:sq.strokes.length, knots:[], spine:[], s:0, emitted:-1, done:0, press:1, sm:null, raw:null,
+               prevEdge:null, lastQuad:null, chunks:[], loopFrom:0, at:new OpenSeadragon.Point(e.clientX - r.left, e.clientY - r.top),
+               t0:t, moved:performance.now(), corners:0, loops:0, lastKind:"", dot:false, kLoopFrom:0, waitKnot:-1 };
+    sq.strokes.push(sq.cur);
+    sqInput(sq.cur, toImage(e), t, e.clientX - r.left, e.clientY - r.top);
+    sqButtons(); redrawActivity();
   }
   function squiggleMove(e){
     if(sq.slide){ e.preventDefault(); sqSlide(e); return; }
     var c = sq.cur; if(!c || c.id !== e.pointerId) return;
     e.preventDefault();
-    var r = actCanvas().getBoundingClientRect();
-    c.at = new OpenSeadragon.Point(e.clientX - r.left, e.clientY - r.top);
-    sqAdd(toImage(e));
+    var r = actCanvas().getBoundingClientRect(), evs = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+    if(!evs || !evs.length){ evs = [e]; }
+    evs.forEach(function(ev){
+      var x = ev.clientX - r.left, y = ev.clientY - r.top;
+      sqInput(c, osd.viewport.viewerElementToImageCoordinates(new OpenSeadragon.Point(x, y)), ev.timeStamp || performance.now(), x, y);
+    });
+    c.at = new OpenSeadragon.Point(e.clientX - r.left, e.clientY - r.top); c.moved = performance.now();
   }
   function squiggleUp(e){
     sq.slide = false;
     var c = sq.cur; if(!c || c.id !== e.pointerId) return;
-    sq.cur = null;
-    // a line that ends near where its loop began closes it
-    var pts = c.pts.slice(c.loopFrom), sz = osdImgSize();
-    if(pts.length > 6){
-      var a = pts[0], b = pts[pts.length - 1], near = Math.max(0.03 * sz.x, 22 * act.dpr / Math.max(1e-6, imgPxToScreen()));
-      if(Math.hypot(a.x - b.x, a.y - b.y) < near){ sqFill(pts.slice(), sq.strokes.length - 1); }
-    }
+    sq.cur = null; sqEnd(c); sqPraise(c);
     redrawActivity();
   }
   function sqUndo(){
     if(sq.cur) return;
-    var k = sq.strokes.length - 1; if(k < 0) return;
-    sq.strokes.pop();
-    sq.fills = sq.fills.filter(function(f){ return f.stroke !== k; });
+    var st = sq.strokes.pop(); if(!st) return;
+    sq.fills = sq.fills.filter(function(f){ return f.stroke !== st.n; });
     sq.colors = sq.fills.length;
-    sqCount(); redrawActivity();
+    sqButtons(); redrawActivity();
   }
   function sqSlide(e){
     var R = paintingRect(), x = canvasPoint(e).x;
     sq.split = Math.max(0, Math.min(1, (x - R.x0) / Math.max(1, R.x1 - R.x0)));
     redrawActivity();
   }
-  function sqLinen(ctx){ // a bit of bare canvas to show your lines on
-    if(!sq.linen){
-      var c = document.createElement("canvas"); c.width = c.height = 48;
-      var g = c.getContext("2d"); g.fillStyle = "#c69b69"; g.fillRect(0, 0, 48, 48);
-      for(var i = 0; i < 48; i += 2){
-        g.fillStyle = "rgba(255,240,215," + (0.05 + Math.random() * 0.07) + ")"; g.fillRect(0, i, 48, 1);
-        g.fillStyle = "rgba(90,60,25," + (0.04 + Math.random() * 0.06) + ")"; g.fillRect(i, 0, 1, 48);
-      }
-      sq.linen = c;
-    }
-    return ctx.createPattern(sq.linen, "repeat");
-  }
   function drawSquiggleLayer(){
     var ctx = act.ctx, sz = osdImgSize(); if(!sz) return;
-    var R = paintingRect(), cut = sq.compare ? R.x0 + (R.x1 - R.x0) * sq.split : R.x1, k = imgPxToScreen(), now = performance.now();
+    var R = paintingRect(), cut = sq.compare ? R.x0 + (R.x1 - R.x0) * sq.split : R.x1;
+    var o = toScreen({ x:0, y:0 }), k = imgPxToScreen(), now = performance.now(), bl = sq.blank;
     ctx.save();
     ctx.beginPath(); ctx.rect(R.x0, R.y0, Math.max(0, cut - R.x0), R.y1 - R.y0); ctx.clip();
-    if(sq.compare){ ctx.fillStyle = sqLinen(ctx); ctx.fillRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0); }
-    // the colored loops go under the lines, the way Lewis's do
+    // the blank canvas covers the painting (only the part in view is drawn)
+    ctx.fillStyle = "#c29b6a"; ctx.fillRect(R.x0, R.y0, R.x1 - R.x0, R.y1 - R.y0);
+    var ix0 = Math.max(0, (R.x0 - o.x) / k), iy0 = Math.max(0, (R.y0 - o.y) / k), ix1 = Math.min(sz.x, (R.x1 - o.x) / k), iy1 = Math.min(sz.y, (R.y1 - o.y) / k);
+    if(bl && bl.complete && bl.naturalWidth && ix1 > ix0 && iy1 > iy0){
+      var fx = bl.naturalWidth / sz.x, fy = bl.naturalHeight / sz.y;
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(bl, ix0 * fx, iy0 * fy, (ix1 - ix0) * fx, (iy1 - iy0) * fy, o.x + ix0 * k, o.y + iy0 * k, (ix1 - ix0) * k, (iy1 - iy0) * k);
+    }
+    var pad = sqThick(), seen = function(b){ return b.x1 + pad >= ix0 && b.x0 - pad <= ix1 && b.y1 + pad >= iy0 && b.y0 - pad <= iy1; };
+    ctx.setTransform(k, 0, 0, k, o.x, o.y);   // from here on, painting pixels
     sq.fills.forEach(function(f){
-      var t = Math.min(1, (now - f.born) / 260);
-      var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      ctx.beginPath();
-      f.poly.forEach(function(p, i){
-        var q = toScreen(p); if(i){ ctx.lineTo(q.x, q.y); } else { ctx.moveTo(q.x, q.y); }
-        x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
-      });
-      ctx.closePath();
-      if(f.gold){ // metallic: a sheen across the shape
-        var g = ctx.createLinearGradient(x0, y0, x1, y1);
-        g.addColorStop(0, SQ_GOLD[2]); g.addColorStop(0.45, SQ_GOLD[0]); g.addColorStop(1, SQ_GOLD[1]);
-        ctx.fillStyle = g;
-      } else { ctx.fillStyle = SQ_RED; }
-      ctx.globalAlpha = t; ctx.fill(); ctx.globalAlpha = 1;
+      if(!seen(f)) return;
+      var style = f.style;
+      if(f.gold){ // shiny gold: its sheen slides across as the canvas moves, the way metallic paint shimmers as you walk past
+        var c = sq.cam || [0, 0], at = 0.5 + 0.36 * Math.sin(c[0] * 23 + c[1] * 17 + f.seed);
+        style = ctx.createLinearGradient(f.x0, f.y0, f.x1, f.y1);
+        style.addColorStop(0, SQ_GOLD[0]); style.addColorStop(at, SQ_GOLD[1]); style.addColorStop(1, SQ_GOLD[2]);
+      }
+      ctx.globalAlpha = Math.min(1, (now - f.born) / 260); ctx.fillStyle = style; ctx.fill(f.path);
     });
-    ctx.strokeStyle = "#17120c"; ctx.lineCap = "round"; ctx.lineJoin = "round";
-    sq.strokes.forEach(function(pts){
-      if(!pts.length) return;
-      if(pts.length === 1){
-        var d = toScreen(pts[0]); ctx.fillStyle = "#17120c";
-        ctx.beginPath(); ctx.arc(d.x, d.y, pts[0].w * k / 2, 0, Math.PI * 2); ctx.fill(); return;
-      }
-      var i = 1;
-      while(i < pts.length){ // segments of the same width share one path
-        var w = pts[i].w, a = toScreen(pts[i - 1]);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y);
-        while(i < pts.length && pts[i].w === w){ var b = toScreen(pts[i]); ctx.lineTo(b.x, b.y); i++; }
-        ctx.lineWidth = Math.max(1, w * k); ctx.stroke();
-      }
+    ctx.globalAlpha = 1; ctx.fillStyle = SQ_INK;
+    sq.strokes.forEach(function(st){
+      st.chunks.forEach(function(ch){ if(seen(ch)){ ctx.fill(ch.p); } });
+      if(st === sq.cur){ var t = sqTail(st); if(t){ ctx.fill(t); } }
     });
     ctx.restore();
     if(sq.compare){ drawDivider(ctx, R, cut, sq.cfg.real || "The real one"); }
   }
   function finishSquiggle(){
     var s = STOPS[state.findIndex];
-    sq.moving = false; cancelAnimationFrame(sq.raf); sq.cur = null;
+    sq.moving = false; cancelAnimationFrame(sq.raf); clearTimeout(sq.sayTimer);
+    if(sq.cur){ sqEnd(sq.cur); sq.cur = null; }
     state.findPhase = "revealed";
     $("squigglePanel").classList.add("hidden");
     $("findQ").textContent = "";
-    if(osd){ fitToStop({ box:{ x:0, y:0, w:1, h:1 } }); }   // pull back to the whole painting
+    if(osd){ fitToStop({ box:{ x:0, y:0, w:1, h:1 } }); }   // pull back to see the whole thing
     sq.timer = setTimeout(function(){
       if(act.mode !== "squiggle") return;
       showActivityCaption(s, "");
@@ -3767,7 +3983,7 @@
         if(t < 1){ sq.anim = requestAnimationFrame(step); }
       };
       sq.anim = requestAnimationFrame(step);
-    }, 1500);
+    }, 1700);
   }
   /* ----- bloom: build your own flowers, then see them next to the artist's -----
      Pick a middle, then tap to add petals around it: a petal's base sits on the middle and its tip goes where
