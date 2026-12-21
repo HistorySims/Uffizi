@@ -51,7 +51,7 @@ window.MUSEUMS = [
 //   squiggle:{blank, path, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; a line
 //     that crosses itself, or a shape walled in by several lines, fills with red, gold or black. blank = the canvas
 //     with nothing on it; path = [[x, y], ...] the middle of the screen's route over the canvas (fractions; sketch
-//     one with tune-route.html); zoom = how much of the width is in view; pace = how fast the canvas slides
+//     one with tune-route.html); ref = the height of the tuner's window (a taller screen climbs less); zoom = how much of the width is in view; pace = how fast the canvas slides
 //     (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it pulls
 //     back and the real painting slides in next to yours.
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
@@ -1236,7 +1236,7 @@ window.WORKS = [
                 [0.735,0.16], [0.745,0.125], [0.765,0.2], [0.766,0.72],
                 [0.884,0.72],
                 [0.89,0.4], [0.891,0.145], [0.91,0.138], [0.935,0.17], [0.945,0.2], [0.934,0.8]],
-          zoom:0.1, pace:52, ink:[0.0012,0.006], real:"Lewis's" },
+          ref:0.186, zoom:0.1, pace:52, ink:[0.0012,0.006], real:"Lewis's" },
         title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
     done:[

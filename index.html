@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21i";
+  window.APP_VERSION = "2026-12-21j";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21i"></script>
+<script src="works.js?v=2026-12-21j"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -125,6 +125,8 @@
   /* the find view fills exactly the space between the question and the controls, so a zoomed-in
      detail is never hidden behind them (and tall paintings fit) */
   #frameFind{width:min(100%,1100px);height:100%;display:block;background:#04080a;}
+  /* squiggling: a tall, narrow window, so the canvas shows more of each tower and has less climbing to do */
+  #frameFind.sq-narrow{width:auto;aspect-ratio:3/4;max-width:100%;margin:0 auto;}
   #frameTune{width:min(100%,1100px);height:50vh;display:block;background:#04080a;margin:0 auto;}
   #osd,#osdLook,#osdTune{width:100%;height:100%;touch-action:none;}
   .tune-point{width:18px;height:18px;border-radius:50%;background:rgba(224,189,106,.95);
@@ -1139,6 +1141,7 @@
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden");
+    $("frameFind").classList.remove("sq-narrow");
     sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
@@ -3565,7 +3568,7 @@
     $("findQ").textContent = s.find;
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     showActCanvas("squiggle");
-    $("frameFind").classList.add("no-map");
+    $("frameFind").classList.add("no-map", "sq-narrow");
     $("squigglePanel").classList.remove("hidden");
     $("sqBar").style.width = "0%";
     if(osd){
@@ -3588,7 +3591,10 @@
     var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1];
     var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
     var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
-    var pts = sq.cfg.path.map(function(p){ return [X(p[0]), Y(p[1])]; });
+    // the route was sketched with a window ref tall; a taller window climbs less and still sees the same tops and bottoms
+    var ys = sq.cfg.path.map(function(p){ return p[1]; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var d = sq.cfg.ref ? (vh - sq.cfg.ref) / 2 : 0, span = y1 - y0, k = span > 0 ? Math.max(0, span - 2 * d) / span : 1;
+    var pts = sq.cfg.path.map(function(p){ return [X(p[0]), Y(y0 + d + (p[1] - y0) * k)]; });
     var legs = [], total = 0;
     for(var i = 1; i < pts.length; i++){
       var d = Math.hypot((pts[i][0] - pts[i-1][0]) * sz.x, (pts[i][1] - pts[i-1][1]) * sz.y);
@@ -3618,7 +3624,11 @@
       var u0 = sq.dist / sq.route.total; sqRoute(); sq.dist = u0 * sq.route.total; sq.cam = sqAt(sq.dist); sqPlace();
     }
     if(sq.wait > 0){
-      sq.wait -= dt; if(sq.wait <= 0 && !sq.said){ $("squiggleStatus").textContent = "Squiggle along! Draw a loop to color it in."; }
+      sq.wait -= dt;
+      if(sq.wait <= 0){
+        $("findQ").textContent = "";   // off we go: the canvas takes the question's room too (the panel says what to do)
+        if(!sq.said){ $("squiggleStatus").textContent = "Squiggle along! Draw a loop to color it in."; }
+      }
     } else {
       sq.dist += sq.route.speed * dt;
       // the camera eases after its target, so it turns the corners smoothly
@@ -4055,7 +4065,7 @@
     sq.moving = false; cancelAnimationFrame(sq.raf); clearTimeout(sq.sayTimer);
     if(sq.cur){ sqEnd(sq.cur); sq.cur = null; }
     state.findPhase = "revealed";
-    $("squigglePanel").classList.add("hidden");
+    $("squigglePanel").classList.add("hidden"); $("frameFind").classList.remove("sq-narrow");
     $("findQ").textContent = "";
     if(osd){ fitToStop({ box:{ x:0, y:0, w:1, h:1 } }); }   // pull back to see the whole thing
     sq.timer = setTimeout(function(){
