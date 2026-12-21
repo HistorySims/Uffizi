@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21g";
+  window.APP_VERSION = "2026-12-21h";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21g"></script>
+<script src="works.js?v=2026-12-21h"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -3541,15 +3541,14 @@
     dr.anim = requestAnimationFrame(step);
   }
   /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
-     camera follows the artist's own layout, up the left side of each tower and down the right, then along
-     the bottom, so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
+     camera follows a route sketched over the artist's own layout (for Lewis, up and down each of his towers,
+     then along the bottom), so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
      loop fills with red, gold or black, and so does a shape walled in by several lines. At the end the camera pulls back and the artist's painting slides
      in next to yours.
      The ink is calligraphic, like a broad pen: thin going one way and thick the other, fuller when you go
      slowly, with pointed ends and sharp corners where you zigzag. Lines are kept in painting pixels, so
      they ride along with the canvas, and a finger held still keeps drawing as the canvas slides under it.
-     cfg: {blank (the canvas with nothing on it), towers:[[x0, y0, x1, y1], ...] and band:[x0, y0, x1, y1]
-     (fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
+     cfg: {blank (the canvas with nothing on it), path:[[x, y], ...] (the route, fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
      slides, in screen pixels a second), ink:[thin, thick] (fractions of the width), real} */
   var sq = { cfg:null, strokes:[], fills:[], cur:null, dist:0, wait:0, last:0, raf:0, moving:false, compare:false,
              split:0.5, slide:false, anim:0, blank:null, route:null, cam:null, colors:0, timer:0, moves:0, said:"", sayTimer:0 };
@@ -3581,22 +3580,16 @@
   function sqView(){ // how much of the painting is in view while the canvas slides: [width, height], as fractions
     var sz = osdImgSize(), c = osd.viewport.getContainerSize();
     var ar = sz.x / sz.y, fa = c.y / Math.max(1, c.x), vw = sq.cfg.zoom || 0.17, vh = vw * ar * fa;
-    if(vh < 0.26){ vh = 0.26; vw = vh / (ar * fa); }   // a wide screen shows a little more
+    if(vh < 0.18){ vh = 0.18; vw = vh / (ar * fa); }   // a wide screen shows a little more
     if(vh > 0.7){ vh = 0.7; vw = vh / (ar * fa); }
     return [Math.min(1, vw), Math.min(1, vh)];
   }
-  // the trip: up the left side of each tower and down the right, then along the bottom
+  // the trip: along the route sketched for this painting, kept inside the canvas
   function sqRoute(){
-    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1], pad = 0.02, pts = [];
+    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1];
     var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
     var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
-    sq.cfg.towers.forEach(function(t){
-      var tw = t[2] - t[0], xl = X(t[0] + tw / 4), xr = X(t[2] - tw / 4);   // up its left side, then down its right side
-      var top = Y(t[1] - pad + vh / 2), bot = Y(Math.max(t[1] - pad + vh / 2, t[3] + pad - vh / 2));
-      pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
-    });
-    var b = sq.cfg.band, by = Y((b[1] + b[3]) / 2);
-    pts.push([X(b[2] + pad - vw / 2), by], [X(b[0] - pad + vw / 2), by]);
+    var pts = sq.cfg.path.map(function(p){ return [X(p[0]), Y(p[1])]; });
     var legs = [], total = 0;
     for(var i = 1; i < pts.length; i++){
       var d = Math.hypot((pts[i][0] - pts[i-1][0]) * sz.x, (pts[i][1] - pts[i-1][1]) * sz.y);
