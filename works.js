@@ -15,7 +15,7 @@ window.MUSEUMS = [
   {
     // a special exhibit: American Stories from Sargent to O'Keeffe (works on loan from the Newark Museum of Art)
     id:"bruce", name:"The Bruce", city:"Greenwich, Connecticut",
-    card:"American Stories from Sargent to O'Keeffe: two bold portraits, an arch in Rome, a square in Paris, a mountain lake and a giant flower.",
+    card:"American Stories from Sargent to O'Keeffe: bold portraits, an arch in Rome, a square in Paris, a mountain lake, a giant flower, and paintings made of nothing but color and line.",
     intro:"A special exhibit of American art, on loan from the Newark Museum of Art. It's at the Bruce until October 10, 2027.",
     cover:"images/mrs-charles-thursby.jpg", coverPos:"50% 26%"
   }
@@ -51,6 +51,11 @@ window.MUSEUMS = [
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
 //     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
 //     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
+//   play:{map, bands, start} = play the painting: touch a color to hear it. map = an image whose red value >> 5 is the
+//     band at each pixel; bands = [{name, sound, freq, glow, ring, say}]. Or, for a painting built of rectangles,
+//     play:{blocks, voices, tempo, start, wait, stillSay, hushSay}: every block {x,y,w,h, c = its color} plays in a
+//     boogie-woogie band, big blocks low and little ones high; still:true = the block that stops the band. voices =
+//     what each color plays (kind: chord, high, blue, bass, snap, or drum with drums:[...] from biggest block down).
 //   face:{crop, erase, parts, up, down, presets, ask, rest, real, back} = move parts of a painted face (eyebrows).
 //     crop (optional) = a sharp close-up laid over the zoomed-in painting; parts = the painter's own strokes as see-through
 //     cut-outs (inner = which side is nearer the nose, line = where the stroke's middle runs at its inner end,
@@ -1106,6 +1111,77 @@ window.WORKS = [
       "She took a flower you could hold in your hand and made it fill a whole canvas. She zoomed in until it ran off the edges, left out the sky and the tiny details, and shaded the petals until they looked as heavy as stone. She said people are too busy to really look at a little flower, so she painted it big to surprise them into looking.",
       "At the Bruce, find Bierstadt's Lake at Franconia Notch too. He made you tiny next to the mountains. O'Keeffe made you tiny next to a flower. Which one makes you feel smaller?"
     ]
+  },
+  {
+    id:"vonwiegand", museum:"bruce", title:"The Sign of Keeping Still", artist:"Charmion von Wiegand",
+    card:"Red, yellow and blue blocks that spiral in to one tiny, still square.",
+    subtitle:"Blocks of pure color, fitted together like a puzzle.",
+    alt:"The Sign of Keeping Still by Charmion von Wiegand: rectangles of red, yellow, blue, black, white and gray fit together like a puzzle, with smaller and smaller blocks spiraling in around one tiny white square near the middle",
+    meet:"Charmion von Wiegand was a newspaper reporter in Moscow, in Russia, before she became a painter. Back home in New York, she went to interview the famous painter Piet Mondrian, and they became close friends. She helped turn his writing into English, and his crisp blocks of color changed the way she painted. \"From that first meeting,\" she said, \"my eyes were transformed.\"",
+    intro:"You've let your eyes spiral all the way in. Now let's turn the blocks into music.",
+    src:"images/sign-of-keeping-still.jpg", tiles:"images/sign-of-keeping-still.jpg",
+    prompts:[
+      "Just look. Nothing in this painting is a thing. It's only blocks of color, fitted together like a puzzle.",
+      "Count the colors. How many can you find? Don't forget black, white and all the grays.",
+      "Find the biggest block. Now find the tiniest one.",
+      "Start at the edge and let your eyes go around and around, into the middle. Do the blocks get smaller?",
+      "Is this painting loud or quiet? Busy or still? Could it be both at once?"
+    ],
+    stops:[
+      {find:"Now play the painting like a jazz band! Tap a block to start the music, hold one to keep it going, and slide across the spiral to play a run. Try two fingers!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // every block is in the band, by its color; big blocks play low, little ones high. The tiny white square in the middle stops the band.
+        play:{ tempo:126, start:"Tap any block to start the band.", wait:"The band is waiting for you. Tap a block to start again.",
+          stillSay:"Shhh. You found the still center. Everything keeps still.", hushSay:"The band stopped. Tap a block to start it up again.",
+          voices:{
+            red:   {kind:"chord", say:"Red plays piano chords. Bam!"},
+            yellow:{kind:"high",  say:"Yellow plays the high notes. Hold it down for a trill!"},
+            blue:  {kind:"blue",  say:"Blue plays a blue note: a bluesy one that slides up."},
+            black: {kind:"bass",  say:"Black plays the big bass."},
+            dark:  {kind:"drum", drums:["kick"], say:"The darkest gray is the big bass drum. Boom!"},
+            slate: {kind:"drum", drums:["tomLow", "tomHigh"], say:"Slate gray plays the tom-toms."},
+            gray:  {kind:"drum", drums:["snare", "rim"], say:"Gray plays the snare drum. Hold it for a drum roll!"},
+            pale:  {kind:"drum", drums:["hat"], say:"Pale gray plays the hi-hat: tss, tss."},
+            light: {kind:"drum", drums:["ride"], say:"The lightest gray rings the cymbal."},
+            white: {kind:"snap",  say:"White snaps its fingers. Hold it to snap on the beat."}
+          },
+          blocks:[
+            {x:0, y:0, w:0.535, h:0.213, c:"white"}, {x:0.535, y:0, w:0.151, h:0.217, c:"black"}, {x:0.686, y:0, w:0.314, h:0.217, c:"blue"},
+            {x:0.686, y:0.217, w:0.314, h:0.049, c:"light"}, {x:0.686, y:0.266, w:0.314, h:0.074, c:"red"}, {x:0.686, y:0.34, w:0.314, h:0.12, c:"black"},
+            {x:0.686, y:0.46, w:0.314, h:0.212, c:"white"}, {x:0, y:0.213, w:0.22, h:0.184, c:"red"}, {x:0, y:0.397, w:0.218, h:0.045, c:"white"},
+            {x:0, y:0.442, w:0.218, h:0.083, c:"black"}, {x:0, y:0.525, w:0.218, h:0.147, c:"blue"}, {x:0.22, y:0.213, w:0.122, h:0.101, c:"black"},
+            {x:0.342, y:0.213, w:0.194, h:0.102, c:"gray"}, {x:0.536, y:0.217, w:0.15, h:0.123, c:"yellow"}, {x:0.535, y:0.34, w:0.151, h:0.185, c:"blue"},
+            {x:0.515, y:0.525, w:0.171, h:0.147, c:"red"}, {x:0.218, y:0.525, w:0.297, h:0.147, c:"slate"}, {x:0.218, y:0.442, w:0.102, h:0.083, c:"yellow"},
+            {x:0.22, y:0.314, w:0.1, h:0.128, c:"pale"}, {x:0.32, y:0.315, w:0.145, h:0.049, c:"white"}, {x:0.465, y:0.315, w:0.071, h:0.059, c:"red"},
+            {x:0.465, y:0.374, w:0.07, h:0.087, c:"gray"}, {x:0.32, y:0.461, w:0.215, h:0.064, c:"white"}, {x:0.32, y:0.364, w:0.049, h:0.097, c:"dark"},
+            {x:0.369, y:0.364, w:0.064, h:0.022, c:"yellow"}, {x:0.433, y:0.364, w:0.032, h:0.06, c:"blue"}, {x:0.369, y:0.424, w:0.096, h:0.037, c:"slate"},
+            {x:0.369, y:0.386, w:0.025, h:0.038, c:"red"}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white"},
+            {x:0.396, y:0.672, w:0.14, h:0.328, c:"black"}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow"}
+          ] },
+        title:"Boogie-woogie blocks", body:"Von Wiegand's friend Mondrian loved boogie-woogie, a bouncy kind of piano jazz, and she watched him paint two pictures named after it. The left hand keeps a steady walking beat, like a grid, and the right hand jumps in with bright notes, like blocks of color. Did you hear it? Big blocks play low and little ones play high, so the spiral climbs as it curls in, all the way to one tiny square that keeps still."}
+    ],
+    done:[
+      "Charmion von Wiegand painted The Sign of Keeping Still in 1953. Keeping Still is the name of a sign in the I Ching, a very old book of wisdom from China that she studied. Its picture is a mountain: calm, steady, not moving.",
+      "From her friend Mondrian she learned to build a painting out of straight edges and flat, bright colors. Then she added her own idea: the blocks spiral in, smaller and smaller, to one tiny white square. In the middle of all that bright, busy color, there's one still, quiet spot.",
+      "When you see it at the Bruce, let your eyes spiral all the way into the middle and take one slow breath. Then go find Norman Lewis's painting from the very same year, 1953. Same year, two totally different ways to paint with nothing but color and line."
+    ]
+  },
+  {
+    id:"lewis", museum:"bruce", title:"Untitled", artist:"Norman Lewis",
+    card:"Tall towers of tangled black lines, with flashes of red and shiny gold.",
+    subtitle:"Black lines that swirl, zigzag and tangle, with sparks of red and gold.",
+    alt:"Untitled, 1953, by Norman Lewis: five tall clusters of tangled black lines, red shapes and shiny gold patches rise side by side across tan linen, like a crowd of figures, a forest, or a band",
+    meet:"Norman Lewis grew up in Harlem, in New York City, and taught himself to draw from books. As a young man he worked on ships that sailed to South America and the Caribbean. Later, while he was pressing clothes in a tailor shop, he found out that the sculptor Augusta Savage had an art studio in the same building. She became his teacher.",
+    intro:"You've wandered through the tangles. Now let's look closer.",
+    src:"images/norman-lewis-untitled-1953.jpg", tiles:"images/norman-lewis-untitled-1953.jpg",
+    prompts:[
+      "Just look. Let your eyes wander up and down the tangles.",
+      "How many tall towers can you count? Do they look like people, trees, buildings, or something else?",
+      "Find the gold. Some of this paint is shiny metallic gold. In the museum, it shimmers as you move.",
+      "Pick one black line and follow it as far as you can. Where does it go?",
+      "If this painting made a sound, what would it be? Quiet or loud? Fast or slow?"
+    ],
+    stops:[],
+    done:[]
   }
 ];
 
