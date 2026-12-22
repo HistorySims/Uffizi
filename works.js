@@ -977,7 +977,7 @@ window.WORKS = [
     meet:"Three American friends painted this together in Rome, in 1871. George Healy painted portraits. Frederic Church and Jervis McEntee painted landscapes. Each one did the part he was best at, and then they painted themselves into the picture!",
     intro:"You've stood under the arch. Now let's find who else is there.",
     src:"images/arch-of-titus.jpg", tiles:"images/arch-of-titus.jpg", thumbPos:"50% 75%",
-    music:"audio/meditation.mp3",
+    music:"audio/capriccio-italien.mp3",
     prompts:[
       "Just look. You're standing in Rome, under a stone arch that is almost two thousand years old.",
       "Look up. How big is the arch compared to the people?",
