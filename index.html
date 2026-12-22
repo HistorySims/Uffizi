@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21l";
+  window.APP_VERSION = "2026-12-22a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21l"></script>
+<script src="works.js?v=2026-12-22a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -1082,6 +1082,7 @@
   }
   function fitToStop(s, now){
     // focus: a clue can accept a tap anywhere on a whole group (areas) but zoom in on just one of them
+    if(s.nest && nest.cur){ s = { box:nest.cur }; }   // zoomed into one of the frames
     if(s.focus && state.findPhase === "revealed"){ s = { box:s.focus }; }
     if(s.circle && lasso.zoom && state.findPhase === "revealed"){ s = { box:lasso.zoom }; }
     if(s.stickers && s.stickers.scene && stk.phase === "build"){ s = { box:s.stickers.scene.buildBox }; }
@@ -1107,7 +1108,7 @@
     $("showMeBtn").classList.add("hidden");
     setFeedback("", "");
     resetReveal();
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1123,6 +1124,7 @@
     if(s.bloom){ enterBloom(s); return; }
     if(s.squiggle){ enterSquiggle(s); return; }
     if(s.through){ enterThrough(s); return; }
+    if(s.nest){ enterNest(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1150,6 +1152,7 @@
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
     $("frameFind").classList.remove("sq-narrow");
+    clearTimeout(nest.timer); cancelAnimationFrame(nest.raf); nest.hint = false; nest.cur = null; if(osd){ nestSprings(0.9); }
     sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
@@ -1172,7 +1175,7 @@
     if(!act.ctx || !osd || !act.mode || actCanvas().classList.contains("hidden")) return;
     sizeActCanvas();
     act.ctx.clearRect(0,0,actCanvas().width,actCanvas().height);
-    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else { drawStickerLayer(); }
+    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else if(act.mode === "nest"){ drawNestLayer(); } else { drawStickerLayer(); }
   }
   function canvasPoint(e){
     var r = actCanvas().getBoundingClientRect();
@@ -3552,6 +3555,92 @@
     };
     dr.anim = requestAnimationFrame(step);
   }
+  /* ----- nest: frames inside frames, each one the same shape as the whole painting. Tap the frame in the middle
+     and the view zooms into it, and it looks like a whole painting again, only smaller. At the last frame it pulls
+     all the way back out.
+     cfg: {frames:[{x, y, w, h}, ...] (fractions, biggest first), says:[what to say after each zoom], start, miss, out} */
+  var nest = { cfg:null, i:0, cur:null, busy:false, hint:false, timer:0, raf:0 };
+  function enterNest(s){ act.mode = "nest"; nest.cfg = s.nest; resumeNest(s); }
+  function resumeNest(s){
+    state.findPhase = "nest";
+    clearTimeout(nest.timer); cancelAnimationFrame(nest.raf);
+    nest.i = 0; nest.cur = null; nest.busy = false; nest.hint = false;
+    $("findQ").textContent = s.find;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    if(osd){ osd.setMouseNavEnabled(false); fitToStop(s); }
+    showActCanvas("nest"); $("frameFind").classList.add("no-map");   // the minimap would give the zoom away
+    $("simpleStatus").textContent = nest.cfg.start || "Tap the box in the middle.";
+    $("simplePanel").classList.remove("hidden");
+    nestHintLater();
+    redrawActivity(); updateGuides();
+  }
+  function nestHintLater(){   // a frame nobody has found after a while gets a glowing outline
+    clearTimeout(nest.timer); nest.hint = false;
+    nest.timer = setTimeout(function(){ if(state.findPhase === "nest" && !nest.busy){ nest.hint = true; nestPulse(); } }, 6000);
+  }
+  function nestPulse(){
+    cancelAnimationFrame(nest.raf);
+    (function f(){ if(act.mode !== "nest" || !nest.hint){ redrawActivity(); return; } redrawActivity(); nest.raf = requestAnimationFrame(f); })();
+  }
+  function nestDown(e){
+    if(state.findPhase !== "nest" || nest.busy) return;
+    e.preventDefault();
+    var sz = osdImgSize(); if(!sz) return;
+    var p = toImage(e), x = p.x / sz.x, y = p.y / sz.y, f = nest.cfg.frames[nest.i];
+    var px = f.w * 0.2, py = f.h * 0.2;   // generous: in the frame, or just around it
+    if(x < f.x - px || x > f.x + f.w + px || y < f.y - py || y > f.y + f.h + py){
+      $("simpleStatus").textContent = nest.cfg.miss || "Try the box right in the middle, with the glowing outline.";
+      clearTimeout(nest.timer); nest.hint = true; nestPulse(); return;
+    }
+    nestZoom();
+  }
+  function nestSprings(secs){   // how long the viewer takes to glide (this viewer normally takes 0.9 s)
+    [osd.viewport.zoomSpring, osd.viewport.centerSpringX, osd.viewport.centerSpringY].forEach(function(sp){ sp.animationTime = secs; });
+  }
+  function nestZoom(){
+    var f = nest.cfg.frames[nest.i], last = nest.i === nest.cfg.frames.length - 1, s = STOPS[state.findIndex];
+    nest.busy = true; nest.hint = false; clearTimeout(nest.timer);
+    nest.cur = f; nest.i++;
+    nestSprings(1.6); fitToStop(s);
+    $("simpleStatus").textContent = (nest.cfg.says || [])[nest.i - 1] || "";
+    nest.timer = setTimeout(function(){
+      if(act.mode !== "nest") return;
+      nestSprings(0.9);
+      if(!last){ nest.busy = false; nestHintLater(); return; }
+      // the end of the zoom: stay a moment, then float all the way back out
+      nest.timer = setTimeout(function(){
+        if(act.mode !== "nest") return;
+        nest.cur = null; state.findPhase = "revealed";
+        $("simplePanel").classList.add("hidden"); actCanvas().classList.add("locked");
+        nestSprings(3.2); fitToStop(s);
+        nest.timer = setTimeout(function(){
+          nestSprings(0.9);
+          if(act.mode === "nest"){ showActivityCaption(s, nest.cfg.out || ""); }
+        }, 3400);
+      }, 2200);
+    }, 1800);
+  }
+  function drawNestLayer(){
+    var sz = osdImgSize(); if(!nest.cfg || !sz) return;
+    var ctx = act.ctx;
+    if(nest.cur){ // zoomed in: only the box shows, so it looks like a painting of its own
+      var c0 = toScreen({ x:nest.cur.x * sz.x, y:nest.cur.y * sz.y }), c1 = toScreen({ x:(nest.cur.x + nest.cur.w) * sz.x, y:(nest.cur.y + nest.cur.h) * sz.y });
+      ctx.save(); ctx.fillStyle = "rgba(4,8,10,.94)"; ctx.beginPath();
+      ctx.rect(0, 0, actCanvas().width, actCanvas().height); ctx.rect(c0.x, c0.y, c1.x - c0.x, c1.y - c0.y);
+      ctx.fill("evenodd"); ctx.restore();
+    }
+    if(!nest.hint || state.findPhase !== "nest") return;
+    var f = nest.cfg.frames[nest.i]; if(!f) return;
+    var a = toScreen({ x:f.x * sz.x, y:f.y * sz.y }), b = toScreen({ x:(f.x + f.w) * sz.x, y:(f.y + f.h) * sz.y });
+    var d = act.dpr, t = performance.now() / 1000;
+    ctx.save();
+    ctx.lineWidth = 4 * d; ctx.setLineDash([10 * d, 7 * d]); ctx.lineDashOffset = -t * 24 * d;
+    ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 6 * d;
+    ctx.strokeStyle = "rgba(255,216,107," + (0.65 + 0.35 * Math.sin(t * 4)).toFixed(2) + ")";
+    ctx.strokeRect(a.x, a.y, b.x - a.x, b.y - a.y);
+    ctx.restore();
+  }
+
   /* ----- through: an opening in the painting (an arch, a window) with a wide view behind it. Slide the view to choose
      what shows; then the real painting slides in next to yours. The people and stone in front never move.
      cfg: {view (a wide picture), mask (see-through where the painting stays), box (where the mask sits, fractions),
@@ -5413,7 +5502,7 @@
     };
     stk.anim = requestAnimationFrame(step);
   }
-  function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } }
+  function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } else if(act.mode === "nest"){ nestDown(e); } }
   function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } else if(act.mode === "through"){ throughMove(e); } }
   function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } else if(act.mode === "through"){ throughUp(e); } }
   function setFeedback(txt, cls){
@@ -5682,14 +5771,14 @@
   $("sqDone").addEventListener("click", function(){ if(state.findPhase === "squiggle"){ finishSquiggle(); } });
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;

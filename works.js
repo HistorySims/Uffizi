@@ -60,6 +60,8 @@ window.MUSEUMS = [
 //     view behind the painting, then compare. mask = a see-through picture that is solid only where the opening is;
 //     box = where it sits; top, h = where the view sits up and down (all fractions of the painting); start and same =
 //     where along the view (0 to 1) it begins, and where it matches the artist's own; sameSay = said if you land there.
+//   nest:{frames, says, start, miss} = boxes inside boxes: tap the box in the middle and the view zooms into it,
+//     again and again, then floats back out. frames = [{x,y,w,h}, ...] biggest first; says = words after each zoom.
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
 //     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
 //     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
@@ -1177,7 +1179,13 @@ window.WORKS = [
             {x:0.369, y:0.386, w:0.025, h:0.038, c:"red", ring:3}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white", ring:0},
             {x:0.396, y:0.672, w:0.14, h:0.328, c:"black", ring:0}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow", ring:0}
           ] },
-        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."}
+        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."},
+      {find:"This painting has a secret in the middle. Tap the box in the middle to zoom in!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // the frames inside frames, biggest first (each the bounding box of one ring of blocks; the last is the still square)
+        nest:{ frames:[{x:0.218, y:0.213, w:0.468, h:0.459}, {x:0.32, y:0.315, w:0.216, h:0.21}, {x:0.369, y:0.364, w:0.096, h:0.097}, {x:0.394, y:0.386, w:0.039, h:0.038}],
+          start:"Tap the big box in the middle.", miss:"Try the box right in the middle, with the glowing outline.",
+          says:["Whoa! It looks like a whole new painting. And there's another box in the middle. Tap it!", "Again! Same shape, just smaller. Keep going!", "Smaller and smaller. One more!", "The very middle: one still, white square."] },
+        title:"Boxes inside boxes", body:"Every time you zoomed in, the painting started over, smaller. Each box is a little more than twice as big as the one inside it, it's the same shape as the whole painting, and it sits in the same spot, a bit up and to the left. That's how a zoom works, and it carries your eyes all the way in to the one still square in the middle."}
     ],
     done:[
       "Charmion von Wiegand painted The Sign of Keeping Still in 1953. Keeping Still is the name of a sign in the I Ching, a very old book of wisdom from China that she studied. Its picture is a mountain: calm, steady, not moving.",
