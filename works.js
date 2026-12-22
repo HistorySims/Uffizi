@@ -1012,7 +1012,7 @@ window.WORKS = [
     meet:"Stuart Davis was an American painter who loved jazz music, city signs and bright color. In 1928 he sailed to Paris and stayed for more than a year. He painted its old streets and squares as flat, cheerful shapes.",
     intro:"You've looked across the square. Now let's find the little things Davis kept.",
     src:"images/place-des-vosges.jpg", tiles:"images/place-des-vosges.jpg",
-    music:"audio/canal-street-blues.mp3",
+    music:"audio/american-in-paris.mp3",
     prompts:[
       "Just look. This is a square in Paris, France, on a sunny day.",
       "How many colors can you count on the buildings?",
