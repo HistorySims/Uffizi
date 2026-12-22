@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-21k";
+  window.APP_VERSION = "2026-12-21l";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-21k"></script>
+<script src="works.js?v=2026-12-21l"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -502,6 +502,12 @@
           <button class="btn btn-ghost" id="deerBack">Put it back</button>
           <button class="btn btn-ghost" id="deerCompare" aria-pressed="false">Compare</button>
           <button class="btn btn-primary" id="deerDone">I'm done</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="throughPanel">
+        <div class="light-status" id="throughStatus" aria-live="polite">Drag the view left or right</div>
+        <div class="paint-row paint-actions" style="flex-wrap:nowrap;gap:6px">
+          <button class="btn btn-primary" id="throughDone">Paint it here</button>
         </div>
       </div>
       <div class="paint-panel hidden" id="squigglePanel">
@@ -1101,7 +1107,7 @@
     $("showMeBtn").classList.add("hidden");
     setFeedback("", "");
     resetReveal();
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1116,6 +1122,7 @@
     if(s.deer){ enterDeer(s); return; }
     if(s.bloom){ enterBloom(s); return; }
     if(s.squiggle){ enterSquiggle(s); return; }
+    if(s.through){ enterThrough(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1141,11 +1148,12 @@
   function exitActivity(){
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
-    $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden");
+    $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
     $("frameFind").classList.remove("sq-narrow");
     sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
+    th.drag = null; th.compare = false; th.slide = false; cancelAnimationFrame(th.anim);
     bl.drag = null; bl.gallery = false;
     fr.compare = false; fr.slide = false; cancelAnimationFrame(fr.anim);
     col.drawing = null; col.slide = false; col.compare = false; cancelAnimationFrame(col.anim);
@@ -1164,7 +1172,7 @@
     if(!act.ctx || !osd || !act.mode || actCanvas().classList.contains("hidden")) return;
     sizeActCanvas();
     act.ctx.clearRect(0,0,actCanvas().width,actCanvas().height);
-    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else { drawStickerLayer(); }
+    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else { drawStickerLayer(); }
   }
   function canvasPoint(e){
     var r = actCanvas().getBoundingClientRect();
@@ -3544,6 +3552,112 @@
     };
     dr.anim = requestAnimationFrame(step);
   }
+  /* ----- through: an opening in the painting (an arch, a window) with a wide view behind it. Slide the view to choose
+     what shows; then the real painting slides in next to yours. The people and stone in front never move.
+     cfg: {view (a wide picture), mask (see-through where the painting stays), box (where the mask sits, fractions),
+     top, h (where the view sits, up and down, fractions of the height), start, same (how far along the view the
+     left edge of the box is, 0 to 1: where to begin, and where it matches the artist's own view), sameSay, real} */
+  var th = { cfg:null, view:null, mask:null, off:null, u:0, v:0, drag:null, compare:false, split:0.5, slide:false, anim:0 };
+  function enterThrough(s){
+    var cfg = s.through; act.mode = "through"; th.cfg = cfg;
+    var load = function(src){ var im = new Image(); im.onload = function(){ if(act.mode === "through"){ redrawActivity(); } }; im.src = src; return im; };
+    th.view = load(cfg.view); th.mask = load(cfg.mask);
+    resumeThrough(s);
+  }
+  function resumeThrough(s){
+    state.findPhase = "through";
+    cancelAnimationFrame(th.anim);
+    th.drag = null; th.slide = false; th.compare = false; th.u = th.cfg.start || 0; th.v = 0;
+    $("findQ").textContent = s.find;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    if(osd){ fitToStop(s); osd.setMouseNavEnabled(false); }
+    showActCanvas("through");
+    $("frameFind").classList.add("no-map");
+    $("throughPanel").classList.remove("hidden");
+    redrawActivity(); updateGuides();
+  }
+  function throughSize(){ // in painting pixels: the opening's box, and the view's width and height
+    var sz = osdImgSize(), b = th.cfg.box, im = th.view;
+    if(!sz || !im || !im.complete || !im.naturalWidth) return null;
+    var h = th.cfg.h * sz.y;
+    return { x:b.x * sz.x, y:b.y * sz.y, w:b.w * sz.x, h:b.h * sz.y, vy:th.cfg.top * sz.y, vh:h, vw:h * im.naturalWidth / im.naturalHeight };
+  }
+  function throughGo(u){ // never past either end of the view
+    var g = throughSize(); if(!g) return;
+    th.u = Math.max(0, Math.min(1 - g.w / g.vw, u));
+  }
+  function drawThroughLayer(){
+    var ctx = act.ctx, g = throughSize(), R = paintingRect(), cut = th.compare ? R.x0 + (R.x1 - R.x0) * th.split : R.x1;
+    if(g && th.mask.complete && th.mask.naturalWidth){
+      var k = imgPxToScreen(), a = toScreen({ x:g.x, y:g.y }), w = Math.max(1, Math.round(g.w * k)), h = Math.max(1, Math.round(g.h * k));
+      // only as much of the opening as is on the screen gets drawn; the view goes in first, then the mask cuts it to shape
+      var cv = th.off || (th.off = document.createElement("canvas")), q = Math.min(1, 2000 / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * q)), ch = Math.max(1, Math.round(h * q));
+      if(cv.width !== cw || cv.height !== ch){ cv.width = cw; cv.height = ch; }
+      var c = cv.getContext("2d"), fx = cw / g.w, fy = ch / g.h;
+      c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, cw, ch);
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+      c.drawImage(th.view, -th.u * g.vw * fx, (g.vy - g.y) * fy, g.vw * fx, g.vh * fy);
+      c.globalCompositeOperation = "destination-in"; c.drawImage(th.mask, 0, 0, cw, ch);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(R.x0, R.y0, Math.max(0, cut - R.x0), R.y1 - R.y0); ctx.clip();
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(cv, a.x, a.y, g.w * k, g.h * k);
+      ctx.restore();
+    }
+    if(th.compare){ drawDivider(ctx, R, cut, th.cfg.real || "The real one"); }
+  }
+  function throughDown(e){
+    if(!osd) return;
+    e.preventDefault();
+    try{ actCanvas().setPointerCapture(e.pointerId); }catch(_){}
+    if(th.compare){ cancelAnimationFrame(th.anim); th.slide = true; throughSlide(e); return; }
+    if(state.findPhase !== "through" || th.drag) return;
+    cancelAnimationFrame(th.anim);
+    th.v = 0; th.drag = { id:e.pointerId, x:e.clientX, t:performance.now() };
+  }
+  function throughMove(e){
+    if(th.slide){ e.preventDefault(); throughSlide(e); return; }
+    var d = th.drag, g = throughSize(); if(!d || d.id !== e.pointerId || !g) return;
+    e.preventDefault();
+    var now = performance.now(), du = -(e.clientX - d.x) / (imgPxToScreen() / act.dpr) / g.vw, dt = Math.max(4, now - d.t);
+    th.v += (du / dt - th.v) * 0.4; d.x = e.clientX; d.t = now;
+    throughGo(th.u + du); redrawActivity();
+  }
+  function throughUp(e){
+    th.slide = false;
+    var d = th.drag; if(!d || d.id !== e.pointerId) return;
+    th.drag = null;
+    if(performance.now() - d.t > 80 || state.findPhase !== "through") return;
+    var last = performance.now();   // a flick keeps gliding a little
+    var glide = function(now){
+      if(act.mode !== "through" || th.compare || th.drag) return;
+      var dt = Math.max(0, Math.min(50, now - last)), was = th.u; last = now;
+      throughGo(th.u + th.v * dt); th.v *= Math.exp(-dt / 280); redrawActivity();
+      if(Math.abs(th.v) > 0.000008 && (dt === 0 || th.u !== was)){ th.anim = requestAnimationFrame(glide); }
+    };
+    th.anim = requestAnimationFrame(glide);
+  }
+  function throughSlide(e){
+    var R = paintingRect(), x = canvasPoint(e).x;
+    th.split = Math.max(0, Math.min(1, (x - R.x0) / Math.max(1, R.x1 - R.x0)));
+    redrawActivity();
+  }
+  function finishThrough(){
+    var s = STOPS[state.findIndex], same = th.cfg.same != null && Math.abs(th.u - th.cfg.same) < 0.035;
+    cancelAnimationFrame(th.anim);
+    state.findPhase = "revealed"; th.drag = null;
+    $("throughPanel").classList.add("hidden");
+    showActivityCaption(s, same ? th.cfg.sameSay : "");
+    th.compare = true; th.split = 1; redrawActivity();
+    var t0 = performance.now();
+    var step = function(now){
+      var t = Math.min(1, Math.max(0, now - t0) / 900), ease = 1 - Math.pow(1 - t, 3);
+      th.split = 1 - 0.5 * ease; redrawActivity();
+      if(t < 1){ th.anim = requestAnimationFrame(step); }
+    };
+    th.anim = requestAnimationFrame(step);
+  }
   /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
      camera follows the artist's own layout (for Lewis, up and down each of his towers), so your squiggles grow into his shapes.
      Going down a tower, most of what you drew going up is still in view, so the two sides tangle together; the blank
@@ -5299,9 +5413,9 @@
     };
     stk.anim = requestAnimationFrame(step);
   }
-  function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } }
-  function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } }
-  function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } }
+  function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } }
+  function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } else if(act.mode === "through"){ throughMove(e); } }
+  function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } else if(act.mode === "through"){ throughUp(e); } }
   function setFeedback(txt, cls){
     var f=$("feedback"); f.textContent=txt; f.className="feedback";
     if(txt){ if(cls) f.classList.add(cls); void f.offsetWidth; f.classList.add("show"); }
@@ -5560,6 +5674,7 @@
   $("deerBack").addEventListener("click", function(){ deerHome(); deerCount(); redrawActivity(); });
   $("deerCompare").addEventListener("click", function(){ setDeerCompare(!dr.compare); });
   $("deerDone").addEventListener("click", finishDeer);
+  $("throughDone").addEventListener("click", function(){ if(state.findPhase === "through"){ finishThrough(); } });
   $("bloomUndo").addEventListener("click", function(){ bl.petals.pop(); bloomCount(); redrawActivity(); });
   $("bloomMiddle").addEventListener("click", function(){ bl.step = "middle"; buildBloomTray(); bloomCount(); redrawActivity(); });
   $("bloomNext").addEventListener("click", bloomNext);
@@ -5567,14 +5682,14 @@
   $("sqDone").addEventListener("click", function(){ if(state.findPhase === "squiggle"){ finishSquiggle(); } });
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;

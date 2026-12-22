@@ -56,6 +56,10 @@ window.MUSEUMS = [
 //     one with tune-route.html); ref = the height of the tuner's window (a taller screen climbs less); zoom = how much of the width is in view; pace = how fast the canvas slides
 //     (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it pulls
 //     back and the real painting slides in next to yours.
+//   through:{view, mask, box, top, h, start, same, sameSay, real} = choose what shows through an opening: slide a wide
+//     view behind the painting, then compare. mask = a see-through picture that is solid only where the opening is;
+//     box = where it sits; top, h = where the view sits up and down (all fractions of the painting); start and same =
+//     where along the view (0 to 1) it begins, and where it matches the artist's own; sameSay = said if you land there.
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
 //     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
 //     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
@@ -983,7 +987,11 @@ window.WORKS = [
       {find:"Can you find horses carved into the stone?", cx:0.23, cy:0.56, box:{x:0.08, y:0.48, w:0.3, h:0.16}, title:"A picture made of stone", body:"The Romans carved pictures right into the arch: horses pulling a chariot in a victory parade. The arch was built to celebrate an emperor named Titus."},
       {find:"Look up inside the arch. Can you find the rows of little square boxes?", cx:0.42, cy:0.27, box:{x:0.1, y:0.13, w:0.7, h:0.3}, title:"A ceiling of squares", body:"The curved ceiling is carved into rows of squares, each with a stone flower inside. Look how carefully the painters showed every one, getting smaller as the arch curves away."},
       {find:"Can you find someone drawing?", cx:0.72, cy:0.85, box:{x:0.62, y:0.73, w:0.25, h:0.25}, title:"The sketcher", body:"That's Frederic Church, one of the three painters, sitting with his sketchbook and drawing the arch. Artists often drew outdoors first, then made the big painting later in a studio."},
-      {find:"Two more painters are watching him. Can you find the one holding a palette?", cx:0.87, cy:0.8, box:{x:0.76, y:0.64, w:0.2, h:0.2}, title:"Three painters in their own painting", body:"A palette is the flat board painters mix their colors on. These are the other two artists, looking over their friend's shoulder. All three of them put themselves in the painting, like signing it with their faces."}
+      {find:"Two more painters are watching him. Can you find the one holding a palette?", cx:0.87, cy:0.8, box:{x:0.76, y:0.64, w:0.2, h:0.2}, title:"Three painters in their own painting", body:"A palette is the flat board painters mix their colors on. These are the other two artists, looking over their friend's shoulder. All three of them put themselves in the painting, like signing it with their faces."},
+      {find:"Now you're the painter! What should we see through the arch? Slide the view until you like it.", cx:0.57, cy:0.57, box:{x:0.24, y:0.28, w:0.66, h:0.58},
+        through:{ view:"images/arch-of-titus-view.jpg", mask:"images/arch-of-titus-opening.png", box:{x:0.3545, y:0.2938, w:0.4431, h:0.5191}, top:0.289, h:0.5283,
+          start:0.1275, same:0.4585, sameSay:"Whoa, you picked the same view they did!", real:"The painters'" },
+        title:"What's through the arch?", body:"Slide across to see what the painters chose: the Colosseum, one old ruin inside another. Trees would make it a picture about a garden, and rooftops a picture about a city. Which one feels oldest? (The wide view is make-believe. We made it up so you could choose.)"}
     ],
     done:[
       "The Arch of Titus was painted in 1871 by three American artists working together in Rome. It's unusual for painters to share one canvas, but these three were good friends.",
