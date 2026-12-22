@@ -1339,4 +1339,24 @@ window.PAIRS = [
     ],
     end:{title:"Two ways to make nature big", body:"There was no wrong answer to that last one. Bierstadt fit a whole valley onto a small sheet and made you feel tiny inside it. O'Keeffe took a flower you could hold and made it bigger than you. Next time you're outside, try both: stand back and look at something huge, then crouch down and look at something tiny, really close."}
   },
+  {
+    id:"vonwiegand-lewis", museum:"bruce", a:"vonwiegand", b:"lewis", names:["The Blocks", "The Tangles"],
+    title:"Blocks and tangles", sub:"Von Wiegand and Norman Lewis", cover:"images/pair-vonwiegand-lewis.jpg",
+    card:"Neat blocks and wild tangles, both painted in 1953. Which one...?",
+    questions:[
+      {q:"Which one has curvy lines?", answer:"b", yes:"Lewis's lines swoop, curl and zigzag. In von Wiegand's painting, every single edge is straight."},
+      {q:"Which one has red in it?", answer:"both", yes:"Von Wiegand put her red in big, flat blocks. Lewis put his in little flashes, all through the tangles."},
+      {q:"Which one is a picture of a real place?", answer:"neither", yes:"No sky, no street, no room: just color and line. You might see towers or a crowd in them, but that's up to you. Art like this is called abstract."},
+      {q:"Which one has a spiral?", answer:"both", view:{a:{x:0.19, y:0.19, w:0.52, h:0.52}, b:{x:0.18, y:0.28, w:0.32, h:0.45}},
+        yes:"Lewis curled his lines into little snail shells. Von Wiegand's blocks spiral too: around and around, smaller and smaller, into the middle. One spiral is curly, and one is square!"},
+      {q:"Which one lets you see the bare canvas?", answer:"b", yes:"The tan between Lewis's towers is the canvas itself, with no paint on it at all. Von Wiegand filled hers edge to edge with blocks of color."},
+      {q:"Which one looks like it's moving?",
+        say:{a:"Where do your eyes go? Around and around, into the middle?", b:"Lines that run, swirl and zigzag. It almost looks like it's dancing!", both:"Lewis's lines dance, and von Wiegand's blocks pull your eyes around and around to the middle. Two kinds of moving!", neither:"True, paintings can't really move. But can they make your eyes move?"}},
+      {q:"Which one feels calm?",
+        say:{a:"Keeping still is right in its name. That tiny white square in the middle is like taking a deep breath.", b:"Interesting! What feels calm in Lewis's painting? The quiet gaps between the towers?", both:"Von Wiegand's still white square and Lewis's quiet gaps between the towers: both give your eyes a place to rest.", neither:"Interesting! What would you change to make one of them calmer?"}},
+      {q:"Which one sounds like jazz to you?",
+        say:{a:"Like Vendôme, the music for this one: every part fits just so, and one tune chases itself around, the way her blocks spiral in.", b:"Like Solar, the music for this one: Miles Davis plays a short tune, then the band makes up new lines as they go, looping and running like Lewis's.", both:"Yes! Two kinds of jazz: one that fits together like a puzzle, and one that runs free and makes it up as it goes.", neither:"Fair! What music would you pick for each one?"}}
+    ],
+    end:{title:"Two kinds of jazz", body:"There was no wrong answer to that last one. Von Wiegand and Lewis painted these in the very same year, with nothing but color and line, and they came out completely different. Hers fits together like a puzzle, around one still square. His runs free, like a jazz solo. Next time you hear music you love, try drawing it. Does it come out as blocks, or as squiggles?"}
+  },
 ];
