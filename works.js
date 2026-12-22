@@ -1089,6 +1089,7 @@ window.WORKS = [
     alt:"White Flower on Red Earth, No. 1 by Georgia O'Keeffe: one huge white flower with soft, rounded petals fills almost the whole canvas, with a green and yellow center, gray-green spiky leaves at the edges and red earth behind",
     meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and her husband, the photographer Alfred Stieglitz, wrote its name on a label on the back.",
     intro:"You've let the flower open up in front of you. Now let's look even closer.",
+    music:"audio/villa-lobos-prelude-1.mp3",
     src:"images/white-flower-on-red-earth.jpg", tiles:"images/white-flower-on-red-earth.jpg",
     prompts:[
       "Just look. One flower, painted much, much bigger than a real one.",
