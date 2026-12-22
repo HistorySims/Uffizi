@@ -48,9 +48,11 @@ window.MUSEUMS = [
 //   collage:{figure, wallpapers, real} = draw shapes on the background and fill them with wallpapers. figure = the
 //     painting with its background see-through (drawn back on top, so people and things stay in front);
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
-//   squiggle:{blank, path, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; a line
-//     that crosses itself, or a shape walled in by several lines, fills with red, gold or black. blank = the canvas
-//     with nothing on it; path = [[x, y], ...] the middle of the screen's route over the canvas (fractions; sketch
+//   squiggle:{blank, towers or path, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; now
+//     and then a loop, or a shape walled in by several lines, fills with black, red or gold. blank = the canvas
+//     with nothing on it; towers = [[x, top, bottom], ...]: the camera goes up and down each one, sway = how far it
+//     moves over between up and down (a tower comes out sway + zoom wide; whatever is left between them stays blank);
+//     or path = [[x, y], ...] the middle of the screen's route over the canvas (fractions; sketch
 //     one with tune-route.html); ref = the height of the tuner's window (a taller screen climbs less); zoom = how much of the width is in view; pace = how fast the canvas slides
 //     (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it pulls
 //     back and the real painting slides in next to yours.
@@ -1223,20 +1225,11 @@ window.WORKS = [
         title:"Why these colors?", body:"Nobody knows for sure why Lewis chose them, but you can think like a painter. Which color did he use the most? Which the least? Red is hot and loud, so a little goes a long way. The gold is real metallic paint that shines when you move, maybe like brass horns under stage lights. What do these colors remind you of? If you painted jazz, which colors would you pick?"},
       {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.943, box:{x:0.86, y:0.91, w:0.12, h:0.065}, areas:[{x:0.87, y:0.92, w:0.1, h:0.05}],
         title:"Norman Lewis, '53", body:"Down in the corner he signed his name in capital letters, with 53 for 1953. His signature is painted in the same black as his lines, almost as if it's one more squiggle."},
-      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Loops, zigzags, curls: fill it up.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         squiggle:{ blank:"images/norman-lewis-blank.jpg",
-          // the camera's route, sketched with the route tuner (tune-route.html): up the left side of each tower and
-          // down its right side, then across the bottom to the next
-          path:[[0.06,0.8], [0.045,0.55], [0.045,0.17], [0.07,0.15], [0.13,0.15], [0.152,0.19], [0.15,0.75],
-                [0.21,0.78], [0.255,0.79], [0.29,0.75],
-                [0.285,0.32], [0.283,0.14], [0.31,0.12], [0.36,0.12], [0.38,0.15], [0.385,0.69],
-                [0.41,0.76], [0.48,0.76], [0.53,0.755], [0.565,0.74],
-                [0.555,0.38], [0.55,0.2], [0.555,0.12], [0.6,0.11], [0.635,0.13], [0.645,0.64],
-                [0.67,0.68], [0.71,0.66], [0.735,0.58],
-                [0.735,0.16], [0.745,0.125], [0.765,0.2], [0.766,0.72],
-                [0.884,0.72],
-                [0.89,0.4], [0.891,0.145], [0.91,0.138], [0.935,0.17], [0.945,0.2], [0.934,0.8]],
-          ref:0.186, zoom:0.1, pace:52, ink:[0.0012,0.006], real:"Lewis's" },
+          // his five towers, a little narrower and further apart than he painted them: [middle, top, bottom]
+          towers:[[0.115,0.05,0.94], [0.32,0.04,0.94], [0.53,0.03,0.95], [0.715,0.07,0.94], [0.895,0.055,0.94]],
+          sway:0.025, zoom:0.11, pace:60, ink:[0.0012,0.006], real:"Lewis's" },
         title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
     done:[
