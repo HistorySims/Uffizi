@@ -60,6 +60,8 @@ window.MUSEUMS = [
 //     view behind the painting, then compare. mask = a see-through picture that is solid only where the opening is;
 //     box = where it sits; top, h = where the view sits up and down (all fractions of the painting); start and same =
 //     where along the view (0 to 1) it begins, and where it matches the artist's own; sameSay = said if you land there.
+//   count:{chips, start, hint, all} = count the colors: tap a color and it joins a collection below, until all are
+//     found. chips = [{name, color (the swatch), match = block colors it covers (from the painting's play blocks), say?, again?}].
 //   nest:{frames, says, start, miss} = boxes inside boxes: tap the box in the middle and the view zooms into it,
 //     again and again, then floats back out. frames = [{x,y,w,h}, ...] biggest first; says = words after each zoom.
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
@@ -1138,7 +1140,7 @@ window.WORKS = [
     subtitle:"Blocks of pure color, fitted together like a puzzle.",
     alt:"The Sign of Keeping Still by Charmion von Wiegand: rectangles of red, yellow, blue, black, white and gray fit together like a puzzle, with smaller and smaller blocks spiraling in around one tiny white square near the middle",
     meet:"Charmion von Wiegand was a newspaper reporter in Moscow, in Russia, before she became a painter. Back home in New York, she went to interview the famous painter Piet Mondrian, and they became close friends. She helped turn his writing into English, and his crisp blocks of color changed the way she painted. \"From that first meeting,\" she said, \"my eyes were transformed.\"",
-    intro:"You've let your eyes spiral all the way in. Now let's turn the blocks into music.",
+    intro:"You've let your eyes spiral all the way in. Now let's look closer.",
     src:"images/sign-of-keeping-still.jpg", tiles:"images/sign-of-keeping-still.jpg",
     music:"audio/vendome.mp3",
     prompts:[
@@ -1149,6 +1151,19 @@ window.WORKS = [
       "Is this painting loud or quiet? Busy or still? Could it be both at once?"
     ],
     stops:[
+      {find:"How many colors did von Wiegand use? Tap each color you see, and it joins your collection below.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // the colors come from the blocks of the play stop below; all her grays count as one color
+        count:{ start:"Tap a color.", hint:"Any more? Look at the little blocks in the middle too.", all:"That's it! That's every color she used.",
+          chips:[
+            {name:"red", color:"#c45311", match:["red"]},
+            {name:"yellow", color:"#fbc602", match:["yellow"]},
+            {name:"blue", color:"#005ecf", match:["blue"]},
+            {name:"black", color:"#17141b", match:["black"]},
+            {name:"white", color:"#f4f1f6", match:["white"]},
+            {name:"gray", color:"#80859a", match:["gray", "slate", "dark", "pale", "light"],
+              say:"Gray! She used lots of grays, from almost white to almost black. They all count as gray.", again:"Another gray! All the grays count as one color."}
+          ] },
+        title:"Six colors, kept apart", body:"Red, yellow, blue, black, white and gray: that's all. Artists blend colors to get all sorts of new colors and shades: red and yellow make orange, blue and yellow make green. Von Wiegand left hers just as they are and kept them separate, one flat color in each block, side by side. Only her grays are mixed: black and white, with a little blue."},
       {find:"Now play the painting! Every block plays the same little tune: big blocks slow and low, little ones fast and high. Tap a few and hear the tune chase itself. Hold one to keep it going.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         // every block plays the same tune, like the voices of a fugue, on its color's instrument. ring = how far in it sits
         // (0 = the outside): each ring in plays the tune twice as fast and an octave higher. The tiny white square in the middle stops the band.
