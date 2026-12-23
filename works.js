@@ -60,6 +60,10 @@ window.MUSEUMS = [
 //     view behind the painting, then compare. mask = a see-through picture that is solid only where the opening is;
 //     box = where it sits; top, h = where the view sits up and down (all fractions of the painting); start and same =
 //     where along the view (0 to 1) it begins, and where it matches the artist's own; sameSay = said if you land there.
+//   count:{chips, start, hint, all} = count the colors: tap a color and it joins a collection below, until all are
+//     found. chips = [{name, color (the swatch), match = block colors it covers (from the painting's play blocks), say?, again?}].
+//   nest:{frames, says, start, miss} = boxes inside boxes: tap the box in the middle and the view zooms into it,
+//     again and again, then floats back out. frames = [{x,y,w,h}, ...] biggest first; says = words after each zoom.
 //   bloom:{bg, center, len, count, real} = build flowers: pick a middle, tap to add petals around it, drag one to
 //     turn it (or stretch it); after count flowers they all show side by side with the real painting. bg = the
 //     painting without its flower; center = where the middle goes; len = a petal's usual length (of the height).
@@ -973,7 +977,7 @@ window.WORKS = [
     meet:"Three American friends painted this together in Rome, in 1871. George Healy painted portraits. Frederic Church and Jervis McEntee painted landscapes. Each one did the part he was best at, and then they painted themselves into the picture!",
     intro:"You've stood under the arch. Now let's find who else is there.",
     src:"images/arch-of-titus.jpg", tiles:"images/arch-of-titus.jpg", thumbPos:"50% 75%",
-    music:"audio/meditation.mp3",
+    music:"audio/capriccio-italien.mp3",
     prompts:[
       "Just look. You're standing in Rome, under a stone arch that is almost two thousand years old.",
       "Look up. How big is the arch compared to the people?",
@@ -1008,7 +1012,7 @@ window.WORKS = [
     meet:"Stuart Davis was an American painter who loved jazz music, city signs and bright color. In 1928 he sailed to Paris and stayed for more than a year. He painted its old streets and squares as flat, cheerful shapes.",
     intro:"You've looked across the square. Now let's find the little things Davis kept.",
     src:"images/place-des-vosges.jpg", tiles:"images/place-des-vosges.jpg",
-    music:"audio/canal-street-blues.mp3",
+    music:"audio/american-in-paris.mp3",
     prompts:[
       "Just look. This is a square in Paris, France, on a sunny day.",
       "How many colors can you count on the buildings?",
@@ -1085,6 +1089,7 @@ window.WORKS = [
     alt:"White Flower on Red Earth, No. 1 by Georgia O'Keeffe: one huge white flower with soft, rounded petals fills almost the whole canvas, with a green and yellow center, gray-green spiky leaves at the edges and red earth behind",
     meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and her husband, the photographer Alfred Stieglitz, wrote its name on a label on the back.",
     intro:"You've let the flower open up in front of you. Now let's look even closer.",
+    music:"audio/villa-lobos-prelude-1.mp3",
     src:"images/white-flower-on-red-earth.jpg", tiles:"images/white-flower-on-red-earth.jpg",
     prompts:[
       "Just look. One flower, painted much, much bigger than a real one.",
@@ -1136,7 +1141,7 @@ window.WORKS = [
     subtitle:"Blocks of pure color, fitted together like a puzzle.",
     alt:"The Sign of Keeping Still by Charmion von Wiegand: rectangles of red, yellow, blue, black, white and gray fit together like a puzzle, with smaller and smaller blocks spiraling in around one tiny white square near the middle",
     meet:"Charmion von Wiegand was a newspaper reporter in Moscow, in Russia, before she became a painter. Back home in New York, she went to interview the famous painter Piet Mondrian, and they became close friends. She helped turn his writing into English, and his crisp blocks of color changed the way she painted. \"From that first meeting,\" she said, \"my eyes were transformed.\"",
-    intro:"You've let your eyes spiral all the way in. Now let's turn the blocks into music.",
+    intro:"You've let your eyes spiral all the way in. Now let's look closer.",
     src:"images/sign-of-keeping-still.jpg", tiles:"images/sign-of-keeping-still.jpg",
     music:"audio/vendome.mp3",
     prompts:[
@@ -1147,6 +1152,19 @@ window.WORKS = [
       "Is this painting loud or quiet? Busy or still? Could it be both at once?"
     ],
     stops:[
+      {find:"How many colors did von Wiegand use? Tap each color you see, and it joins your collection below.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // the colors come from the blocks of the play stop below; all her grays count as one color
+        count:{ start:"Tap a color.", hint:"Any more? Look at the little blocks in the middle too.", all:"That's it! That's every color she used.",
+          chips:[
+            {name:"red", color:"#c45311", match:["red"]},
+            {name:"yellow", color:"#fbc602", match:["yellow"]},
+            {name:"blue", color:"#005ecf", match:["blue"]},
+            {name:"black", color:"#17141b", match:["black"]},
+            {name:"white", color:"#f4f1f6", match:["white"]},
+            {name:"gray", color:"#80859a", match:["gray", "slate", "dark", "pale", "light"],
+              say:"Gray! She used lots of grays, from almost white to almost black. They all count as gray.", again:"Another gray! All the grays count as one color."}
+          ] },
+        title:"Six colors, kept apart", body:"Red, yellow, blue, black, white and gray: that's all. Artists blend colors to get all sorts of new colors and shades: red and yellow make orange, blue and yellow make green. Von Wiegand left hers just as they are and kept them separate, one flat color in each block, side by side. Only her grays are mixed: black and white, with a little blue."},
       {find:"Now play the painting! Every block plays the same little tune: big blocks slow and low, little ones fast and high. Tap a few and hear the tune chase itself. Hold one to keep it going.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         // every block plays the same tune, like the voices of a fugue, on its color's instrument. ring = how far in it sits
         // (0 = the outside): each ring in plays the tune twice as fast and an octave higher. The tiny white square in the middle stops the band.
@@ -1177,7 +1195,13 @@ window.WORKS = [
             {x:0.369, y:0.386, w:0.025, h:0.038, c:"red", ring:3}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white", ring:0},
             {x:0.396, y:0.672, w:0.14, h:0.328, c:"black", ring:0}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow", ring:0}
           ] },
-        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."}
+        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."},
+      {find:"This painting has a secret in the middle. Tap the box in the middle to zoom in!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // the frames inside frames, biggest first (each the bounding box of one ring of blocks; the last is the still square)
+        nest:{ frames:[{x:0.218, y:0.213, w:0.468, h:0.459}, {x:0.32, y:0.315, w:0.216, h:0.21}, {x:0.369, y:0.364, w:0.096, h:0.097}, {x:0.394, y:0.386, w:0.039, h:0.038}],
+          start:"Tap the big box in the middle.", miss:"Try the box right in the middle, with the glowing outline.",
+          says:["Whoa! It looks like a whole new painting. And there's another box in the middle. Tap it!", "Again! Same shape, just smaller. Keep going!", "Smaller and smaller. One more!", "The very middle: one still, white square."] },
+        title:"Boxes inside boxes", body:"Every time you zoomed in, the painting started over, smaller. Each box is a little more than twice as big as the one inside it, it's the same shape as the whole painting, and it sits in the same spot, a bit up and to the left. That's how a zoom works, and it carries your eyes all the way in to the one still square in the middle."}
     ],
     done:[
       "Charmion von Wiegand painted The Sign of Keeping Still in 1953. Keeping Still is the name of a sign in the I Ching, a very old book of wisdom from China that she studied. Its picture is a mountain: calm, steady, not moving.",
@@ -1314,5 +1338,25 @@ window.PAIRS = [
         say:{a:"Bierstadt makes nature big by making you small: one tiny deer, a low spot on the shore, mountains fading far away.", b:"O'Keeffe makes nature big by zooming in: one flower, so close it can't fit, with no sky to measure it against.", both:"Yes! Two opposite tricks. Bierstadt makes you small, and O'Keeffe makes the flower giant. Either way, nature wins.", neither:"Hmm, look again at the tiny deer, and at the petals running off the edges. Which trick feels biggest to you?"}}
     ],
     end:{title:"Two ways to make nature big", body:"There was no wrong answer to that last one. Bierstadt fit a whole valley onto a small sheet and made you feel tiny inside it. O'Keeffe took a flower you could hold and made it bigger than you. Next time you're outside, try both: stand back and look at something huge, then crouch down and look at something tiny, really close."}
+  },
+  {
+    id:"vonwiegand-lewis", museum:"bruce", a:"vonwiegand", b:"lewis", names:["The Blocks", "The Tangles"],
+    title:"Blocks and tangles", sub:"Von Wiegand and Norman Lewis", cover:"images/pair-vonwiegand-lewis.jpg",
+    card:"Neat blocks and wild tangles, both painted in 1953. Which one...?",
+    questions:[
+      {q:"Which one has curvy lines?", answer:"b", yes:"Lewis's lines swoop, curl and zigzag. In von Wiegand's painting, every single edge is straight."},
+      {q:"Which one has red in it?", answer:"both", yes:"Von Wiegand put her red in big, flat blocks. Lewis put his in little flashes, all through the tangles."},
+      {q:"Which one is a picture of a real place?", answer:"neither", yes:"No sky, no street, no room: just color and line. You might see towers or a crowd in them, but that's up to you. Art like this is called abstract."},
+      {q:"Which one has a spiral?", answer:"both", view:{a:{x:0.19, y:0.19, w:0.52, h:0.52}, b:{x:0.18, y:0.28, w:0.32, h:0.45}},
+        yes:"Lewis curled his lines into little snail shells. Von Wiegand's blocks spiral too: around and around, smaller and smaller, into the middle. One spiral is curly, and one is square!"},
+      {q:"Which one lets you see the bare canvas?", answer:"b", yes:"The tan between Lewis's towers is the canvas itself, with no paint on it at all. Von Wiegand filled hers edge to edge with blocks of color."},
+      {q:"Which one looks like it's moving?",
+        say:{a:"Where do your eyes go? Around and around, into the middle?", b:"Lines that run, swirl and zigzag. It almost looks like it's dancing!", both:"Lewis's lines dance, and von Wiegand's blocks pull your eyes around and around to the middle. Two kinds of moving!", neither:"True, paintings can't really move. But can they make your eyes move?"}},
+      {q:"Which one feels calm?",
+        say:{a:"Keeping still is right in its name. That tiny white square in the middle is like taking a deep breath.", b:"Interesting! What feels calm in Lewis's painting? The quiet gaps between the towers?", both:"Von Wiegand's still white square and Lewis's quiet gaps between the towers: both give your eyes a place to rest.", neither:"Interesting! What would you change to make one of them calmer?"}},
+      {q:"Which one sounds like jazz to you?",
+        say:{a:"Like Vendôme, the music for this one: every part fits just so, and one tune chases itself around, the way her blocks spiral in.", b:"Like Solar, the music for this one: Miles Davis plays a short tune, then the band makes up new lines as they go, looping and running like Lewis's.", both:"Yes! Two kinds of jazz: one that fits together like a puzzle, and one that runs free and makes it up as it goes.", neither:"Fair! What music would you pick for each one?"}}
+    ],
+    end:{title:"Two kinds of jazz", body:"There was no wrong answer to that last one. Von Wiegand and Lewis painted these in the very same year, with nothing but color and line, and they came out completely different. Hers fits together like a puzzle, around one still square. His runs free, like a jazz solo. Next time you hear music you love, try drawing it. Does it come out as blocks, or as squiggles?"}
   },
 ];
