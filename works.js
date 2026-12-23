@@ -933,7 +933,7 @@ window.WORKS = [
     id:"thomas", museum:"bruce", title:"Isn't She Lovely, Tracey Norman", artist:"Mickalene Thomas", role:"Identity",
     card:"A famous model in a room full of patterns, rhinestones and color.",
     subtitle:"A room made of patterns, and a woman who knows who she is.",
-    alt:"Isn't She Lovely, Tracey Norman by Mickalene Thomas: a woman in a black one-shoulder dress sits on a white wicker stool beside a patterned armchair, with a little dog at her feet, in a room of bright color blocks, wallpapers and black-and-white photos",
+    alt:"Isn't She Lovely, Tracey Norman by Mickalene Thomas: a woman in a black one-shoulder dress sits on a white wicker stool beside a patterned armchair, with a little dog at her feet, in a room of bright color blocks, wallpapers and black-and-white pictures",
     meet:"Mickalene Thomas grew up in New Jersey and makes her art in New York. Her own mother was a model, and was the first person she loved to make pictures of. The Newark Museum asked her to make this portrait of Tracey Norman, who grew up in Newark.",
     intro:"You've met Tracey. Now let's look closely at all the pieces of her room.",
     src:"images/isnt-she-lovely.jpg", tiles:"images/isnt-she-lovely.jpg", thumbPos:"60% 25%",
@@ -946,12 +946,12 @@ window.WORKS = [
       "If you could step into this room, which spot would you sit in?"
     ],
     stops:[
-      {find:"Look for sparkles! Can you find her shiny necklace?", cx:0.61, cy:0.22, box:{x:0.55, y:0.16, w:0.13, h:0.11}, title:"Thousands of rhinestones", body:"Her necklace is made of real rhinestones, glued right onto the painting! Thomas uses them all over: look along the edges of her dress and the chair. In the museum, they sparkle as you walk past."},
+      {find:"Look for sparkles! Can you find her shiny necklace?", cx:0.61, cy:0.22, box:{x:0.55, y:0.16, w:0.13, h:0.11}, title:"Real rhinestones", body:"Her necklace is made of real rhinestones, glued right onto the painting! Thomas uses them all over: look along the edges of her dress and the chair. In the museum, they sparkle as you walk past."},
       {find:"Can you find the little dog?", cx:0.68, cy:0.85, box:{x:0.6, y:0.72, w:0.16, h:0.28}, title:"A black-and-white friend", body:"A fluffy little dog sits by her feet. Look: the dog is black and white, like an old photograph, even though the room around it is full of color."},
-      {find:"Can you find the white stool she's sitting on?", cx:0.575, cy:0.7, box:{x:0.48, y:0.58, w:0.2, h:0.34}, title:"Woven like a basket", body:"Tracey sits on a little wicker stool, woven like a basket. It's black and white too. Thomas mixes photographs and paint, so some things look real and others look painted."},
+      {find:"Can you find the white stool she's sitting on?", cx:0.575, cy:0.7, box:{x:0.48, y:0.58, w:0.2, h:0.34}, title:"Woven like a basket", body:"Tracey sits on a little wicker stool, woven like a basket. It's black and white too, like the dog. Thomas paints some things to look like old black-and-white photos, right next to bright, flat color."},
       {find:"Find a pattern that looks like wallpaper from long ago.", cx:0.11, cy:0.29, box:{x:0.035, y:0.08, w:0.14, h:0.42}, title:"Groovy waves", body:"Orange and brown waves, just like the wallpaper in lots of homes in the 1970s. That's when Tracey Norman was a famous model. Thomas fills her rooms with patterns from the homes she grew up in."},
       {find:"Can you find a pillow made of lots of different patterns?", cx:0.89, cy:0.45, box:{x:0.79, y:0.33, w:0.21, h:0.3}, title:"Patterns on patterns", body:"Plaid, checks, stripes and spots, all on one pillow, on a chair covered in even more patterns! Thomas cuts and pieces things together, like a quilt or a collage."},
-      {find:"Some parts of the room are like black-and-white photos. Can you find the leaves?", cx:0.87, cy:0.15, box:{x:0.73, y:0.0, w:0.27, h:0.34}, areas:[{x:0.74, y:0.0, w:0.26, h:0.3},{poly:[[0.16,0.62],[0.25,0.55],[0.31,0.53],[0.3,0.94],[0.16,0.97]]}], focus:{x:0.73, y:0.0, w:0.27, h:0.34}, hint:"in the top right corner, or on the bottom of her dress", title:"Pictures glued in", body:"The leaves in the corner are a black-and-white photo, glued right into the painting. There are more on the bottom of her long dress. Thomas builds her pictures from lots of pieces: paint, photos, fabric patterns and rhinestones."},
+      {find:"Some parts of the room are like black-and-white photos. Can you find the leaves?", cx:0.87, cy:0.15, box:{x:0.73, y:0.0, w:0.27, h:0.34}, areas:[{x:0.74, y:0.0, w:0.26, h:0.3},{poly:[[0.16,0.62],[0.25,0.55],[0.31,0.53],[0.3,0.94],[0.16,0.97]]}], focus:{x:0.73, y:0.0, w:0.27, h:0.34}, hint:"in the top right corner, or on the bottom of her dress", title:"Like an old photo", body:"The leaves in the corner look like a black-and-white photo, set into all that bright color. There are more on the bottom of her long dress. Thomas builds her pictures like a collage, out of lots of pieces: blocks of color, patterns, photo-like patches and rhinestones."},
       {find:"Thomas builds her backgrounds patch by patch. Your turn! Pick a wallpaper, then draw a shape on the wall to cover it. Tap a patch to change it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         collage:{ figure:"images/isnt-she-lovely-figure.webp", real:"Thomas's",
           // Thomas's own patterns from this painting (tiles at the painting's scale), then a plaid, wood paneling and flat colors
@@ -960,10 +960,10 @@ window.WORKS = [
                        {name:"Leaves", src:"images/thomas-wallpapers/leaves.jpg"}, {name:"Plaid", src:"images/thomas-wallpapers/plaid.jpg"},
                        {name:"Wood", src:"images/thomas-wallpapers/wood.jpg"},
                        {name:"Pink", color:"#d652b9"}, {name:"Sky blue", color:"#6ec1ec"}, {name:"Yellow", color:"#f1d23a"}, {name:"Red", color:"#e43a3f"} ] },
-        title:"Your room for Tracey", body:"Slide across to see Thomas's room. She chose every patch: bright blocks of color, patterns from the 1970s, black-and-white photos. Each one says something about Tracey and the world she grew up in. What does your room say about her?"}
+        title:"Your room for Tracey", body:"Slide across to see Thomas's room. She chose every patch: bright blocks of color, patterns from the 1970s, black-and-white patches like old photos. Each one says something about Tracey and the world she grew up in. What does your room say about her?"}
     ],
     done:[
-      "Mickalene Thomas made Isn't She Lovely, Tracey Norman in 2022, with paint, rhinestones and printed pictures, all put together like a collage. It is eight feet wide!",
+      "Mickalene Thomas made Isn't She Lovely, Tracey Norman in 2022, with paint and rhinestones, all put together like a collage. It is eight feet wide!",
       "Tracey Norman grew up in Newark, New Jersey, and became a famous model in the 1970s. Her face was on boxes of hair color in stores all over the country. She was one of the first Black transgender models, and today she is celebrated for being exactly who she is.",
       "At the Bruce, find her in the room called Identity, near Mrs. Charles Thursby. Two women, painted 125 years apart, both sitting in a way that says: here I am. Stand between them. What's the same? What's different?"
     ]
@@ -991,7 +991,7 @@ window.WORKS = [
       {find:"Can you find horses carved into the stone?", cx:0.23, cy:0.56, box:{x:0.08, y:0.48, w:0.3, h:0.16}, title:"A picture made of stone", body:"The Romans carved pictures right into the arch: horses pulling a chariot in a victory parade. The arch was built to celebrate an emperor named Titus."},
       {find:"Look up inside the arch. Can you find the rows of little square boxes?", cx:0.42, cy:0.27, box:{x:0.1, y:0.13, w:0.7, h:0.3}, title:"A ceiling of squares", body:"The curved ceiling is carved into rows of squares, each with a stone flower inside. Look how carefully the painters showed every one, getting smaller as the arch curves away."},
       {find:"Can you find someone drawing?", cx:0.72, cy:0.85, box:{x:0.62, y:0.73, w:0.25, h:0.25}, title:"The sketcher", body:"That's Frederic Church, one of the three painters, sitting with his sketchbook and drawing the arch. Artists often drew outdoors first, then made the big painting later in a studio."},
-      {find:"Two more painters are watching him. Can you find the one holding a palette?", cx:0.87, cy:0.8, box:{x:0.76, y:0.64, w:0.2, h:0.2}, title:"Three painters in their own painting", body:"A palette is the flat board painters mix their colors on. These are the other two artists, looking over their friend's shoulder. All three of them put themselves in the painting, like signing it with their faces."},
+      {find:"Two more painters are watching him. Can you find the one with a big red beard?", cx:0.87, cy:0.8, box:{x:0.76, y:0.64, w:0.2, h:0.2}, title:"Three painters in their own painting", body:"He's pointing at the drawing, and the third painter leans in close to see it. All three of them put themselves in the painting, like signing it with their faces."},
       {find:"Now you're the painter! What should we see through the arch? Slide the view until you like it.", cx:0.57, cy:0.57, box:{x:0.24, y:0.28, w:0.66, h:0.58},
         through:{ view:"images/arch-of-titus-view.jpg", mask:"images/arch-of-titus-opening.png", box:{x:0.3545, y:0.2938, w:0.4431, h:0.5191}, top:0.289, h:0.5283,
           start:0.1275, same:0.4585, sameSay:"Whoa, you picked the same view they did!", real:"The painters'" },
@@ -1035,7 +1035,7 @@ window.WORKS = [
     done:[
       "Stuart Davis painted Place des Vosges No. 1 in 1928, during his stay in Paris. The Place des Vosges is a real square, more than 400 years old, and you can still walk around it today.",
       "The real buildings all match: red brick, gray roofs, stone arches. Davis kept the shapes but changed the colors, and he left out the people, the trees and the fountain. He painted how the square felt to him: bright, simple and sunny.",
-      "At the Bruce, it hangs near the big, shadowy Arch of Titus. Two Americans visiting Europe, about sixty years apart. Look from one to the other. Which place would you rather visit?"
+      "At the Bruce, it hangs near the big, shadowy Arch of Titus. Two trips to Europe, about sixty years apart. Look from one to the other. Which place would you rather visit?"
     ]
   },
   {
@@ -1087,7 +1087,7 @@ window.WORKS = [
     card:"One giant white flower, so close you could almost fall into it.",
     subtitle:"A desert flower, painted much bigger than life.",
     alt:"White Flower on Red Earth, No. 1 by Georgia O'Keeffe: one huge white flower with soft, rounded petals fills almost the whole canvas, with a green and yellow center, gray-green spiky leaves at the edges and red earth behind",
-    meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and her husband, the photographer Alfred Stieglitz, wrote its name on a label on the back.",
+    meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and the next year her husband, the photographer Alfred Stieglitz, showed it in his gallery in New York.",
     intro:"You've let the flower open up in front of you. Now let's look even closer.",
     music:"audio/villa-lobos-prelude-1.mp3",
     src:"images/white-flower-on-red-earth.jpg", tiles:"images/white-flower-on-red-earth.jpg",
@@ -1301,7 +1301,7 @@ window.PAIRS = [
   },
   {
     id:"arch-davis", museum:"bruce", a:"arch", b:"davis", names:["Healy, Church & McEntee", "Davis"],
-    title:"Two Americans in Europe", sub:"The Arch of Titus and Place des Vosges", cover:"images/pair-arch-davis.jpg",
+    title:"Americans in Europe", sub:"The Arch of Titus and Place des Vosges", cover:"images/pair-arch-davis.jpg",
     card:"Rome and Paris, painted by visitors from America. Which one...?",
     questions:[
       {q:"Which one has people in it?", answer:"a", yes:"Five people stand under the arch. The square is completely empty."},
@@ -1325,7 +1325,7 @@ window.PAIRS = [
     questions:[
       {q:"Which one has an animal?", answer:"a", yes:"One tiny deer, down by the water. O'Keeffe's flower doesn't have a single visitor, not even a bee."},
       {q:"Which one has a person?", answer:"neither", yes:"Nobody at all. In both paintings, the only person there is you."},
-      {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky and the ground, so you can't tell how big her flower really is."},
+      {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky, so you can't tell how big her flower really is."},
       {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"Her flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
       {q:"Which one has something too big to fit in the picture?", answer:"both", yes:"O'Keeffe's petals run off the edges, and so do Bierstadt's mountains and tall pines. When something doesn't fit, it feels huge."},
       {q:"Which one has a smoother painted surface?", answer:"b", view:{a:{x:0.79, y:0.28, w:0.19, h:0.26}, b:{x:0.16, y:0.08, w:0.28, h:0.32}},

@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-23a";
+  window.APP_VERSION = "2026-12-23b";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-23a"></script>
+<script src="works.js?v=2026-12-23b"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -47,13 +47,13 @@
     transition:transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;}
   .btn:active{transform:scale(.97);}
   .btn-primary{background:var(--gold);color:#1a1206;box-shadow:0 6px 26px -10px rgba(201,162,75,.7);}
-  .btn-primary:hover{background:var(--gold-bright);}
+  @media (hover:hover){.btn-primary:hover{background:var(--gold-bright);}}
   .btn-primary[disabled]{background:rgba(201,162,75,.22);color:rgba(242,235,221,.5);box-shadow:none;cursor:default;}
   .btn-ghost{border:1.5px solid var(--foam-faint);color:var(--foam);background:transparent;}
-  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-bright);}
+  @media (hover:hover){.btn-ghost:hover{border-color:var(--gold);color:var(--gold-bright);}}   /* only with a mouse: on a touch screen a tapped button would keep this look */
   .link{background:none;border:none;color:var(--foam-dim);text-decoration:underline;text-underline-offset:3px;
     font-size:.95rem;padding:10px 6px;font-family:var(--sans);}
-  .link:hover{color:var(--gold-bright);}
+  @media (hover:hover){.link:hover{color:var(--gold-bright);}}
   :focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px;border-radius:6px;}
   .hidden{display:none !important;}
 
@@ -74,7 +74,7 @@
   .painting-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;width:min(720px,100%);}
   .painting-card{border:1.5px solid var(--foam-faint);border-radius:14px;padding:14px;background:rgba(255,255,255,.04);text-align:left;display:flex;flex-direction:column;
     transition:transform .16s ease,border-color .2s ease,background .2s ease;}
-  .painting-card:hover{border-color:var(--gold);background:rgba(201,162,75,.09);transform:translateY(-2px);}
+  @media (hover:hover){.painting-card:hover{border-color:var(--gold);background:rgba(201,162,75,.09);transform:translateY(-2px);}}
   .painting-thumb{width:100%;aspect-ratio:1.45/1;border-radius:9px;object-fit:cover;background:#0c1614;margin-bottom:12px;display:block;}
   .painting-card h2{font-family:var(--serif);font-size:1.35rem;margin:0 0 5px;color:var(--foam);}
   .painting-card p{font-family:var(--serif);font-size:1rem;line-height:1.35;color:var(--foam-dim);margin:0 0 12px;}
@@ -115,10 +115,10 @@
   .quit{position:absolute;right:16px;top:14px;min-height:42px;padding:0 16px;border-radius:999px;
     border:1.5px solid var(--foam-faint);color:var(--foam-dim);font-size:.82rem;font-weight:600;
     letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;}
-  .quit:hover{border-color:var(--rose);color:var(--rose);}
+  @media (hover:hover){.quit:hover{border-color:var(--rose);color:var(--rose);}}
   .skip{left:16px;right:auto;}
   #muteLook,#muteFind{right:124px;padding:0 14px;}
-  .skip:hover{border-color:var(--gold);color:var(--gold-bright);}
+  @media (hover:hover){.skip:hover{border-color:var(--gold);color:var(--gold-bright);}}
 
   /* OpenSeadragon find viewer */
   #frameLook{width:min(100%,1100px);height:74vh;display:block;background:#04080a;}
@@ -214,7 +214,7 @@
   .swatch[aria-pressed="true"]{outline:3px solid var(--gold-bright);outline-offset:2px;}
   .paint-actions .btn{min-height:44px;padding:0 14px;font-size:.9rem;}
   .paint-actions .btn[disabled]{opacity:.4;cursor:default;}
-  .paint-actions .btn-ghost[disabled]:hover{border-color:var(--foam-faint);color:var(--foam);}
+  @media (hover:hover){.paint-actions .btn-ghost[disabled]:hover{border-color:var(--foam-faint);color:var(--foam);}}
   #stickerPanel{gap:8px;}
   #stickerPanel .paint-actions{flex-wrap:nowrap;gap:6px;}
   #stickerPanel .paint-actions .btn{padding:0 12px;white-space:nowrap;}
@@ -274,7 +274,7 @@
   .frame-dot{width:22px;height:28px;border-radius:3px;box-sizing:border-box;flex:none;}
   #framesStatus{white-space:nowrap;font-size:min(1.05rem,4.2vw);}
   /* which one? two works side by side */
-  #pair .topbar{justify-content:space-between;}
+  #pair .topbar{justify-content:space-between;min-height:60px;}   /* tall enough for Quit, so the question starts below it */
   .pair-q{font-family:var(--serif);font-size:min(1.35rem,5.4vw);line-height:1.3;text-align:center;padding:2px 20px 8px;min-height:2.6em;flex:0 0 auto;}
   .pair-stage{flex:1 1 0;min-height:0;display:flex;gap:8px;padding:0 10px;}
   .pair-stage.stacked{flex-direction:column;}   /* a phone held upright: one work above the other */
@@ -288,6 +288,15 @@
   .pair-choices .btn{min-height:44px;padding:0 8px;font-size:.92rem;}
   .pair-choices .btn[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,162,75,.18);color:var(--gold-bright);}
   .pair-note{font-family:var(--serif);font-size:1.05rem;line-height:1.45;text-align:center;max-width:560px;min-height:1.4em;padding:0 6px;}
+  @media (orientation:landscape) and (max-height:520px){
+    /* a phone on its side: the works fill the left half, top to bottom, and the question and buttons sit beside them */
+    #pair.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);}
+    #pair .topbar{grid-column:1 / -1;}
+    #pair .pair-stage{grid-column:1;grid-row:2 / 4;padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+    #pair .pair-q{grid-column:2;grid-row:2;min-height:0;padding:0 12px 4px;font-size:1.15rem;}
+    #pair .pair-bottom{grid-column:2;grid-row:3;justify-content:flex-start;padding-top:4px;overflow-y:auto;}
+    #pair .pair-note{font-size:.98rem;line-height:1.4;}
+  }
   .pair-note b{color:var(--gold-bright);font-weight:600;}
   .paint-canvas:focus{outline:none;}
   .paint-canvas:focus-visible{outline:2px solid var(--gold-bright);outline-offset:-2px;}
@@ -312,7 +321,7 @@
   .tune-title{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;padding-left:4px;}
   .tune-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 16px;}
   .tnav{min-height:40px;min-width:40px;border-radius:50%;border:1.5px solid var(--foam-faint);color:var(--foam);font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center;}
-  .tnav:hover{border-color:var(--gold);color:var(--gold-bright);}
+  @media (hover:hover){.tnav:hover{border-color:var(--gold);color:var(--gold-bright);}}
   .tlabel{font-family:var(--serif);font-style:italic;color:var(--foam);font-size:1.05rem;min-width:150px;text-align:center;}
   .tlabel small{display:block;font-family:var(--sans);font-style:normal;color:var(--gold);font-size:.72rem;letter-spacing:.16em;margin-top:2px;}
   .tune-hint{text-align:center;font-size:.84rem;color:var(--foam-dim);padding:0 22px 4px;font-family:var(--serif);font-style:italic;}
