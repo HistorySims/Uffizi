@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-22g";
+  window.APP_VERSION = "2026-12-23a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-22g"></script>
+<script src="works.js?v=2026-12-23a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -810,7 +810,8 @@
     if(q.answer && pick !== q.answer){
       pairSt.tries++;
       if(pairSt.tries < 2){ pairMark(pick); note.textContent = "Hmm, look again!"; return; }
-      pick = q.answer; note.innerHTML = "<b>" + name[pick] + (pick === "both" || pick === "neither" ? "!" : "!") + "</b> "; note.appendChild(document.createTextNode(q.yes || ""));
+      pick = q.answer; note.textContent = ""; var bold = document.createElement("b"); bold.textContent = name[pick] + "!"; // names may hold "&"
+      note.appendChild(bold); note.appendChild(document.createTextNode(" " + (q.yes || "")));
     } else if(q.answer){
       note.innerHTML = "<b>Yes!</b> "; note.appendChild(document.createTextNode(q.yes || ""));
     } else {
@@ -1182,7 +1183,7 @@
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
     $("frameFind").classList.remove("sq-narrow");
     clearTimeout(cnt.timer); cancelAnimationFrame(cnt.raf); cnt.flash = null; $("countPanel").classList.add("hidden");
-    clearTimeout(nest.timer); cancelAnimationFrame(nest.raf); nest.hint = false; nest.cur = null; if(osd){ nestSprings(0.9); }
+    clearTimeout(nest.timer); cancelAnimationFrame(nest.raf); nest.hint = false; nest.cur = null; if(osd){ nestSprings(0.9); } $("simpleStatus").style.minHeight = "";
     sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
@@ -3673,11 +3674,18 @@
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     if(osd){ osd.setMouseNavEnabled(false); fitToStop(s); }
     showActCanvas("nest"); $("frameFind").classList.add("no-map");   // the minimap would give the zoom away
-    $("simpleStatus").textContent = nest.cfg.start || "Tap the box in the middle.";
     $("simplePanel").classList.remove("hidden");
+    // The viewer jumps straight to the end of a glide whenever it changes size, and a longer line of words below it
+    // shrinks it. So the words get the height of the tallest line in the game, from the start.
+    var st = $("simpleStatus"), tall = 0;
+    st.style.minHeight = "";
+    [nest.cfg.start, nest.cfg.miss, NEST_OUT].concat(nest.cfg.says || []).forEach(function(t){ if(t){ st.textContent = t; tall = Math.max(tall, st.offsetHeight); } });
+    st.style.minHeight = tall + "px";
+    st.textContent = nest.cfg.start || "Tap the box in the middle.";
     nestHintLater();
     redrawActivity(); updateGuides();
   }
+  var NEST_OUT = "Now float all the way back out...";
   function nestHintLater(){   // a frame nobody has found after a while gets a glowing outline
     clearTimeout(nest.timer); nest.hint = false;
     nest.timer = setTimeout(function(){ if(state.findPhase === "nest" && !nest.busy){ nest.hint = true; nestPulse(); } }, 6000);
@@ -3698,31 +3706,32 @@
     }
     nestZoom();
   }
-  function nestSprings(secs){   // how long the viewer takes to glide (this viewer normally takes 0.9 s)
-    [osd.viewport.zoomSpring, osd.viewport.centerSpringX, osd.viewport.centerSpringY].forEach(function(sp){ sp.animationTime = secs; });
+  function nestSprings(secs, stiff){   // how long the viewer takes to glide (normally 0.9 s), and how evenly:
+    // its springs normally do most of a move in the first moment (stiffness 6.5); a softer spring glides more evenly
+    [osd.viewport.zoomSpring, osd.viewport.centerSpringX, osd.viewport.centerSpringY].forEach(function(sp){ sp.animationTime = secs; sp.springStiffness = stiff || 6.5; });
   }
   function nestZoom(){
     var f = nest.cfg.frames[nest.i], last = nest.i === nest.cfg.frames.length - 1, s = STOPS[state.findIndex];
     nest.busy = true; nest.hint = false; clearTimeout(nest.timer);
     nest.cur = f; nest.i++;
-    nestSprings(1.6); fitToStop(s);
+    nestSprings(3.2, 2.5); fitToStop(s);   // a slow, even glide in
     $("simpleStatus").textContent = (nest.cfg.says || [])[nest.i - 1] || "";
     nest.timer = setTimeout(function(){
       if(act.mode !== "nest") return;
       nestSprings(0.9);
       if(!last){ nest.busy = false; nestHintLater(); return; }
-      // the end of the zoom: stay a moment, then float all the way back out
+      // the end of the zoom: stay a moment on the still square, then float all the way back out
       nest.timer = setTimeout(function(){
         if(act.mode !== "nest") return;
         nest.cur = null; state.findPhase = "revealed";
-        $("simplePanel").classList.add("hidden"); actCanvas().classList.add("locked");
-        nestSprings(3.2); fitToStop(s);
+        actCanvas().classList.add("locked"); $("simpleStatus").textContent = NEST_OUT;
+        nestSprings(4.5, 2.5); fitToStop(s);
         nest.timer = setTimeout(function(){
           nestSprings(0.9);
-          if(act.mode === "nest"){ showActivityCaption(s, nest.cfg.out || ""); }
-        }, 3400);
-      }, 2200);
-    }, 1800);
+          if(act.mode === "nest"){ $("simplePanel").classList.add("hidden"); showActivityCaption(s, nest.cfg.out || ""); }
+        }, 4700);
+      }, 2600);
+    }, 3400);
   }
   function drawNestLayer(){
     var sz = osdImgSize(); if(!nest.cfg || !sz) return;

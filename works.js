@@ -1165,6 +1165,12 @@ window.WORKS = [
               say:"Gray! She used lots of grays, from almost white to almost black. They all count as gray.", again:"Another gray! All the grays count as one color."}
           ] },
         title:"Six colors, kept apart", body:"Red, yellow, blue, black, white and gray: that's all. Artists blend colors to get all sorts of new colors and shades: red and yellow make orange, blue and yellow make green. Von Wiegand left hers just as they are and kept them separate, one flat color in each block, side by side. Only her grays are mixed: black and white, with a little blue."},
+      {find:"This painting has a secret in the middle. Tap the box in the middle to zoom in!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // the frames inside frames, biggest first (each the bounding box of one ring of blocks; the last is the still square)
+        nest:{ frames:[{x:0.218, y:0.213, w:0.468, h:0.459}, {x:0.32, y:0.315, w:0.216, h:0.21}, {x:0.369, y:0.364, w:0.096, h:0.097}, {x:0.394, y:0.386, w:0.039, h:0.038}],
+          start:"Tap the big box in the middle.", miss:"Try the box right in the middle, with the glowing outline.",
+          says:["Whoa! It looks like a whole new painting. And there's another box in the middle. Tap it!", "Again! Same shape, just smaller. Keep going!", "Smaller and smaller. One more!", "The very middle: one still, white square."] },
+        title:"Boxes inside boxes", body:"Every time you zoomed in, the painting started over, smaller. Each box is a little more than twice as big as the one inside it, it's the same shape as the whole painting, and it sits in the same spot, a bit up and to the left. That's how a zoom works, and it carries your eyes all the way in to the one still square in the middle."},
       {find:"Now play the painting! Every block plays the same little tune: big blocks slow and low, little ones fast and high. Tap a few and hear the tune chase itself. Hold one to keep it going.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         // every block plays the same tune, like the voices of a fugue, on its color's instrument. ring = how far in it sits
         // (0 = the outside): each ring in plays the tune twice as fast and an octave higher. The tiny white square in the middle stops the band.
@@ -1195,13 +1201,7 @@ window.WORKS = [
             {x:0.369, y:0.386, w:0.025, h:0.038, c:"red", ring:3}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white", ring:0},
             {x:0.396, y:0.672, w:0.14, h:0.328, c:"black", ring:0}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow", ring:0}
           ] },
-        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."},
-      {find:"This painting has a secret in the middle. Tap the box in the middle to zoom in!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // the frames inside frames, biggest first (each the bounding box of one ring of blocks; the last is the still square)
-        nest:{ frames:[{x:0.218, y:0.213, w:0.468, h:0.459}, {x:0.32, y:0.315, w:0.216, h:0.21}, {x:0.369, y:0.364, w:0.096, h:0.097}, {x:0.394, y:0.386, w:0.039, h:0.038}],
-          start:"Tap the big box in the middle.", miss:"Try the box right in the middle, with the glowing outline.",
-          says:["Whoa! It looks like a whole new painting. And there's another box in the middle. Tap it!", "Again! Same shape, just smaller. Keep going!", "Smaller and smaller. One more!", "The very middle: one still, white square."] },
-        title:"Boxes inside boxes", body:"Every time you zoomed in, the painting started over, smaller. Each box is a little more than twice as big as the one inside it, it's the same shape as the whole painting, and it sits in the same spot, a bit up and to the left. That's how a zoom works, and it carries your eyes all the way in to the one still square in the middle."}
+        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: like the boxes you zoomed through, they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."}
     ],
     done:[
       "Charmion von Wiegand painted The Sign of Keeping Still in 1953. Keeping Still is the name of a sign in the I Ching, a very old book of wisdom from China that she studied. Its picture is a mountain: calm, steady, not moving.",
@@ -1278,7 +1278,7 @@ window.WORKS = [
 // view = the part of each work to show for a question (fractions of that work; whole work if left out).
 window.PAIRS = [
   {
-    id:"thursby-thomas", museum:"bruce", a:"thursby", b:"thomas", names:["Mrs. Thursby", "Tracey"],
+    id:"thursby-thomas", museum:"bruce", a:"thursby", b:"thomas", names:["Sargent", "Thomas"],
     title:"Two portraits", sub:"Sargent and Mickalene Thomas", cover:"images/pair-thursby-thomas.jpg",
     card:"Two women, painted 125 years apart. Which one...?",
     questions:[
@@ -1300,14 +1300,14 @@ window.PAIRS = [
     end:{title:"How do you want to be seen?", body:"There was no wrong answer to that last one. At the Bruce, these two hang in a room called Identity, and its wall asks: How do you see yourself? How do you want others to see you? If someone painted your portrait, how would you sit? What would be in your room?"}
   },
   {
-    id:"arch-davis", museum:"bruce", a:"arch", b:"davis", names:["The Arch", "The Square"],
+    id:"arch-davis", museum:"bruce", a:"arch", b:"davis", names:["Healy, Church & McEntee", "Davis"],
     title:"Two Americans in Europe", sub:"The Arch of Titus and Place des Vosges", cover:"images/pair-arch-davis.jpg",
     card:"Rome and Paris, painted by visitors from America. Which one...?",
     questions:[
       {q:"Which one has people in it?", answer:"a", yes:"Five people stand under the arch. The square is completely empty."},
       {q:"Which one has a blue sky?", answer:"both", yes:"Look through the arch, and above the rooftops."},
       {q:"Which one shows nighttime?", answer:"neither", yes:"Both are sunny days. One is full of deep shadows, and the other has no shadows at all."},
-      {q:"Which one has a pink building?", answer:"b", yes:"The real building isn't pink. The painter just liked it that way."},
+      {q:"Which one has a pink building?", answer:"b", yes:"The real building isn't pink. Davis just liked it that way."},
       {q:"Which one shows a place far away from America?", answer:"both", yes:"The arch is in Rome, Italy. The square is in Paris, France. American artists sailed across the ocean to paint them."},
       {q:"Which one could you use like a photo, to see just how the place looked?",
         say:{a:"The arch painters showed every stone and shadow, almost like a camera.", b:"Interesting! The shapes are right, even if the colors are made up.", both:"Each one keeps something real: one the stones and shadows, the other the shapes.", neither:"True, a painting is never quite a photo. Somebody chose what to put in."}},
@@ -1319,17 +1319,17 @@ window.PAIRS = [
     end:{title:"Two ways to tell the truth", body:"There was no wrong answer to that last one. One painting shows how a place looked. The other shows how a place felt. Think of somewhere you love. Would you paint how it looks, or how it feels?"}
   },
   {
-    id:"bierstadt-okeeffe", museum:"bruce", a:"bierstadt", b:"whiteflower", names:["The Lake", "The Flower"],
+    id:"bierstadt-okeeffe", museum:"bruce", a:"bierstadt", b:"whiteflower", names:["Bierstadt", "O'Keeffe"],
     title:"Big and small", sub:"Bierstadt and O'Keeffe", cover:"images/pair-bierstadt-okeeffe.jpg",
     card:"A whole mountain valley and one single flower. Which one...?",
     questions:[
       {q:"Which one has an animal?", answer:"a", yes:"One tiny deer, down by the water. O'Keeffe's flower doesn't have a single visitor, not even a bee."},
       {q:"Which one has a person?", answer:"neither", yes:"Nobody at all. In both paintings, the only person there is you."},
       {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky and the ground, so you can't tell how big her flower really is."},
-      {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"O'Keeffe's flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
+      {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"Her flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
       {q:"Which one has something too big to fit in the picture?", answer:"both", yes:"O'Keeffe's petals run off the edges, and so do Bierstadt's mountains and tall pines. When something doesn't fit, it feels huge."},
       {q:"Which one has a smoother painted surface?", answer:"b", view:{a:{x:0.79, y:0.28, w:0.19, h:0.26}, b:{x:0.16, y:0.08, w:0.28, h:0.32}},
-        yes:"O'Keeffe blended her paint until the brushstrokes almost disappear. Bierstadt built his trees out of lots of little dabs you can see up close."},
+        yes:"She blended her paint until the brushstrokes almost disappear. Bierstadt built his trees out of lots of little dabs you can see up close."},
       {q:"Which one is quieter?",
         say:{a:"The lake is so still it works like a mirror. What sounds do you think you'd hear?", b:"Up close, inside a flower, the whole world goes quiet. What would a bee hear?", both:"Both are very still. Nothing is moving, not even the water.", neither:"Interesting! What do you hear? Wind? Water? Buzzing?"}},
       {q:"Which one would you rather step into?",
@@ -1340,16 +1340,16 @@ window.PAIRS = [
     end:{title:"Two ways to make nature big", body:"There was no wrong answer to that last one. Bierstadt fit a whole valley onto a small sheet and made you feel tiny inside it. O'Keeffe took a flower you could hold and made it bigger than you. Next time you're outside, try both: stand back and look at something huge, then crouch down and look at something tiny, really close."}
   },
   {
-    id:"vonwiegand-lewis", museum:"bruce", a:"vonwiegand", b:"lewis", names:["The Blocks", "The Tangles"],
+    id:"vonwiegand-lewis", museum:"bruce", a:"vonwiegand", b:"lewis", names:["Von Wiegand", "Lewis"],
     title:"Blocks and tangles", sub:"Von Wiegand and Norman Lewis", cover:"images/pair-vonwiegand-lewis.jpg",
     card:"Neat blocks and wild tangles, both painted in 1953. Which one...?",
     questions:[
-      {q:"Which one has curvy lines?", answer:"b", yes:"Lewis's lines swoop, curl and zigzag. In von Wiegand's painting, every single edge is straight."},
+      {q:"Which one has curvy lines?", answer:"b", yes:"His lines swoop, curl and zigzag. In von Wiegand's painting, every single edge is straight."},
       {q:"Which one has red in it?", answer:"both", yes:"Von Wiegand put her red in big, flat blocks. Lewis put his in little flashes, all through the tangles."},
       {q:"Which one is a picture of a real place?", answer:"neither", yes:"No sky, no street, no room: just color and line. You might see towers or a crowd in them, but that's up to you. Art like this is called abstract."},
       {q:"Which one has a spiral?", answer:"both", view:{a:{x:0.19, y:0.19, w:0.52, h:0.52}, b:{x:0.18, y:0.28, w:0.32, h:0.45}},
         yes:"Lewis curled his lines into little snail shells. Von Wiegand's blocks spiral too: around and around, smaller and smaller, into the middle. One spiral is curly, and one is square!"},
-      {q:"Which one lets you see the bare canvas?", answer:"b", yes:"The tan between Lewis's towers is the canvas itself, with no paint on it at all. Von Wiegand filled hers edge to edge with blocks of color."},
+      {q:"Which one lets you see the bare canvas?", answer:"b", yes:"The tan between his towers is the canvas itself, with no paint on it at all. Von Wiegand filled hers edge to edge with blocks of color."},
       {q:"Which one looks like it's moving?",
         say:{a:"Where do your eyes go? Around and around, into the middle?", b:"Lines that run, swirl and zigzag. It almost looks like it's dancing!", both:"Lewis's lines dance, and von Wiegand's blocks pull your eyes around and around to the middle. Two kinds of moving!", neither:"True, paintings can't really move. But can they make your eyes move?"}},
       {q:"Which one feels calm?",
