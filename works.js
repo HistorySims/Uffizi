@@ -48,14 +48,14 @@ window.MUSEUMS = [
 //   collage:{figure, wallpapers, real} = draw shapes on the background and fill them with wallpapers. figure = the
 //     painting with its background see-through (drawn back on top, so people and things stay in front);
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
-//   squiggle:{blank, towers or path, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; now
-//     and then a loop, or a shape walled in by several lines, fills with black, red or gold. blank = the canvas
-//     with nothing on it; towers = [[x, top, bottom], ...]: the camera goes up and down each one, sway = how far it
-//     moves over between up and down (a tower comes out sway + zoom wide; whatever is left between them stays blank);
-//     or path = [[x, y], ...] the middle of the screen's route over the canvas (fractions; sketch
-//     one with tune-route.html); ref = the height of the tuner's window (a taller screen climbs less); zoom = how much of the width is in view; pace = how fast the canvas slides
-//     (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it pulls
-//     back and the real painting slides in next to yours.
+//   squiggle:{blank, towers, band, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; a
+//     line that crosses itself fills its loop with red, gold or black, and so does a line that closes a shape with
+//     the lines already there. blank = the canvas with nothing on it;
+//     towers = [[x0, y0, x1, y1], ...] (spread a little wider than the artist's, so a kid's towers keep some space
+//     between them): the camera goes up the left side of each and down the right, then along
+//     band = [x0, y0, x1, y1] (fractions); zoom = how much of the width is in view; pace = how fast the canvas
+//     slides (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it
+//     pulls back and the real painting slides in next to yours.
 //   through:{view, mask, box, top, h, start, same, sameSay, real} = choose what shows through an opening: slide a wide
 //     view behind the painting, then compare. mask = a see-through picture that is solid only where the opening is;
 //     box = where it sits; top, h = where the view sits up and down (all fractions of the painting); start and same =
@@ -1257,12 +1257,11 @@ window.WORKS = [
         title:"Why these colors?", body:"Nobody knows for sure why Lewis chose them, but you can think like a painter. Which color did he use the most? Which the least? Red is hot and loud, so a little goes a long way. The gold is real metallic paint that shines when you move, maybe like brass horns under stage lights. What do these colors remind you of? If you painted jazz, which colors would you pick?"},
       {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.943, box:{x:0.86, y:0.91, w:0.12, h:0.065}, areas:[{x:0.87, y:0.92, w:0.1, h:0.05}],
         title:"Norman Lewis, '53", body:"Down in the corner he signed his name in capital letters, with 53 for 1953. His signature is painted in the same black as his lines, almost as if it's one more squiggle."},
-      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Loops, zigzags, curls: fill it up.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         squiggle:{ blank:"images/norman-lewis-blank.jpg",
-          // his five towers, a little narrower and further apart than he painted them: [middle, top, bottom]
-          towers:[[0.115,0.05,0.94], [0.32,0.04,0.94], [0.53,0.03,0.95], [0.715,0.07,0.94], [0.895,0.055,0.94]],
-          sway:0.025, zoom:0.11, pace:60, ink:[0.0012,0.006], real:"Lewis's" },
-        title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
+          towers:[[0.041,0.06,0.2,0.78], [0.239,0.05,0.45,0.78], [0.475,0.03,0.625,0.78], [0.67,0.08,0.80,0.78], [0.85,0.065,0.96,0.78]],
+          band:[0.046,0.74,0.966,0.96], zoom:0.17, pace:40, ink:[0.0012,0.006], real:"Lewis's" },
+        title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted, then along the bottom. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
     done:[
       "Norman Lewis painted this in 1953, the same year as von Wiegand's Sign of Keeping Still. He called it Untitled, which means he didn't give it a name, so you get to decide what you see.",

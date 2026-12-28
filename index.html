@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-23d";
+  window.APP_VERSION = "2026-12-28a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-23d"></script>
+<script src="works.js?v=2026-12-28a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -125,9 +125,22 @@
   /* the find view fills exactly the space between the question and the controls, so a zoomed-in
      detail is never hidden behind them (and tall paintings fit) */
   #frameFind{width:min(100%,1100px);height:100%;display:block;background:#04080a;}
-  /* squiggling: a window no wider than it is tall, so a wide screen can't show (and fill) the blank space between towers */
-  #frameFind.sq-narrow{width:auto;aspect-ratio:1/1;max-width:100%;margin:0 auto;}
-  @media (max-height:500px){ #frameFind.sq-narrow{aspect-ratio:2/1;} }   /* a phone on its side: wider, showing the same slice bigger */
+  /* squiggling fills an upright phone from side to side. A wider screen gets a window shaped like a phone's, so the
+     same slice of the canvas slides past; a phone on its side, a wide one */
+  @media (min-width:600px){ #frameFind.sq-narrow{width:auto;aspect-ratio:3/4;max-width:100%;margin:0 auto;} }
+  @media (orientation:landscape) and (max-height:500px){
+    #frameFind.sq-narrow{width:auto;aspect-ratio:2/1;max-width:100%;margin:0 auto;}
+    /* at the end, the picture fills the left half and the words sit beside it */
+    #find.active.sq-end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);}
+    #find.sq-end .topbar{grid-column:1 / -1;}
+    #find.sq-end .q-bar{display:none;}
+    #find.sq-end .stage{grid-column:1;grid-row:2;}
+    #find.sq-end .find-bottom{grid-column:2;grid-row:2;overflow-y:auto;margin-top:14px;padding-top:0;}   /* clear of the Quit button */
+    #find.sq-end .feedback{display:none;}
+    #find.sq-end .caption p{font-size:1.02rem;line-height:1.4;margin-bottom:12px;}
+    #find.sq-end .caption-actions{position:sticky;bottom:0;flex-wrap:nowrap;padding-top:6px;background:var(--stage);}   /* always in reach, even when the words scroll */
+    #find.sq-end .caption-actions .btn{flex:1 1 0;min-width:0;max-width:170px;padding:0 8px;}
+  }
   #frameTune{width:min(100%,1100px);height:50vh;display:block;background:#04080a;margin:0 auto;}
   #osd,#osdLook,#osdTune{width:100%;height:100%;touch-action:none;}
   .tune-point{width:18px;height:18px;border-radius:50%;background:rgba(224,189,106,.95);
@@ -1190,7 +1203,7 @@
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
-    $("frameFind").classList.remove("sq-narrow");
+    $("frameFind").classList.remove("sq-narrow"); $("find").classList.remove("sq-end");
     clearTimeout(cnt.timer); cancelAnimationFrame(cnt.raf); cnt.flash = null; $("countPanel").classList.add("hidden");
     clearTimeout(nest.timer); cancelAnimationFrame(nest.raf); nest.hint = false; nest.cur = null; if(osd){ nestSprings(0.9); } $("simpleStatus").style.minHeight = "";
     sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
@@ -3872,19 +3885,19 @@
     th.anim = requestAnimationFrame(step);
   }
   /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
-     camera follows the artist's own layout (for Lewis, up and down each of his towers), so your squiggles grow into his shapes.
-     Going down a tower, most of what you drew going up is still in view, so the two sides tangle together; the blank
-     space between towers is never in view until you reach the bottom, so even a filled page comes out as towers. Now and
-     then a loop, or a shape walled in by several lines, fills with black, red or gold: mostly the small, pointy ones,
-     like his, and most stay bare. It's a surprise, not a reward, so nothing promises it. At the end the camera pulls back and the artist's painting slides
+     camera follows the artist's own layout, up the left side of each tower and down the right, then along
+     the bottom, so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
+     loop fills with red, gold or black. So does a shape that a plain line closes off with the lines already
+     there (a V, then a line across it). At the end the camera pulls back and the artist's painting slides
      in next to yours.
      The ink is calligraphic, like a broad pen: thin going one way and thick the other, fuller when you go
      slowly, with pointed ends and sharp corners where you zigzag. Lines are kept in painting pixels, so
      they ride along with the canvas, and a finger held still keeps drawing as the canvas slides under it.
-     cfg: {blank (the canvas with nothing on it), path:[[x, y], ...] (the route, fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
+     cfg: {blank (the canvas with nothing on it), towers:[[x0, y0, x1, y1], ...] and band:[x0, y0, x1, y1]
+     (fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
      slides, in screen pixels a second), ink:[thin, thick] (fractions of the width), real} */
-  var sq = { cfg:null, strokes:[], fills:[], bare:[], cur:null, dist:0, wait:0, last:0, raf:0, moving:false, compare:false,
-             split:0.5, slide:false, anim:0, blank:null, route:null, cam:null, timer:0, moves:0, said:"", sayTimer:0 };
+  var sq = { cfg:null, strokes:[], fills:[], cur:null, dist:0, wait:0, last:0, raf:0, moving:false, compare:false,
+             split:0.5, slide:false, anim:0, blank:null, route:null, cam:null, colors:0, timer:0, moves:0, said:"", sayTimer:0 };
   var SQ_INK = "#24170a", SQ_RED = "#d4521f", SQ_GOLD = ["#8d7838", "#cdb76d", "#a48f4c"], SQ_NIB = -0.7;
   function enterSquiggle(s){
     act.mode = "squiggle"; sq.cfg = s.squiggle;
@@ -3894,12 +3907,12 @@
   function resumeSquiggle(s){
     state.findPhase = "squiggle";
     cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
-    sq.strokes = []; sq.fills = []; sq.bare = []; sq.cur = null; sq.dist = 0; sq.wait = 1.6; sq.last = 0; sq.moves = 0; sq.said = ""; clearTimeout(sq.sayTimer);
+    sq.strokes = []; sq.fills = []; sq.cur = null; sq.dist = 0; sq.wait = 1.6; sq.last = 0; sq.colors = 0; sq.moves = 0; sq.said = ""; clearTimeout(sq.sayTimer);
     sq.compare = false; sq.slide = false; sq.moving = true; sq.route = null; sq.cam = null;
     $("findQ").textContent = s.find;
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     showActCanvas("squiggle");
-    $("frameFind").classList.add("no-map", "sq-narrow");
+    $("frameFind").classList.add("no-map", "sq-narrow"); $("find").classList.remove("sq-end");
     $("squigglePanel").classList.remove("hidden");
     $("sqBar").style.width = "0%";
     if(osd){
@@ -3913,37 +3926,30 @@
   function sqView(){ // how much of the painting is in view while the canvas slides: [width, height], as fractions
     var sz = osdImgSize(), c = osd.viewport.getContainerSize();
     var ar = sz.x / sz.y, fa = c.y / Math.max(1, c.x), vw = sq.cfg.zoom || 0.17, vh = vw * ar * fa;
-    if(sq.cfg.towers) return [vw, Math.min(0.7, vh)];   // never wider, or the space between the towers would show
-    if(vh < 0.18){ vh = 0.18; vw = vh / (ar * fa); }   // a wide screen shows a little more
+    if(vh < 0.26 && fa > 0.6){ vh = 0.26; vw = vh / (ar * fa); }   // a short canvas shows a little more (but not on a phone's side: that'd be half the painting)
     if(vh > 0.7){ vh = 0.7; vw = vh / (ar * fa); }
     return [Math.min(1, vw), Math.min(1, vh)];
   }
-  // the trip: along the route sketched for this painting, kept inside the canvas
+  // the trip: up the left side of each tower and down the right, then along the bottom
   function sqRoute(){
-    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1];
+    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1], pad = 0.02, pts = [];
     var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
     var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
-    if(sq.cfg.towers){ // up the left side of each tower, over the top, down the right side, and along the bottom to the next
-      var pts = [], off = (sq.cfg.sway || 0.025) / 2;
-      sq.cfg.towers.forEach(function(t){
-        var top = Y(t[1] + vh / 2), bot = Math.max(top, Y(t[2] - vh / 2)), xl = X(t[0] - off), xr = X(t[0] + off);
-        pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
-      });
-      return sqLegs(pts, vw, vh, 390);   // the same trip, in the same time, on any size of screen
-    }
-    // the route was sketched with a window ref tall; a taller window climbs less and still sees the same tops and bottoms
-    var ys = sq.cfg.path.map(function(p){ return p[1]; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    var d = sq.cfg.ref ? (vh - sq.cfg.ref) / 2 : 0, span = y1 - y0, k = span > 0 ? Math.max(0, span - 2 * d) / span : 1;
-    sqLegs(sq.cfg.path.map(function(p){ return [X(p[0]), Y(y0 + d + (p[1] - y0) * k)]; }), vw, vh, c.x);
-  }
-  function sqLegs(pts, vw, vh, across){
-    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), legs = [], total = 0;
+    sq.cfg.towers.forEach(function(t){
+      var mid = (t[0] + t[2]) / 2, off = Math.min((t[2] - t[0]) / 4, vw * 0.18), xl = X(mid - off), xr = X(mid + off);   // its left side, then its right side (kept close in, so towers stay apart)
+      var top = Y(t[1] - pad + vh / 2), bot = Y(Math.max(t[1] - pad + vh / 2, t[3] + pad - vh / 2));
+      pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
+    });
+    var b = sq.cfg.band, by = Y((b[1] + b[3]) / 2);
+    pts.push([X(b[2] + pad - vw / 2), by], [X(b[0] - pad + vw / 2), by]);
+    var legs = [], total = 0;
     for(var i = 1; i < pts.length; i++){
       var d = Math.hypot((pts[i][0] - pts[i-1][0]) * sz.x, (pts[i][1] - pts[i-1][1]) * sz.y);
       legs.push(d); total += d;
     }
-    // painting pixels a second that slide the canvas `pace` screen pixels a second
-    var speed = (sq.cfg.pace || 40) * vw * sz.x / Math.max(1, across);
+    // painting pixels a second that slide the canvas `pace` screen pixels a second on a phone; a bigger window slides
+    // faster, so the trip takes about as long as it does there
+    var speed = (sq.cfg.pace || 40) * vw * sz.x / Math.max(1, c.x < 500 ? c.x : 390);
     sq.route = { pts:pts, legs:legs, total:Math.max(1, total), speed:speed, vw:vw, vh:vh, key:c.x + "x" + c.y };
   }
   function sqAt(d){ // the camera's spot, d painting pixels along the trip
@@ -3966,12 +3972,9 @@
       var u0 = sq.dist / sq.route.total; sqRoute(); sq.dist = u0 * sq.route.total; sq.cam = sqAt(sq.dist); sqPlace();
     }
     if(sq.wait > 0){
-      sq.wait -= dt;
-      if(sq.wait <= 0){
-        $("findQ").textContent = "";   // off we go: the canvas takes the question's room too (the panel says what to do)
-        if(!sq.said){ $("squiggleStatus").textContent = "Squiggle along! Loops, zigzags, curls, anything goes."; }
-      }
+      sq.wait -= dt; if(sq.wait <= 0 && !sq.said){ $("squiggleStatus").textContent = "Squiggle along! Draw a loop to color it in."; }
     } else {
+      if(innerHeight < 620 && $("findQ").textContent){ $("findQ").textContent = ""; }   // a short screen: the canvas needs the question's room
       sq.dist += sq.route.speed * dt;
       // the camera eases after its target, so it turns the corners smoothly
       var t = sqAt(sq.dist), a = 1 - Math.exp(-dt / 0.45);
@@ -4169,106 +4172,94 @@
     if(KK.length > 6 && Math.hypot(k0.sx - k1.sx, k0.sy - k1.sy) < 30 && sqAreaS(KK) > 26 * 26){ sqFill(KK, c, true); return; }
     var S = c.spine.slice(c.loopFrom), a = S[0], b = S[S.length - 1], kc = sqCss();
     if(S.length > 6 && Math.hypot(a.x - b.x, a.y - b.y) * kc < 30){ sqFill(S, c); }
-    sqEnclosed(c);
+    if(!c.loops){ sqEnclosed(c); }
   }
-  // Shapes walled in by more than one line: a V, then a line across it, makes a triangle. Draw the ink near the
-  // new line onto a small grid, flood in from the edges, and whatever the flood can't reach is walled in. Each
-  // walled-in shape that touches the new line, and isn't colored yet, gets colored.
+  // Shapes closed off by more than one line: a V, then a line across it, makes a triangle. Draw the lines near the
+  // new one onto a small grid, first without it and then with it, and sort the open squares into areas both times.
+  // An area cut off from somewhere bigger is a shape the new line just closed. The one lying along the most of the
+  // line gets the color: one line, one color. (Not one that's too big to see whole, or colored already.)
   function sqEnclosed(c){
     var sz = osdImgSize(), S = c.spine; if(!sz || S.length < 2) return;
     var kc = sqCss(), v = sqView(), cell = 2 / kc;   // a grid square is about 2 screen pixels
-    var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
-    S.forEach(function(p){ bx0 = Math.min(bx0, p.x); by0 = Math.min(by0, p.y); bx1 = Math.max(bx1, p.x); by1 = Math.max(by1, p.y); });
-    var mx = v[0] * sz.x * 0.75, my = v[1] * sz.y * 0.75;   // look about a screen around the new line
-    var x0 = bx0 - mx, y0 = by0 - my, x1 = bx1 + mx, y1 = by1 + my;
-    var GW = Math.ceil((x1 - x0) / cell), GH = Math.ceil((y1 - y0) / cell);
-    if(GW * GH > 700000){ cell *= Math.sqrt(GW * GH / 700000); GW = Math.ceil((x1 - x0) / cell); GH = Math.ceil((y1 - y0) / cell); }
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    S.forEach(function(p){ x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    var maxW = v[0] * sz.x * 0.6, maxH = v[1] * sz.y * 0.6;   // bigger than this, you can't see the whole shape
+    x0 -= maxW; y0 -= maxH; x1 += maxW; y1 += maxH;
+    cell *= Math.max(1, Math.sqrt((x1 - x0) * (y1 - y0) / (cell * cell) / 500000));
+    var GW = Math.ceil((x1 - x0) / cell), GH = Math.ceil((y1 - y0) / cell), N = GW * GH, i;
     if(GW < 4 || GH < 4) return;
     var cv = document.createElement("canvas"); cv.width = GW; cv.height = GH;
-    var g = cv.getContext("2d"), lw = Math.max(sqThin(), cell * 2);
-    g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
-    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000";
+    var g = cv.getContext("2d", { willReadFrequently:true }), lw = Math.max(sqThin(), cell * 2);
     var near = function(o){ return !(o.x1 < x0 || o.x0 > x1 || o.y1 < y0 || o.y0 > y1); };
-    var line = function(st, width){
-      var P = st.spine; if(P.length < 2) return;
-      if(!st.chunks.some(near)) return;
-      g.lineWidth = width; g.beginPath(); g.moveTo(P[0].x, P[0].y);
+    var squares = function(paint){ // the grid squares this covers
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
+      g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = lw; paint();
+      var d = g.getImageData(0, 0, GW, GH).data, on = new Uint8Array(N);
+      for(var i = 0, j = 3; i < N; i++, j += 4){ if(d[j] > 60){ on[i] = 1; } }
+      return on;
+    };
+    var line = function(st){
+      var P = st.spine; if(st.dot || P.length < 2 || !st.chunks.some(near)) return;
+      g.beginPath(); g.moveTo(P[0].x, P[0].y);
       for(var i = 1; i < P.length; i++){ g.lineTo(P[i].x, P[i].y); }
       g.stroke();
     };
-    sq.strokes.forEach(function(st){ if(!st.dot){ line(st, lw); } });
-    var ink = g.getImageData(0, 0, GW, GH).data;
-    // the new line on its own, a little wider, to tell which shapes touch it
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
-    line(c, lw + cell * 3);
-    var mine = g.getImageData(0, 0, GW, GH).data;
-    // the shapes already colored
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
-    g.fillStyle = "#000"; sq.fills.forEach(function(f){ if(near(f)){ g.fill(f.path); } });
-    var done = g.getImageData(0, 0, GW, GH).data;
-    var N = GW * GH, lab = new Int32Array(N), Q = new Int32Array(N);   // 0 = open, -1 = ink, -2 = outside, k > 0 = shape k
-    for(var i = 0; i < N; i++){ if(ink[i * 4 + 3] > 60){ lab[i] = -1; } }
-    var flood = function(start, mark){
-      var h = 0, t = 0, n = 0; Q[t++] = start; lab[start] = mark;
-      while(h < t){
-        var q = Q[h++], x = q % GW, y = (q - x) / GW; n++;
-        if(x > 0 && !lab[q - 1]){ lab[q - 1] = mark; Q[t++] = q - 1; }
-        if(x < GW - 1 && !lab[q + 1]){ lab[q + 1] = mark; Q[t++] = q + 1; }
-        if(y > 0 && !lab[q - GW]){ lab[q - GW] = mark; Q[t++] = q - GW; }
-        if(y < GH - 1 && !lab[q + GW]){ lab[q + GW] = mark; Q[t++] = q + GW; }
+    var ink = squares(function(){ sq.strokes.forEach(function(st){ if(st !== c){ line(st); } }); }), mine = squares(function(){ line(c); });
+    for(i = 0; i < N && !(ink[i] && mine[i]); i++){} if(i === N) return;   // it doesn't touch another line
+    var Q = new Int32Array(N);
+    var areas = function(keep){ // number the open areas between the lines; one that runs off the grid is outside: endless
+      var lab = new Int32Array(N), list = [null];
+      for(var j = 0; j < N; j++){
+        if(ink[j] || lab[j]) continue;
+        var k = list.length, h = 0, t = 1, ax0 = GW, ay0 = GH, ax1 = 0, ay1 = 0;
+        Q[0] = j; lab[j] = k;
+        while(h < t){
+          var q = Q[h++], y = (q / GW) | 0, x = q - y * GW;
+          if(x < ax0){ ax0 = x; } if(x > ax1){ ax1 = x; } if(y < ay0){ ay0 = y; } if(y > ay1){ ay1 = y; }
+          if(x > 0 && !ink[q - 1] && !lab[q - 1]){ lab[q - 1] = k; Q[t++] = q - 1; }
+          if(x < GW - 1 && !ink[q + 1] && !lab[q + 1]){ lab[q + 1] = k; Q[t++] = q + 1; }
+          if(y > 0 && !ink[q - GW] && !lab[q - GW]){ lab[q - GW] = k; Q[t++] = q - GW; }
+          if(y < GH - 1 && !ink[q + GW] && !lab[q + GW]){ lab[q + GW] = k; Q[t++] = q + GW; }
+        }
+        var open = ax0 === 0 || ay0 === 0 || ax1 === GW - 1 || ay1 === GH - 1;
+        list.push({ size:open ? Infinity : t, x0:ax0, y0:ay0, x1:ax1, y1:ay1, cells:keep && !open ? Q.slice(0, t) : null });
       }
-      return t;
+      return { lab:lab, list:list };
     };
-    for(var ex = 0; ex < GW; ex++){ if(!lab[ex]){ flood(ex, -2); } if(!lab[N - GW + ex]){ flood(N - GW + ex, -2); } }
-    for(var ey = 0; ey < GH; ey++){ if(!lab[ey * GW]){ flood(ey * GW, -2); } if(!lab[ey * GW + GW - 1]){ flood(ey * GW + GW - 1, -2); } }
-    var minCells = (12 / 2) * (12 / 2) * Math.pow(2 / kc / cell, 2), shapes = [], k = 0;
-    for(var j = 0; j < N; j++){
-      if(lab[j]) continue;
-      k++; var count = flood(j, k), touch = 0, colored = 0;
-      for(var m = 0; m < count; m++){ var q = Q[m]; if(mine[q * 4 + 3] > 60){ touch++; } if(done[q * 4 + 3] > 60){ colored++; } }
-      if(count >= minCells && touch > 0 && colored < count * 0.4){ shapes.push({ k:k, cells:Q.slice(0, count) }); }
-    }
-    var filled = 0;
-    shapes.sort(function(a, b){ return a.cells.length - b.cells.length; });
-    shapes.forEach(function(sh){
-      if(filled >= 2) return;   // one line never sets off a whole patch of color
-      var bx0 = GW, by0 = GH, bx1 = 0, by1 = 0, rim = 0;
-      sh.cells.forEach(function(q){
-        var x = q % GW, y = (q - x) / GW;
-        bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y);
-        if(lab[q - 1] !== sh.k || lab[q + 1] !== sh.k || lab[q - GW] !== sh.k || lab[q + GW] !== sh.k){ rim++; }
-      });
-      if(!sqLucky(c, sh.cells.length * cell * cell, rim * cell * 1.1, x0 + bx0 * cell, y0 + by0 * cell, x0 + (bx1 + 1) * cell, y0 + (by1 + 1) * cell)) return;
-      filled++;
-      // grow the shape a little so its edge tucks under the ink, then outline it row by row
-      var grow = Math.max(1, Math.round(lw / cell / 2 + 0.5)), inS = new Uint8Array(N), gx0 = GW, gy0 = GH, gx1 = 0, gy1 = 0;
-      for(var m = 0; m < sh.cells.length; m++){
-        var q = sh.cells[m], qx = q % GW, qy = (q - qx) / GW; inS[q] = 1;
-        gx0 = Math.min(gx0, qx); gx1 = Math.max(gx1, qx); gy0 = Math.min(gy0, qy); gy1 = Math.max(gy1, qy);
-      }
-      gx0 = Math.max(0, gx0 - grow); gy0 = Math.max(0, gy0 - grow); gx1 = Math.min(GW - 1, gx1 + grow); gy1 = Math.min(GH - 1, gy1 + grow);
-      var path = new Path2D(), fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9;
-      for(var y = gy0; y <= gy1; y++){
-        var run = -1;
-        for(var x = gx0; x <= gx1 + 1; x++){
-          var on = false;
-          if(x <= gx1){
-            for(var dy = -grow; dy <= grow && !on; dy++){
-              var yy = y + dy; if(yy < 0 || yy >= GH) continue;
-              for(var dx = -grow; dx <= grow; dx++){ var xx = x + dx; if(xx >= 0 && xx < GW && inS[yy * GW + xx] && dx * dx + dy * dy <= grow * grow + 1){ on = true; break; } }
-            }
-          }
-          if(on && run < 0){ run = x; }
-          else if(!on && run >= 0){
-            var px = x0 + run * cell, py = y0 + y * cell, pw = (x - run) * cell;
-            path.rect(px, py, pw, cell * 1.02);
-            fx0 = Math.min(fx0, px); fy0 = Math.min(fy0, py); fx1 = Math.max(fx1, px + pw); fy1 = Math.max(fy1, py + cell);
-            run = -1;
-          }
+    var before = areas(false);
+    for(i = 0; i < N; i++){ if(mine[i]){ ink[i] = 1; } }
+    var least = Math.pow(16 / kc / cell, 2), shapes = areas(true).list.filter(function(a){
+      return a && a.cells && a.size >= least && (a.x1 - a.x0) * cell < maxW && (a.y1 - a.y0) * cell < maxH
+        && a.size < before.list[before.lab[a.cells[0]]].size * 0.6;   // (otherwise it was there before the line came along)
+    });
+    if(!shapes.length) return;
+    var done = squares(function(){ sq.fills.forEach(function(f){ if(near(f)){ g.fill(f.path); } }); }), best = null, most = 0;
+    shapes.forEach(function(a){
+      var along = 0, colored = 0;
+      a.cells.forEach(function(q){ colored += done[q]; if(mine[q - 1] || mine[q + 1] || mine[q - GW] || mine[q + GW]){ along++; } });
+      if(along > most && colored < a.size * 0.4){ most = along; best = a; }
+    });
+    if(!best) return;
+    // grow the shape a little so its edge tucks under the ink, then outline it row by row
+    var grow = Math.max(1, Math.round(lw / cell / 2 + 0.5)), inS = new Uint8Array(N), path = new Path2D(), fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9;
+    best.cells.forEach(function(q){
+      var x = q % GW, y = (q - x) / GW;
+      for(var dy = -grow; dy <= grow; dy++){ for(var dx = -grow; dx <= grow; dx++){
+        if(x + dx >= 0 && x + dx < GW && y + dy >= 0 && y + dy < GH && dx * dx + dy * dy <= grow * grow + 1){ inS[q + dy * GW + dx] = 1; }
+      } }
+    });
+    for(var y = Math.max(0, best.y0 - grow); y <= Math.min(GH - 1, best.y1 + grow); y++){
+      for(var x = Math.max(0, best.x0 - grow), run = -1; x <= Math.min(GW, best.x1 + grow + 1); x++){
+        var on = x < GW && inS[y * GW + x];
+        if(on && run < 0){ run = x; }
+        else if(!on && run >= 0){
+          var px = x0 + run * cell, py = y0 + y * cell, pw = (x - run) * cell;
+          path.rect(px, py, pw, cell * 1.02); run = -1;
+          fx0 = Math.min(fx0, px); fy0 = Math.min(fy0, py); fx1 = Math.max(fx1, px + pw); fy1 = Math.max(fy1, py + cell);
         }
       }
-      sqAddFill(path, c, fx0, fy0, fx1, fy1);
-    });
+    }
+    sqAddFill(path, c, fx0, fy0, fx1, fy1);
   }
   // --- loops and their colors ---
   function sqHit(a, b, c, d){ // where segments ab and cd cross, or null
@@ -4307,29 +4298,14 @@
       var t = ((p.sx - a.sx) * s2 - (p.sy - a.sy) * s1) / den, u = ((p.sx - a.sx) * r2 - (p.sy - a.sy) * r1) / den;
       if(!(t > 0 && t <= 1 && u >= 0 && u <= 1)) continue;
       var loop = K.slice(i + 1, n - 1);
-      if(loop.length < 3 || sqAreaS(loop) < 14 * 14) return;   // too small: just a little knot
+      if(loop.length < 3 || sqAreaS(loop) < 26 * 26) return;   // too small: just a little knot
       var poly = [{ x:p.x + (q.x - p.x) * u, y:p.y + (q.y - p.y) * u }].concat(loop, [{ x:a.x + (b.x - a.x) * t, y:a.y + (b.y - a.y) * t }]);
       if(sqFill(poly, c, true)){ c.kLoopFrom = n - 2; c.waitKnot = n - 1; }
       return;
     }
   }
-  // Does this shape get color? Most don't. Small ones and pointy ones have the best chance, big ones hardly any, the way
-  // Lewis colored slivers and wedges and left the rest bare. A shape left bare stays bare (unless a new line cuts it up).
-  function sqLucky(c, area, rim, x0, y0, x1, y1){
-    var again = sq.bare.some(function(b){
-      var w = Math.min(x1, b.x1) - Math.max(x0, b.x0), h = Math.min(y1, b.y1) - Math.max(y0, b.y0);
-      if(w <= 0 || h <= 0) return false;
-      return w * h > 0.6 * ((x1 - x0) * (y1 - y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - w * h);
-    });
-    if(again) return false;
-    var size = Math.sqrt(area) / osdImgSize().x, round = Math.min(1, 4 * Math.PI * area / Math.max(1e-6, rim * rim));
-    var p = (size < 0.014 ? 0.5 : size < 0.024 ? 0.3 : size < 0.035 ? 0.12 : 0.03) * (round < 0.5 ? 1.3 : 0.8);
-    if(Math.random() < p) return true;
-    sq.bare.push({ x0:x0, y0:y0, x1:x1, y1:y1, stroke:c.n });
-    return false;
-  }
-  function sqFill(poly, c, sized){ // true = this loop is dealt with (colored or left bare)
-    var kc = sqCss(), min = 14 / kc;
+  function sqFill(poly, c, sized){
+    var kc = sqCss(), min = 26 / kc;
     if(poly.length < 4 || (!sized && sqArea(poly) < min * min)) return false;
     var path = new Path2D(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     poly.forEach(function(p, i){
@@ -4337,16 +4313,14 @@
       x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
     });
     path.closePath();
-    var rim = 0; poly.forEach(function(p, i){ var q = poly[(i + 1) % poly.length]; rim += Math.hypot(q.x - p.x, q.y - p.y); });
-    if(sqLucky(c, sqArea(poly), rim, x0, y0, x1, y1)){ sqAddFill(path, c, x0, y0, x1, y1); }
+    sqAddFill(path, c, x0, y0, x1, y1);
     return true;
   }
   function sqAddFill(path, c, x0, y0, x1, y1){
-    var roll = Math.random(), kind = roll < 0.5 ? 2 : roll < 0.83 ? 0 : 1;   // mostly black, then red, and a little gold
+    var kind = sq.colors % 3;
     sq.fills.push({ path:path, gold:kind === 1, style:kind === 0 ? SQ_RED : SQ_INK, seed:Math.random() * 6.3, born:performance.now(), stroke:c.n, x0:x0, y0:y0, x1:x1, y1:y1 });
-    c.loops++; c.lastKind = ["red", "gold", "black"][kind];
+    sq.colors++; c.loops++; c.lastKind = ["red", "gold", "black"][kind];
     try{ if(navigator.vibrate){ navigator.vibrate(12); } }catch(_){}
-    return true;
   }
   // --- the finger ---
   function squiggleDown(e){
@@ -4386,7 +4360,7 @@
     if(sq.cur) return;
     var st = sq.strokes.pop(); if(!st) return;
     sq.fills = sq.fills.filter(function(f){ return f.stroke !== st.n; });
-    sq.bare = sq.bare.filter(function(b){ return b.stroke !== st.n; });
+    sq.colors = sq.fills.length;
     sqButtons(); redrawActivity();
   }
   function sqSlide(e){
@@ -4433,7 +4407,7 @@
     sq.moving = false; cancelAnimationFrame(sq.raf); clearTimeout(sq.sayTimer);
     if(sq.cur){ sqEnd(sq.cur); sq.cur = null; }
     state.findPhase = "revealed";
-    $("squigglePanel").classList.add("hidden"); $("frameFind").classList.remove("sq-narrow");
+    $("squigglePanel").classList.add("hidden"); $("frameFind").classList.remove("sq-narrow"); $("find").classList.add("sq-end");
     $("findQ").textContent = "";
     if(osd){ fitToStop({ box:{ x:0, y:0, w:1, h:1 } }); }   // pull back to see the whole thing
     sq.timer = setTimeout(function(){
