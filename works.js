@@ -1371,7 +1371,7 @@ window.WORKS = [
     card:"The hero of a famous poem, carved from smooth white stone.",
     subtitle:"A quiet face, soft feathers and fur, and all of it is stone.",
     alt:"Hiawatha by Edmonia Lewis: the head and shoulders of a young Native American man carved in white marble, with feathers in his long hair, a necklace of pointed beads, and a robe with a furry edge over one shoulder, looking calmly down and to the side",
-    meet:"Edmonia Lewis's mother was Ojibwe (say oh-JIB-way) and her father was Black. As a little girl she was called Wildfire. She moved to Rome, in Italy, to carve marble, and she became famous around the world. Many sculptors there paid helpers to do the carving, but she did most of it herself.",
+    meet:"Edmonia Lewis's mother was Ojibwe (say oh-JIB-way) and her father was Black. As a little girl she was called Wildfire. She moved to Rome, in Italy, to carve marble, and she became famous around the world. Many sculptors there paid helpers to do the carving. At first she did her own, and later she had helpers too.",
     intro:"You've sat quietly with him. Now let's look closer.",
     src:"images/hiawatha.jpg", tiles:"images/hiawatha-large.jpg", thumbPos:"50% 6%",
     prompts:[
