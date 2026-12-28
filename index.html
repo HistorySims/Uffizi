@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-28a";
+  window.APP_VERSION = "2026-12-28b";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,7 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-28a"></script>
+<script src="works.js?v=2026-12-28b"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -695,6 +695,7 @@
     $("startTitle").textContent = painting.title;
     $("startSubtitle").textContent = painting.subtitle;
     setFindIntro(!!painting.meet);
+    $("tuneLink").classList.toggle("hidden", !painting.stops.length);   // no clues yet, no spots to tune
     document.title = "Looking at " + painting.title;
     renderDoneCopy();
     applySrc(painting.src);
@@ -776,7 +777,7 @@
     ia.alt = pairSt.wa.alt; ib.alt = pairSt.wb.alt;
     var bs = $("pairChoices").children; bs[0].textContent = p.names[0]; bs[1].textContent = p.names[1];
     document.title = p.title;
-    show("pair"); pairAsk(0);
+    show("pair"); if(p.questions.length){ pairAsk(0); } else { pairEnd(); }
   }
   function fitPair(){ // show the chosen part of each work as large as its cell allows
     var p = pairSt.p; if(!p) return;
@@ -847,10 +848,16 @@
     var p = pairSt.p;
     if(pairSt.i + 1 < p.questions.length){ pairAsk(pairSt.i + 1); return; }
     if(pairSt.i >= p.questions.length){ if(state.demo){ show("demo"); } else { showGallery(); } return; }
-    pairSt.i = p.questions.length; pairMark(null); // the ending: both works whole, and something to carry to the museum
+    pairEnd();
+  }
+  function pairEnd(){ // the ending: both works whole, and something to carry to the museum
+    var p = pairSt.p, none = !p.questions.length;   // a pair still being built: its questions aren't written yet
+    pairSt.i = p.questions.length; pairMark(null);
     $("pairProgress").textContent = "Which one?";
-    $("pairQ").textContent = p.end.title; $("pairNote").textContent = p.end.body;
-    $("pairChoices").classList.add("hidden"); $("pairAgain").classList.remove("hidden"); $("pairNext").textContent = "All done";
+    $("pairQ").textContent = none ? "Look back and forth" : p.end.title;
+    $("pairNote").textContent = none ? "What's the same? What's different? The questions for these two aren't ready yet." : p.end.body;
+    $("pairChoices").classList.add("hidden"); $("pairAgain").classList.toggle("hidden", none);
+    $("pairNext").classList.remove("hidden"); $("pairNext").textContent = "All done";
     requestAnimationFrame(fitPair);
   }
   $("pairA").addEventListener("click", function(){ pairPick("a"); });
@@ -5912,6 +5919,7 @@
     var list = $("demoList"); list.innerHTML = "";
     MUSEUMS.forEach(function(m){
       worksIn(m).forEach(function(painting){
+        if(!painting.stops.length) return;   // its clues aren't written yet
         var box = document.createElement("div"); box.className = "demo-work";
         var h = document.createElement("h2"); h.textContent = painting.title + " · " + m.name; box.appendChild(h);
         var add = function(label, i, primary){

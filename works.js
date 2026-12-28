@@ -18,6 +18,13 @@ window.MUSEUMS = [
     card:"American Stories from Sargent to O'Keeffe: bold portraits, an arch in Rome, a square in Paris, a mountain lake, a giant flower, and paintings made of nothing but color and line.",
     intro:"A special exhibit of American art, on loan from the Newark Museum of Art. It's at the Bruce until October 10, 2027.",
     cover:"images/mrs-charles-thursby.jpg", coverPos:"50% 26%"
+  },
+  {
+    // eight works in four pairs: each compare (in PAIRS) comes right after its two works
+    id:"met", name:"The Met: The\u00a0American\u00a0Wing", city:"New York",
+    card:"A general in an icy boat, a circle of sharks, a snowy mountain, a bucking horse, and a little girl in a pink hat.",
+    intro:"American art from more than a hundred years ago. The works come in pairs: look at two, then compare them side by side.",
+    cover:"images/washington-crossing.jpg", coverPos:"42% 50%"
   }
 ];
 
@@ -1268,6 +1275,151 @@ window.WORKS = [
       "In the 1940s he painted people you could recognize: musicians, neighbors, families in Harlem. Then he let the people melt into lines and color. He showed in New York with painters like Jackson Pollock and Mark Rothko, but for a long time museums paid much less attention to him, because he was Black. Today his paintings hang in museums all over the country.",
       "At the Bruce, stand far back and find the five towers. Then walk up close until it's all lines, and back again: like a jazz tune, from the melody out into the solos and home."
     ]
+  },
+  {
+    id:"washington", museum:"met", title:"Washington Crossing the Delaware", artist:"Emanuel Leutze",
+    card:"A crowded little boat, a river full of ice, and a general who won't sit down.",
+    subtitle:"An icy river, a crowded boat, and a very big plan.",
+    alt:"Washington Crossing the Delaware by Emanuel Leutze: George Washington stands near the front of a crowded rowboat while his men row and push through chunks of ice, with an American flag behind him, and more boats full of soldiers and horses in the distance under a glowing sky",
+    meet:"Emanuel Leutze was born in Germany and grew up in Philadelphia. As a grown-up he went back to Germany, and he painted this there, an ocean away from the real Delaware River. He asked American visitors to pose as Washington and his men.",
+    intro:"You've felt the cold. Now let's see who's in this boat.",
+    src:"images/washington-crossing.jpg", tiles:"images/washington-crossing-large.jpg", thumbPos:"42% 50%",
+    prompts:[
+      "Just look. It's Christmas night, about 250 years ago, and the river is full of ice.",
+      "Listen with your eyes. What sounds would you hear in this boat?",
+      "Look at the people, one at a time. What is each one doing?",
+      "Which way is the boat going? What do you think they'll find on the other side?",
+      "If you were in this boat, what job would you want? How would you feel?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"gulfstream", museum:"met", title:"The Gulf Stream", artist:"Winslow Homer",
+    card:"One man, one broken boat, and sharks all around.",
+    subtitle:"A small boat on a very big sea.",
+    alt:"The Gulf Stream by Winslow Homer: a Black sailor leans back on the deck of a small boat with a broken mast, looking off to the side, while sharks circle in dark blue waves, a twisting waterspout rises on the horizon, and a ship sails far away in the mist",
+    meet:"Winslow Homer started out drawing pictures for magazines. Later he lived beside the ocean in Maine and painted the sea in all kinds of weather. He knew this part of the ocean, too. \"I have crossed the Gulf Stream ten times,\" he wrote, \"and I should know something about it.\"",
+    intro:"You've been out on the waves for a while. Now let's look closer.",
+    src:"images/gulf-stream.jpg", tiles:"images/gulf-stream-large.jpg",
+    prompts:[
+      "Just look. One small boat, and a very big sea.",
+      "Let your eyes ride up and down the waves. How does your tummy feel?",
+      "Look at the boat. What do you think happened to it?",
+      "Look at the man. Where is he looking? What might he be thinking about?",
+      "Look far away, all along the edge of the sea. What do you see? What do you think happens next?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"oxbow", museum:"met", title:"The Oxbow", artist:"Thomas Cole",
+    card:"A storm on one side, sunshine on the other, and a river that almost makes a loop.",
+    subtitle:"The view from a mountaintop, just after a thunderstorm.",
+    alt:"View from Mount Holyoke, Northampton, Massachusetts, after a Thunderstorm, known as The Oxbow, by Thomas Cole: from a wild, rocky hill with a broken tree and dark storm clouds on the left, we look down on a sunny valley of farm fields on the right, where a wide river curves around in a big loop",
+    meet:"Thomas Cole was born in England and came to America with his family when he was seventeen. He mostly taught himself to paint. He hiked through the mountains with his sketching things under his arm, then turned his sketches into big paintings back in his studio.",
+    intro:"You've enjoyed the view. Now let's go exploring on the mountain.",
+    src:"images/oxbow.jpg", tiles:"images/oxbow-large.jpg",
+    prompts:[
+      "Just look. You're standing on top of a mountain, and a storm has just gone by.",
+      "Look at the left side, then the right side. How are they different?",
+      "Follow the river with your eyes, all the way around the bend.",
+      "Where is the storm now? Can you find the rain?",
+      "Where would you rather be: up here in the wild woods, or down there by the farms? Why?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"andes", museum:"met", title:"Heart of the Andes", artist:"Frederic Edwin Church",
+    card:"A snowy mountain, a rushing waterfall, and every single leaf.",
+    subtitle:"A whole world in one painting, from warm forest to cold snow.",
+    alt:"Heart of the Andes by Frederic Edwin Church: a wide view in South America, with a snow-covered mountain far away on the left, brown hills, a green valley with a tiny village, a waterfall spilling into a pool, and trees, vines and flowers painted in tiny detail close up",
+    meet:"When Frederic Church was eighteen, he went to live and learn with Thomas Cole, who painted The Oxbow. Later he went to South America twice to sketch its mountains and plants. When he showed this painting in New York, thousands of people bought tickets and looked at it through opera glasses, like little binoculars.",
+    intro:"You've seen the whole view. Now let's look the way those visitors did: up close.",
+    src:"images/heart-of-the-andes.jpg", tiles:"images/heart-of-the-andes-large.jpg",
+    prompts:[
+      "Just look. The real painting is ten feet wide, so pretend it fills a whole wall.",
+      "Pretend your eyes are walking. Start on the path at the bottom, and see how far you can go.",
+      "Find the coldest spot in the painting. Now find the warmest.",
+      "Pick one plant and look at its leaves. Then find a plant that's completely different.",
+      "If you sat down by the waterfall, what would you hear? What would you smell?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"broncho", museum:"met", title:"The Broncho Buster", artist:"Frederic Remington", kind:"sculpture",
+    card:"A wild horse, a cowboy, and one very bumpy ride.",
+    subtitle:"Heavy metal that looks like it's about to leap away.",
+    alt:"The Broncho Buster by Frederic Remington: a dark bronze sculpture of a cowboy hanging on to a horse that is rearing up on its back legs, one of his arms flung out behind him and a rein dangling to the ground",
+    meet:"Frederic Remington grew up in northern New York and became famous for his magazine pictures of cowboys, horses and soldiers. Then a sculptor encouraged him to try making a sculpture, and this cowboy was his very first one! Near the end of his life he made it again, bigger. That's the one you see here.",
+    intro:"You've held on tight. Now let's look closer.",
+    src:"images/broncho-buster.jpg", tiles:"images/broncho-buster-large.jpg", thumbPos:"50% 18%",
+    prompts:[
+      "Just look. A cowboy, and a horse that doesn't want anybody on its back.",
+      "Start at the tip of the tail and follow the horse with your eyes, all the way to its nose.",
+      "Which parts of the horse are touching the ground?",
+      "Look at the cowboy. What is he holding on to?",
+      "Nothing here is really moving. So why does it feel like it is? What happens next?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"hiawatha", museum:"met", title:"Hiawatha", artist:"Edmonia Lewis", kind:"sculpture",
+    card:"The hero of a famous poem, carved from smooth white stone.",
+    subtitle:"A quiet face, soft feathers and fur, and all of it is stone.",
+    alt:"Hiawatha by Edmonia Lewis: the head and shoulders of a young Native American man carved in white marble, with feathers in his long hair, a necklace of pointed beads, and a robe with a furry edge over one shoulder, looking calmly down and to the side",
+    meet:"Edmonia Lewis's mother was Ojibwe (say oh-JIB-way) and her father was Black. As a little girl she was called Wildfire. She moved to Rome, in Italy, to carve marble, and she became famous around the world. Many sculptors there paid helpers to do the carving, but she did most of it herself.",
+    intro:"You've sat quietly with him. Now let's look closer.",
+    src:"images/hiawatha.jpg", tiles:"images/hiawatha-large.jpg", thumbPos:"50% 6%",
+    prompts:[
+      "Just look. Try to keep as still as he is.",
+      "Look at his face. What kind of thoughts do you think he's having?",
+      "All of this is hard stone. Can you find a part that looks soft?",
+      "What is he wearing? Look at his hair, his neck and his shoulder.",
+      "If he could talk, what do you think his voice would sound like?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"madamex", museum:"met", title:"Madame X", artist:"John Singer Sargent",
+    card:"A long black dress, a turned head, and a portrait that got everyone talking.",
+    subtitle:"She is looking at something. But not at you.",
+    alt:"Madame X by John Singer Sargent: a pale woman in a long black dress with sparkling straps stands with her face turned to the side, one hand leaning on a small round table and the other holding a closed fan, in front of a plain brown background",
+    meet:"John Singer Sargent was an American who grew up traveling all over Europe with his family. He was still in his twenties when he showed this portrait in Paris, and people made fun of it. He kept it in his own studio for years. When he finally sold it to the Met, he wrote, \"I suppose it is the best thing I have done.\"",
+    intro:"You've met Madame X. Now let's look closely, from her head to the hem of her dress.",
+    src:"images/madame-x.jpg", tiles:"images/madame-x-large.jpg", thumbPos:"50% 11%",
+    prompts:[
+      "Just look. She isn't looking at you. What do you think she's looking at?",
+      "Follow the edge of her with your eyes, from her nose all the way down to the floor.",
+      "Try standing just like her: lean one hand on a table, and turn your head to the side. Is it easy?",
+      "What else is in the room? Why do you think the painter left it so empty?",
+      "If you could ask her one question, what would it be?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    // the Met has no free photo of this one: the picture is the public-domain copy at arthistoryproject.com
+    id:"ernesta", museum:"met", title:"Ernesta (Child with Nurse)", artist:"Cecilia Beaux",
+    card:"A two-year-old in a pink hat, holding on to a grown-up we can't quite see.",
+    subtitle:"A little girl, a big white dress, and a hand to hold.",
+    alt:"Ernesta (Child with Nurse) by Cecilia Beaux: a little girl in a long white dress and a pink hat looks out at us, one arm stretched up to hold the hand of a grown-up in white whose head and shoulders are outside the picture",
+    meet:"Cecilia Beaux grew up in Philadelphia with her grandmother and her aunts. She became one of the best-known portrait painters in America, and the first woman to teach full-time at Philadelphia's famous art school. This little girl is her niece, Ernesta, who was two years old.",
+    intro:"You've said hello to Ernesta. Now let's look closer.",
+    src:"images/ernesta.jpg", tiles:"images/ernesta-large.jpg", thumbPos:"50% 22%",
+    prompts:[
+      "Just look. Say hello to Ernesta.",
+      "Look at her eyes. What do you think she's thinking?",
+      "Who is holding her hand? Why do you think the painter didn't show us her face?",
+      "Crouch down until you're as small as Ernesta. What do grown-ups look like from down there?",
+      "Look at all the white in this painting. What other colors can you find hiding in it?"
+    ],
+    stops:[],
+    done:[]
   }
 ];
 
@@ -1275,6 +1427,7 @@ window.WORKS = [
 // first plain looking (with right answers, and showing that "both" and "neither" are real answers),
 // then how each person presents herself, then open questions where any answer is fine.
 // view = the part of each work to show for a question (fractions of that work; whole work if left out).
+// A pair still being built can have questions:[] and no end: it shows the two works side by side and says more is coming.
 window.PAIRS = [
   {
     id:"thursby-thomas", museum:"bruce", a:"thursby", b:"thomas", names:["Sargent", "Thomas"],
@@ -1358,4 +1511,28 @@ window.PAIRS = [
     ],
     end:{title:"Two kinds of jazz", body:"There was no wrong answer to that last one. Von Wiegand and Lewis painted these in the very same year, with nothing but color and line, and they came out completely different. Hers fits together like a puzzle, around one still square. His runs free, like a jazz solo. Next time you hear music you love, try drawing it. Does it come out as blocks, or as squiggles?"}
   },
+  {
+    id:"leutze-homer", museum:"met", a:"washington", b:"gulfstream", names:["Leutze", "Homer"],
+    title:"Two boats", sub:"Leutze and Homer", cover:"images/pair-leutze-homer.jpg",
+    card:"A boat packed with people, and a boat with only one man. Which one...?",
+    questions:[]
+  },
+  {
+    id:"cole-church", museum:"met", a:"oxbow", b:"andes", names:["Cole", "Church"],
+    title:"Teacher and student", sub:"Cole and Church", cover:"images/pair-cole-church.jpg",
+    card:"Two enormous views, one by a teacher and one by his student. Which one...?",
+    questions:[]
+  },
+  {
+    id:"remington-lewis", museum:"met", a:"broncho", b:"hiawatha", names:["Remington", "Lewis"],
+    title:"Bronze and marble", sub:"Remington and Edmonia Lewis", cover:"images/pair-remington-lewis.jpg",
+    card:"One is dark and wild, one is white and still. Which one...?",
+    questions:[]
+  },
+  {
+    id:"sargent-beaux", museum:"met", a:"madamex", b:"ernesta", names:["Sargent", "Beaux"],
+    title:"Black dress, white dress", sub:"Sargent and Beaux", cover:"images/pair-sargent-beaux.jpg",
+    card:"One stands all alone, one has a hand to hold. Which one...?",
+    questions:[]
+  }
 ];
