@@ -30,6 +30,7 @@ window.MUSEUMS = [
 
 // Each work is one self-contained object. Add a new painting by appending a block here.
 // stops: cx/cy = point (0-1). box{x,y,w,h} = reveal+tap rectangle (0-1). Tune via the grown-ups tool.
+//   spot:{ask, see, compare, places, card, flat} = pick your spot: turn the 3D model (model3d) to the best place to stand.
 // Optional per stop: areas/exclude = exact tap region (tap anywhere inside areas, outside exclude), hint = custom hint wording.
 // Activity stops (instead of tap-to-find), zoomed to box:
 //   paint:{look, check, brushes, brush, colors, say, mirror?, wobble?} = paint along. (palette:{tubes} instead of colors:
@@ -1360,8 +1361,7 @@ window.WORKS = [
     model3d:{
       dir:"models/broncho/", other:"chicago.jpg",
       says:["It all started with one photo.", "A computer turned it into thousands of dots.", "But the photo doesn't show the back!", "So it borrowed the back from another one, in Chicago.", "Now you can walk all the way around it."],
-      labels:{ front:"Matches the Met's photo", far:"Mostly from the one in Chicago", guess:"Partly a guess", from:117, to:266 },
-      note:"A computer's version, not a museum scan. Some parts are guesses. Photos: The Metropolitan Museum of Art; The Art Institute of Chicago, George F. Harding Collection."
+      note:"A computer model to get you ready for the real one. Photos: The Metropolitan Museum of Art; The Art Institute of Chicago, George F. Harding Collection."
     },
     prompts:[
       "Just look. A cowboy, and a horse that doesn't want anybody on its back.",
@@ -1370,8 +1370,37 @@ window.WORKS = [
       "Look at the cowboy. What is he holding on to?",
       "Nothing here is really moving. So why does it feel like it is? What happens next?"
     ],
-    stops:[],
-    done:[]
+    // literal finds first, all on the Met's own photo; then the one with no wrong answer
+    stops:[
+      {find:"Can you find the horse's tail?", cx:0.18, cy:0.735, box:{x:0.04, y:0.62, w:0.29, h:0.2}, areas:[{poly:[[0.055,0.675],[0.12,0.695],[0.2,0.705],[0.225,0.635],[0.27,0.66],[0.295,0.735],[0.275,0.765],[0.25,0.785],[0.2,0.815],[0.165,0.785],[0.08,0.775],[0.065,0.72]]}],
+        title:"A flying tail", body:"There's no wind in a sculpture, but look at that tail go! It's made of hard metal, and Remington still made the hair whip around. What does it tell you about how the horse is moving?"},
+      {find:"Can you find the hand that's holding on?", cx:0.632, cy:0.215, box:{x:0.51, y:0.14, w:0.24, h:0.14}, areas:[{x:0.575, y:0.18, w:0.105, h:0.07}], hint:"near the horse's mane",
+        title:"Hang on!", body:"This hand has the reins and a rope. His other arm is flung way out behind him. Try it: one fist tight, one arm out. Which way does your body lean?"},
+      {find:"His foot slipped out of something. Can you find the empty stirrup?", cx:0.478, cy:0.43, box:{x:0.33, y:0.335, w:0.3, h:0.18}, areas:[{x:0.45, y:0.385, w:0.062, h:0.09}], hint:"below his knee, near the middle of the horse",
+        title:"Whoops", body:"A stirrup is a loop for a rider's foot. This one is empty, so it's swinging loose. What else is coming loose on this ride?"},
+      {find:"Can you find the two hooves holding everything up?", cx:0.49, cy:0.835, box:{x:0.3, y:0.755, w:0.38, h:0.15}, areas:[{poly:[[0.33,0.815],[0.385,0.815],[0.47,0.85],[0.46,0.88],[0.37,0.875]]},{poly:[[0.51,0.79],[0.56,0.79],[0.63,0.83],[0.61,0.86],[0.53,0.845]]}], hint:"at the bottom of the back legs",
+        title:"A balancing act", body:"The whole ride, horse and cowboy, balances on two back hooves! Bronze is strong enough for that. If these skinny legs were carved from marble, they'd probably snap."},
+      {find:"Can you find the loop of rope on the ground?", cx:0.46, cy:0.828, box:{x:0.31, y:0.765, w:0.3, h:0.12}, areas:[{x:0.415, y:0.795, w:0.105, h:0.06}], hint:"between the two back hooves",
+        title:"Follow the rope", body:"Start at the loop and follow the rope up with your finger. Where does it go? It's one long, skinny line of metal, running all the way up to his hand."},
+      {find:"There are words on this sculpture. Can you find them?", cx:0.49, cy:0.892, box:{x:0.27, y:0.855, w:0.46, h:0.06}, areas:[{x:0.28, y:0.868, w:0.44, h:0.045}], hint:"along the front edge of the base",
+        title:"It was a present", body:"They say who it was for: Jacob Ruppert, on November 9, 1910. It came from a group of New York beer makers, because he made beer too. A few years later he became an owner of the New York Yankees!"},
+      {find:"Pick your spot", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        spot:{
+          ask:["Walk around the ride. Where does it look the wildest?", "Now find where he looks most likely to fall off."],
+          see:["What can you see from here that you couldn't see from the front?", "What can you see from here that you couldn't see from the back?"],
+          compare:"Same horse, same second. Which one tells the story better?",
+          // where each turn of the model is in the room (the first is the front)
+          places:[[10, "on the side with the writing"], [100, "in front of the horse's nose"], [190, "on the side across from the writing"], [280, "behind the horse's tail"]],
+          card:"Is it still the best view? Then peek at the back of his hat. Our photo couldn't show it!",
+          flat:"At the Met, walk all the way around the ride. Where does it look the wildest? Where does he look most likely to fall off? Then peek at the back of his hat. Our photo couldn't show it!"
+        },
+        title:"Your spot at the Met", body:""}
+    ],
+    done:[
+      "Frederic Remington made his first Broncho Buster in 1895. It was a big hit. Near the end of his life he made it again, larger and wilder. The one at the Met is that bigger one, almost three feet tall.",
+      "Walk past a painting and it's still the same picture. Walk around a sculpture like this and every step gives you a new one. That's why you got to pick your own spot.",
+      "At the Met, go to the American Wing and find your spot. Then keep walking, slowly, all the way around. What did you see that a screen can't show you?"
+    ]
   },
   {
     id:"hiawatha", museum:"met", title:"Hiawatha", artist:"Edmonia Lewis", kind:"sculpture",

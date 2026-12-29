@@ -59,7 +59,7 @@ var SHADE_F = `in vec2 g; uniform sampler2D O; uniform vec4 B; uniform float k; 
 function make(host, cfg){
   var el = function(tag, cls){ var e = document.createElement(tag); e.className = cls; host.appendChild(e); return e; };
   host.textContent = "";
-  var light = el("div", "m3-light"), photo = el("img", "m3-photo"), cv = el("canvas", "m3-canvas"), card = el("img", "m3-card"), label = el("span", "m3-label"), front = el("button", "m3-front");
+  var light = el("div", "m3-light"), photo = el("img", "m3-photo"), cv = el("canvas", "m3-canvas"), card = el("img", "m3-card"), front = el("button", "m3-front");
   photo.alt = ""; card.alt = ""; front.type = "button"; front.textContent = "Back to the front";
   cv.setAttribute("role", "img"); cv.setAttribute("aria-label", cfg.alt || "A sculpture you can turn with a finger");
   var gl = null; try{ gl = cv.getContext("webgl2", { antialias:true, alpha:true, premultipliedAlpha:true }); }catch(_){}
@@ -190,9 +190,8 @@ function make(host, cfg){
       gl.uniform2f(u.edge, now.edge >= 1 ? 9 : now.edge, now.color >= 1 ? 9 : now.color); gl.uniform2fv(u.span, span);
       gl.drawElements(gl.TRIANGLES, M.t * 3, gl.UNSIGNED_SHORT, 0);
     }
-    var real = off() < 5 && Math.abs(tilt - M.el) < 4, h = (az % 360 + 360) % 360, L = cfg.labels, away = off() > 12 || zoom > 1.15;
-    label.textContent = real ? L.front : h > L.from && h < L.to ? L.far : L.guess;   // between these turns more than half of what shows is the other cast
-    label.classList.toggle("real", real); host.classList.toggle("m3-away", !story && away); front.tabIndex = !story && away ? 0 : -1;
+    var away = off() > 12 || zoom > 1.15;
+    host.classList.toggle("m3-away", !story && away); front.tabIndex = !story && away ? 0 : -1;
   }
 
   /* ---------- the opening: from the photo to the model ---------- */
@@ -266,6 +265,16 @@ function make(host, cfg){
     loaded:loaded, lost:false, onlost:null,
     // play the opening; say(text) shows each line, done() runs when the model is ready to be touched
     begin:function(say, done){ api.stop(); story = { t:0, line:0, say:say, done:done }; now = { photo:1, dots:0, edge:0, color:0, cam:0, rect:0, light:0, card:0 }; host.classList.add("m3-story"); size(); draw(); say(cfg.says[0]); last = performance.now(); raf = requestAnimationFrame(tick); addEventListener("keydown", key); },
+    // no opening: the model is ready to turn, from the front or wherever it was left
+    free:function(keep){ api.stop(); host.classList.remove("m3-story"); now = free; if(M && !keep){ az = M.home; tilt = M.el; zoom = 1; px = py = 0; } going = false; size(); dirty = true; last = performance.now(); raf = requestAnimationFrame(tick); addEventListener("keydown", key); },
+    snap:function(){ // a picture of the model just as it stands now, on its pale backdrop, trimmed to an upright shape
+      if(!ready) return ""; draw();
+      var w = Math.min(cv.width, cv.height * .9), h = Math.min(cv.height, w / .84), y = clamp(mid * sharp - h / 2, 0, cv.height - h), k = Math.min(1, 800 / h), c = document.createElement("canvas"), x = c.getContext("2d"), g;
+      c.width = Math.round(w * k); c.height = Math.round(h * k); g = x.createLinearGradient(0, 0, 0, c.height);
+      [[0, "#b9b9c3"], [.38, "#c3c3cb"], [.62, "#c9c9d0"], [.78, "#b7b7be"], [.9, "#a3a3aa"], [1, "#9c9ca3"]].forEach(function(s){ g.addColorStop(s[0], s[1]); });
+      x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); x.drawImage(cv, (cv.width - w) / 2, y, w, h, 0, 0, c.width, c.height);
+      return c.toDataURL("image/jpeg", .85);
+    },
     skip:function(){ if(story && ready) release(); },
     playing:function(){ return !!story; },
     stop:function(){ cancelAnimationFrame(raf); raf = 0; story = null; fingers.clear(); vel = 0; removeEventListener("keydown", key); },

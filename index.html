@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-29a";
+  window.APP_VERSION = "2026-12-29b";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-29a"></script>
-<script src="sculpture3d.js?v=2026-12-29a"></script>
+<script src="works.js?v=2026-12-29b"></script>
+<script src="sculpture3d.js?v=2026-12-29b"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -169,8 +169,10 @@
 
   /* a sculpture in 3D (work.model3d): the model fills the space, and the words get their own strip below it, off the pale backdrop */
   #model3d,#note3d{display:none;}
+  #frameFind #model3d{display:block;position:absolute;inset:0;z-index:4;}   /* borrowed by an activity */
   #looking.in3d #frameLook{display:none;}
-  #looking.in3d #model3d{display:block;position:relative;width:min(100%,1100px);height:100%;overflow:hidden;border-radius:2px;background:#04080a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  #looking.in3d #model3d{display:block;position:relative;width:min(100%,1100px);height:100%;}
+  #model3d{overflow:hidden;border-radius:2px;background:#04080a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
   #looking.in3d .stage::after{display:none;}
   #looking.in3d .prompt:not(.vv-active){position:static;flex:0 0 auto;min-height:92px;display:flex;align-items:center;justify-content:center;padding:8px 24px 2px;}
   #looking.in3d .prompt p{font-size:clamp(1.15rem,5vw,1.5rem);text-wrap:balance;text-shadow:none;}
@@ -182,10 +184,28 @@
   .m3-canvas{inset:0;width:100%;height:100%;touch-action:none;cursor:grab;}
   .m3-story .m3-canvas{pointer-events:none;}
   .m3-card{left:50%;top:50%;height:auto;border:7px solid #f7f3ea;border-radius:3px;box-shadow:0 18px 50px -12px rgba(0,0,0,.9);opacity:0;visibility:hidden;}
-  .m3-label{left:50%;bottom:9px;transform:translateX(-50%);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.82);color:#24242a;font-size:.72rem;font-weight:600;line-height:1;white-space:nowrap;pointer-events:none;transition:opacity .5s;}
-  .m3-label::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border:1.5px solid #55555e;border-radius:50%;}
-  .m3-label.real::before{background:#a8741a;border-color:#a8741a;}
-  .m3-story .m3-label{opacity:0;}
+  /* pick your spot: snapshots of the model */
+  .spot-layer{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px;background:#04080a;}
+  #find.spotting .q-bar{padding-top:14px;}
+  #find.spotting .q-bar p{text-wrap:balance;}
+  .spot-snap{flex:0 0 auto;display:block;padding:0;border:6px solid #f7f3ea;border-radius:3px;line-height:0;background:#f7f3ea;box-shadow:0 14px 40px -14px #000;min-width:0;max-height:100%;transform:rotate(-1.5deg);}
+  .spot-snap:nth-child(2){transform:rotate(1.5deg);}
+  .spot-snap img{display:block;max-width:100%;}
+  .has-motion .spot-snap{transition:border-color .2s,transform .25s,opacity .25s;}
+  .has-motion .spot-layer.one .spot-snap{animation:spotIn .35s ease-out;}
+  @keyframes spotIn{from{opacity:0;transform:scale(1.12);}}
+  .spot-snap.on{border-color:var(--gold-bright);transform:scale(1.03);}
+  .spot-snap.off{opacity:.55;}
+  .spot-card{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 24px;background:rgba(4,8,10,.96);text-align:center;}
+  .spot-card img{min-height:0;max-width:min(80%,420px);max-height:58vh;flex:0 1 auto;border:6px solid #f7f3ea;border-radius:3px;}
+  .spot-card h2{margin:0;font-family:var(--serif);font-size:1.5rem;color:var(--gold-bright);}
+  .spot-card p{margin:0;max-width:460px;font-family:var(--serif);font-size:1.12rem;line-height:1.4;}
+  @media (orientation:landscape) and (max-height:500px){
+    .spot-card{display:grid;grid-template-columns:auto minmax(0,380px);grid-template-rows:1fr auto auto 1fr;column-gap:26px;justify-content:center;text-align:left;}
+    .spot-card img{grid-row:1 / 5;max-height:calc(100vh - 40px);max-width:100%;align-self:center;} .spot-card h2{grid-row:2;grid-column:2;} .spot-card p{grid-row:3;grid-column:2;} .spot-card .btn{grid-row:4;grid-column:2;align-self:start;justify-self:start;}
+    #find.active.spotting{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr);}   /* the words sit beside the model */
+    #find.spotting .stage{grid-column:1;grid-row:1 / 4;} #find.spotting .topbar{grid-column:2;grid-row:1;} #find.spotting .q-bar:not(.vv-active){grid-column:2;grid-row:2;padding:6px 14px;} #find.spotting .find-bottom{grid-column:2;grid-row:3;overflow-y:auto;padding:6px 14px 10px;} #find.spotting .q-bar p{font-size:1.1rem;} #find.spotting .feedback{display:none;} #find.spotting .caption p{font-size:1.02rem;margin-bottom:10px;}
+  }
   .m3-front{right:10px;top:10px;min-height:44px;padding:0 15px;border-radius:999px;background:rgba(20,22,28,.78);color:var(--foam);font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;}
   .m3-away .m3-front{opacity:1;pointer-events:auto;}
   @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the words sit beside the model */
@@ -426,7 +446,9 @@
       <button class="btn btn-primary" id="beginBtn" disabled>Begin looking</button>
       <div class="status" id="status">Getting the painting ready…</div>
     </div>
+    <button class="link hidden" id="spotLink">Your spot at the museum</button>
     <div class="tune-entry"><button class="link" id="tuneLink">Grown-ups: tune the spots</button></div>
+    <div class="spot-card hidden" id="spotCard" role="dialog" aria-labelledby="spotCardTitle"><img alt="Your snapshot of the sculpture"><h2 id="spotCardTitle"></h2><p></p><button class="btn btn-ghost" id="spotCardClose">Close</button></div>
   </section>
 
   <!-- LOOKING -->
@@ -483,6 +505,7 @@
       <div class="frame" id="frameFind">
         <div id="osd"></div>
         <canvas class="paint-canvas hidden" id="actCanvas" tabindex="0" aria-label="Activity on the painting"></canvas>
+        <div class="spot-layer hidden" id="spotLayer"></div>
       </div>
     </div>
     <div class="find-bottom">
@@ -604,6 +627,13 @@
           <button class="btn btn-ghost" id="fillUndo" disabled>Undo</button>
           <button class="btn btn-ghost" id="fillCompare" aria-pressed="false">Compare</button>
           <button class="btn btn-primary" id="fillDone" disabled>I'm done</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="spotPanel">
+        <div class="light-status" id="spotStatus" aria-live="polite"></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="spotRedo">Pick again</button>
+          <button class="btn btn-primary" id="spotDone">This is my spot</button>
         </div>
       </div>
       <div class="paint-panel hidden" id="playPanel">
@@ -732,6 +762,7 @@
     renderDoneCopy();
     applySrc(painting.src);
     prepare3d(painting);
+    $("spotCard").classList.add("hidden"); $("spotLink").classList.toggle("hidden", !savedSpot());
     show("start");
   }
   function worksIn(museum){ return PAINTINGS.filter(function(p){ return p.museum === museum.id; }); }
@@ -1049,10 +1080,10 @@
     if(look3d.view && look3d.id === painting.id && !look3d.view.lost) return;
     drop3d();
     var m = painting.model3d; if(!m || !window.Sculpture3D) return;
-    var view = Sculpture3D.make($("model3d"), { dir:m.dir, photo:painting.src, other:m.other, says:m.says, labels:m.labels, alt:painting.alt, still:reduceMotion, v:window.APP_VERSION });
+    var view = Sculpture3D.make($("model3d"), { dir:m.dir, photo:painting.src, other:m.other, says:m.says, alt:painting.alt, still:reduceMotion, v:window.APP_VERSION });
     if(!view) return;
     look3d.view = view; look3d.id = painting.id; $("note3d").textContent = m.note;
-    var gone = function(){ if(look3d.view !== view) return; drop3d(); if(screens.looking.classList.contains("active")){ flatLook(); } };
+    var gone = function(){ if(look3d.view !== view) return; drop3d(); if(screens.looking.classList.contains("active")){ flatLook(); } else if(state.findPhase === "spot"){ spotFlat(); } };
     view.onlost = gone; view.loaded.catch(gone);
   }
   function drop3d(){ clearTimeout(look3d.wait); if(look3d.view){ look3d.view.close(); look3d.view = null; } }
@@ -1063,7 +1094,7 @@
   }
   function say3d(text){ var p = $("promptText"); p.classList.remove("show"); p.textContent = text; void p.offsetWidth; p.classList.add("show"); updateGuides(); }
   function open3d(){
-    var view = look3d.view;
+    var view = look3d.view; place3d($("looking").querySelector(".stage"));
     prog.style.strokeDashoffset = 0; $("timeText").textContent = fmt(state.durationSec);
     $("looking").classList.add("telling");
     clearTimeout(look3d.wait); var ready = false; view.loaded.then(function(){ ready = true; }, function(){});
@@ -1074,6 +1105,85 @@
       startTimer();
     });
   }
+  function place3d(parent){ if($("model3d").parentNode !== parent){ parent.appendChild($("model3d")); } }
+
+  /* ---------- pick your spot (s.spot): turn the model to the best place to stand, twice, and keep the better one for the trip ----------
+     s.spot = { ask:[first question, second question], see:[after the first snapshot, the same if it was taken from the front],
+                compare, places:[[turn, where that is]...], card (after "Stand <place>."), title, flat (without 3D) } */
+  var sp = { step:0, shots:[], pick:-1 };
+  function savedSpot(){ try{ return JSON.parse(localStorage.getItem("spot:" + currentPainting.id)); }catch(_){ return null; } }
+  function spotCfg(){ return STOPS[state.findIndex].spot; }
+  function enterSpot(s){
+    act.mode = "spot"; state.findPhase = "spot"; $("find").classList.add("spotting");
+    if(!look3d.view || look3d.view.lost){ prepare3d(currentPainting); }
+    var view = look3d.view; if(!view){ spotFlat(); return; }
+    place3d($("frameFind")); resumeSpot(s);
+    $("spotDone").disabled = true; view.loaded.then(function(){ if(look3d.view === view && state.findPhase === "spot"){ $("spotDone").disabled = false; } }, function(){});
+  }
+  function resumeSpot(){
+    state.findPhase = "spot"; sp.shots = []; sp.pick = -1;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden"); $("spotPanel").classList.remove("hidden");
+    look3d.view.free(false); spotStep(0);
+  }
+  function spotStep(n){ // 0: turn to the first spot, 1: look from there, 2: turn to the second, 3: compare the two
+    var cfg = spotCfg(), turning = n === 0 || n === 2; sp.step = n;
+    $("findQ").textContent = turning ? cfg.ask[n / 2] : n === 1 ? cfg.see[sp.shots[0].front ? 1 : 0] : cfg.compare;
+    $("spotStatus").textContent = turning ? (window.matchMedia("(pointer:coarse)").matches ? "Slide to turn. Pinch to get closer." : "Drag to turn. Scroll to get closer.") : n === 1 ? "" : "Tap the one you like.";
+    $("spotStatus").classList.toggle("hidden", n === 1);
+    $("spotRedo").classList.toggle("hidden", turning);
+    $("spotDone").textContent = turning ? "This is my spot" : n === 1 ? "Next" : "Take it to the museum";
+    $("spotDone").disabled = n === 3;
+    if(turning){ $("spotLayer").classList.add("hidden"); } else { spotShow(n === 1 ? [0] : [0, 1], n === 3); }
+    updateGuides();
+  }
+  function spotShow(list, choose){
+    var L = $("spotLayer"); L.innerHTML = ""; L.classList.toggle("one", list.length === 1); L.classList.remove("hidden");
+    list.forEach(function(i, k){
+      var b = document.createElement(choose ? "button" : "div"), im = document.createElement("img"); b.className = "spot-snap"; b.dataset.shot = i;
+      im.alt = "Your " + (i ? "second" : "first") + " spot: " + sp.shots[i].place; im.src = sp.shots[i].jpg; b.appendChild(im); L.appendChild(b);
+      if(choose){ b.type = "button"; b.setAttribute("aria-pressed", "false"); b.addEventListener("click", function(){ sp.pick = i; Array.prototype.forEach.call(L.children, function(x){ var on = x === b; x.classList.toggle("on", on); x.classList.toggle("off", !on); x.setAttribute("aria-pressed", on); }); $("spotDone").disabled = false; }); }
+    });
+    spotFit();
+  }
+  function spotFit(){ // as large as the space allows, one or two side by side
+    var L = $("spotLayer"); if(L.classList.contains("hidden") || !L.children.length) return;
+    var n = L.children.length, W = L.clientWidth - 28, H = L.clientHeight - 28, gap = 12 * (n - 1), wide = function(w, h){ return Math.min(w - 12, (h - 20) * 0.84); };
+    var stack = n > 1 && wide(W, (H - gap) / n) > wide((W - gap) / n, H), w = (stack ? W : (W - gap) / n) - 12, h = (stack ? (H - gap) / n : H) - 20;   // on an upright phone, one above the other shows them bigger
+    L.style.flexDirection = stack ? "column" : "row";
+    Array.prototype.forEach.call(L.querySelectorAll("img"), function(im){
+      var fit = function(){ var r = im.naturalWidth / im.naturalHeight; im.style.width = Math.max(40, Math.floor(Math.min(w, h * r))) + "px"; }; if(im.naturalWidth){ fit(); } else { im.onload = fit; }
+    });
+  }
+  window.addEventListener("resize", function(){ setTimeout(spotFit, 60); });
+  function spotTake(){
+    var a = look3d.view.at(), turn = (a.az % 360 + 360) % 360, away = function(t){ return Math.abs((turn - t + 540) % 360 - 180); };
+    var place = spotCfg().places.slice().sort(function(x, y){ return away(x[0]) - away(y[0]); })[0];
+    sp.shots.push({ jpg:look3d.view.snap(), place:place[1], front:away(spotCfg().places[0][0]) < 25 });
+  }
+  function spotNext(){
+    if(state.findPhase !== "spot" || !look3d.view) return;
+    if(sp.step === 0){ sp.shots = []; spotTake(); spotStep(1); }
+    else if(sp.step === 1){ spotStep(2); }
+    else if(sp.step === 2){ spotTake(); spotStep(3); }
+    else if(sp.pick >= 0){ finishSpot(); }
+  }
+  function finishSpot(){
+    var s = STOPS[state.findIndex], cfg = s.spot, shot = sp.shots[sp.pick], text = "Stand " + shot.place + ". " + cfg.card, kept = false;
+    state.findPhase = "revealed"; look3d.view.stop();
+    try{ localStorage.setItem("spot:" + currentPainting.id, JSON.stringify({ jpg:shot.jpg, title:s.title, text:text })); kept = true; }catch(_){}
+    $("spotPanel").classList.add("hidden");
+    showActivityCaption(s, ""); $("capTitle").textContent = s.title; $("capBody").textContent = text + (kept ? " (We saved this for your trip, on the first page for this sculpture.)" : "");
+    spotShow([sp.pick], false); setTimeout(spotFit, 60);
+  }
+  function spotFlat(){ // no 3D here: the same idea, saved for the museum
+    var s = STOPS[state.findIndex]; state.findPhase = "revealed"; $("spotPanel").classList.add("hidden"); $("spotLayer").classList.add("hidden");
+    showActivityCaption(s, ""); $("actAgainBtn").classList.add("hidden"); $("findQ").textContent = ""; $("capTitle").textContent = s.title; $("capBody").textContent = s.spot.flat;
+  }
+  function closeSpot(){ $("find").classList.remove("spotting"); $("spotPanel").classList.add("hidden"); $("spotLayer").classList.add("hidden"); $("spotLayer").innerHTML = ""; if(look3d.view){ look3d.view.stop(); } place3d($("looking").querySelector(".stage")); }
+  $("spotDone").addEventListener("click", spotNext);
+  $("spotRedo").addEventListener("click", function(){ if(sp.step === 1){ sp.shots = []; spotStep(0); } else { resumeSpot(); } });
+  $("spotLink").addEventListener("click", function(){ var k = savedSpot(); if(!k) return; $("spotCard").querySelector("img").src = k.jpg; $("spotCardTitle").textContent = k.title; $("spotCard").querySelector("p").textContent = k.text; $("spotCard").classList.remove("hidden"); $("spotCardClose").focus(); });
+  $("spotCardClose").addEventListener("click", function(){ $("spotCard").classList.add("hidden"); });
   function leave3d(){ clearTimeout(look3d.wait); $("looking").classList.remove("telling"); if(look3d.view){ look3d.view.stop(); } }
   function tickLook(){
     var el=(performance.now()-state.startT)/1000, dur=state.durationSec, rem=dur-el;
@@ -1238,7 +1348,7 @@
     $("showMeBtn").classList.add("hidden");
     setFeedback("", "");
     resetReveal();
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1256,6 +1366,7 @@
     if(s.through){ enterThrough(s); return; }
     if(s.nest){ enterNest(s); return; }
     if(s.count){ enterCount(s); return; }
+    if(s.spot){ enterSpot(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1279,6 +1390,7 @@
     sizeActCanvas();
   }
   function exitActivity(){
+    if(act.mode === "spot"){ closeSpot(); }
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
@@ -5966,14 +6078,14 @@
   $("sqDone").addEventListener("click", function(){ if(state.findPhase === "squiggle"){ finishSquiggle(); } });
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); } else if(s.spot){ resumeSpot(s); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;
