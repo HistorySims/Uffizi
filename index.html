@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-28c";
+  window.APP_VERSION = "2026-12-29a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-28c"></script>
+<script src="works.js?v=2026-12-29a"></script>
+<script src="sculpture3d.js?v=2026-12-29a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -165,6 +166,36 @@
     text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 40px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);}
   .has-motion .prompt p{transition:opacity .9s ease, transform .9s ease;}
   .prompt p.show{opacity:1;transform:translateY(0);}
+
+  /* a sculpture in 3D (work.model3d): the model fills the space, and the words get their own strip below it, off the pale backdrop */
+  #model3d,#note3d{display:none;}
+  #looking.in3d #frameLook{display:none;}
+  #looking.in3d #model3d{display:block;position:relative;width:min(100%,1100px);height:100%;overflow:hidden;border-radius:2px;background:#04080a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  #looking.in3d .stage::after{display:none;}
+  #looking.in3d .prompt:not(.vv-active){position:static;flex:0 0 auto;min-height:92px;display:flex;align-items:center;justify-content:center;padding:8px 24px 2px;}
+  #looking.in3d .prompt p{font-size:clamp(1.15rem,5vw,1.5rem);text-wrap:balance;text-shadow:none;}
+  .has-motion #looking.telling .prompt p{transition-duration:.3s;}   /* the opening's lines are quick */
+  #looking.in3d #note3d{display:block;flex:0 0 auto;margin:0;padding:2px 22px max(12px,env(safe-area-inset-bottom));text-align:center;font-size:.68rem;line-height:1.4;color:var(--foam-dim);}
+  #model3d > *{position:absolute;}
+  .m3-light{inset:0;opacity:0;background:linear-gradient(#b9b9c3 0,#c3c3cb 38%,#c9c9d0 62%,#b7b7be 78%,#a3a3aa 90%,#9c9ca3 100%);}
+  .m3-photo{left:0;top:0;transform-origin:0 0;max-width:none;}
+  .m3-canvas{inset:0;width:100%;height:100%;touch-action:none;cursor:grab;}
+  .m3-story .m3-canvas{pointer-events:none;}
+  .m3-card{left:50%;top:50%;height:auto;border:7px solid #f7f3ea;border-radius:3px;box-shadow:0 18px 50px -12px rgba(0,0,0,.9);opacity:0;visibility:hidden;}
+  .m3-label{left:50%;bottom:9px;transform:translateX(-50%);padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.82);color:#24242a;font-size:.72rem;font-weight:600;line-height:1;white-space:nowrap;pointer-events:none;transition:opacity .5s;}
+  .m3-label::before{content:"";display:inline-block;width:8px;height:8px;margin-right:7px;border:1.5px solid #55555e;border-radius:50%;}
+  .m3-label.real::before{background:#a8741a;border-color:#a8741a;}
+  .m3-story .m3-label{opacity:0;}
+  .m3-front{right:10px;top:10px;min-height:44px;padding:0 15px;border-radius:999px;background:rgba(20,22,28,.78);color:var(--foam);font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .m3-away .m3-front{opacity:1;pointer-events:auto;}
+  @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the words sit beside the model */
+    #looking.in3d.active{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr) auto;}
+    #looking.in3d .topbar{grid-column:2;grid-row:1;padding:58px 0 0;}
+    #looking.in3d .stage{grid-column:1;grid-row:1 / 4;}
+    #looking.in3d .prompt:not(.vv-active){grid-column:2;grid-row:2;min-height:0;padding:4px 16px;}
+    #looking.in3d .prompt p{font-size:1.15rem;}
+    #looking.in3d #note3d{grid-column:2;grid-row:3;padding:0 14px 8px;font-size:.62rem;}
+  }
 
   /* ---------- FIND ---------- */
   #find .topbar{justify-content:space-between;}
@@ -409,8 +440,9 @@
       <button class="quit" id="muteLook" aria-label="Mute music" style="display:none">♫</button>
       <button class="quit" id="quitLook">✕ Quit</button>
     </div>
-    <div class="stage"><div class="frame" id="frameLook"><div id="osdLook"></div></div></div>
+    <div class="stage"><div class="frame" id="frameLook"><div id="osdLook"></div></div><div id="model3d"></div></div>
     <div class="prompt vv-pin" data-vv-anchor="bottom"><p id="promptText"></p></div>
+    <p id="note3d"></p>
   </section>
 
   <!-- WHICH ONE? (two works side by side) -->
@@ -699,6 +731,7 @@
     document.title = "Looking at " + painting.title;
     renderDoneCopy();
     applySrc(painting.src);
+    prepare3d(painting);
     show("start");
   }
   function worksIn(museum){ return PAINTINGS.filter(function(p){ return p.museum === museum.id; }); }
@@ -902,6 +935,7 @@
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
     if(name !== "looking" && name !== "find"){ stopBgAudio(); }
+    if(name !== "looking"){ leave3d(); }
     if(name !== "find" && act.mode){ exitActivity(); }
   }
 
@@ -997,12 +1031,50 @@
   }
   function startLooking(){
     if(!state.imgReady) return;
+    prepare3d(currentPainting);
+    $("looking").classList.toggle("in3d", !!look3d.view);
     show("looking"); $("promptText").classList.remove("show"); $("promptText").textContent="";
-    requestAnimationFrame(osdLookLoad);
-    state.lastPrompt=-2; state.startT=performance.now();
-    cancelAnimationFrame(state.raf); tickLook();
+    cancelAnimationFrame(state.raf);
     startBgAudio();
+    if(look3d.view){ open3d(); return; }
+    requestAnimationFrame(osdLookLoad);
+    startTimer();
   }
+  function startTimer(){ state.lastPrompt=-2; state.startT=performance.now(); cancelAnimationFrame(state.raf); tickLook(); }
+
+  /* ---------- a sculpture in 3D (sculpture3d.js): the photo turns into a model, then the looking starts ----------
+     Its files start loading on the start screen. Without 3D, or if they don't arrive, looking uses the flat photo as usual. */
+  var look3d = { view:null, id:"", wait:0 };
+  function prepare3d(painting){
+    if(look3d.view && look3d.id === painting.id && !look3d.view.lost) return;
+    drop3d();
+    var m = painting.model3d; if(!m || !window.Sculpture3D) return;
+    var view = Sculpture3D.make($("model3d"), { dir:m.dir, photo:painting.src, other:m.other, says:m.says, labels:m.labels, alt:painting.alt, still:reduceMotion, v:window.APP_VERSION });
+    if(!view) return;
+    look3d.view = view; look3d.id = painting.id; $("note3d").textContent = m.note;
+    var gone = function(){ if(look3d.view !== view) return; drop3d(); if(screens.looking.classList.contains("active")){ flatLook(); } };
+    view.onlost = gone; view.loaded.catch(gone);
+  }
+  function drop3d(){ clearTimeout(look3d.wait); if(look3d.view){ look3d.view.close(); look3d.view = null; } }
+  function flatLook(){ // carry on with the flat photo (the timer keeps its place if it's already running)
+    var told = $("looking").classList.contains("telling");
+    $("looking").classList.remove("in3d", "telling"); requestAnimationFrame(osdLookLoad);
+    if(told){ $("promptText").classList.remove("show"); startTimer(); }
+  }
+  function say3d(text){ var p = $("promptText"); p.classList.remove("show"); p.textContent = text; void p.offsetWidth; p.classList.add("show"); updateGuides(); }
+  function open3d(){
+    var view = look3d.view;
+    prog.style.strokeDashoffset = 0; $("timeText").textContent = fmt(state.durationSec);
+    $("looking").classList.add("telling");
+    clearTimeout(look3d.wait); var ready = false; view.loaded.then(function(){ ready = true; }, function(){});
+    look3d.wait = setTimeout(function(){ if(!ready && look3d.view === view && view.playing()){ drop3d(); flatLook(); } }, 20000);   // a very slow connection
+    view.begin(say3d, function(){
+      $("looking").classList.remove("telling");
+      say3d(window.matchMedia("(pointer:coarse)").matches ? "Slide a finger to turn it. Pinch to get closer." : "Drag to turn it. Scroll to get closer.");
+      startTimer();
+    });
+  }
+  function leave3d(){ clearTimeout(look3d.wait); $("looking").classList.remove("telling"); if(look3d.view){ look3d.view.stop(); } }
   function tickLook(){
     var el=(performance.now()-state.startT)/1000, dur=state.durationSec, rem=dur-el;
     prog.style.strokeDashoffset=(C*Math.min(1,el/dur)).toFixed(2); $("timeText").textContent=fmt(rem);
@@ -5782,8 +5854,10 @@
   $("beginBtn").addEventListener("click", startLooking);
   $("galleryBack").addEventListener("click", function(){ document.title = "A Looking Game"; show("home"); });
   $("startBack").addEventListener("click", showGallery);
-  $("quitLook").addEventListener("click", function(){ cancelAnimationFrame(state.raf); stopBgAudio(); showGallery(); });
-  $("skipLook").addEventListener("click", function(){ cancelAnimationFrame(state.raf); $("promptText").classList.remove("show"); enterFind(); });
+  $("quitLook").addEventListener("click", function(){ cancelAnimationFrame(state.raf); stopBgAudio(); if(state.demo){ show("demo"); } else { showGallery(); } });
+  $("skipLook").addEventListener("click", function(){
+    if(look3d.view && look3d.view.playing()){ look3d.view.skip(); return; }   // the first Skip goes from the opening to the model
+    cancelAnimationFrame(state.raf); $("promptText").classList.remove("show"); enterFind(); });
   $("muteLook").addEventListener("click", toggleMute);
   $("muteFind").addEventListener("click", toggleMute);
   // After looking and before the first clue: meet the artist (work.meet), then "Let's go exploring".
@@ -5917,6 +5991,16 @@
   }
   function renderDemo(){
     var list = $("demoList"); list.innerHTML = "";
+    PAINTINGS.filter(function(w){ return w.model3d; }).forEach(function(w){
+      var box = document.createElement("div"); box.className = "demo-work";
+      var h = document.createElement("h2"); h.textContent = w.title + " · in 3D"; box.appendChild(h);
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-primary"; b.textContent = "Photo to 3D";
+      b.addEventListener("click", function(){
+        state.demo = true; currentMuseum = MUSEUMS.filter(function(m){ return m.id === w.museum; })[0] || currentMuseum;
+        selectPainting(w); startLooking();
+      });
+      box.appendChild(b); list.appendChild(box);
+    });
     MUSEUMS.forEach(function(m){
       worksIn(m).forEach(function(painting){
         if(!painting.stops.length) return;   // its clues aren't written yet

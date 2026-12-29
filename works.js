@@ -1356,6 +1356,13 @@ window.WORKS = [
     meet:"Frederic Remington grew up in northern New York and became famous for his magazine pictures of cowboys, horses and soldiers. Then a sculptor encouraged him to try making a sculpture, and this cowboy was his very first one! Near the end of his life he made it again, bigger. That's the one you see here.",
     intro:"You've held on tight. Now let's look closer.",
     src:"images/broncho-buster.jpg", tiles:"images/broncho-buster-large.jpg", thumbPos:"50% 18%",
+    // looking happens in 3D: the photo turns into a model you can walk around (sculpture3d.js)
+    model3d:{
+      dir:"models/broncho/", other:"chicago.jpg",
+      says:["It all started with one photo.", "A computer turned it into thousands of dots.", "But the photo doesn't show the back!", "So it borrowed the back from another one, in Chicago.", "Now you can walk all the way around it."],
+      labels:{ front:"Matches the Met's photo", far:"Mostly from the one in Chicago", guess:"Partly a guess", from:117, to:266 },
+      note:"A computer's version, not a museum scan. Some parts are guesses. Photos: The Metropolitan Museum of Art; The Art Institute of Chicago, George F. Harding Collection."
+    },
     prompts:[
       "Just look. A cowboy, and a horse that doesn't want anybody on its back.",
       "Start at the tip of the tail and follow the horse with your eyes, all the way to its nose.",
