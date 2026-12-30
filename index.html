@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30h";
+  window.APP_VERSION = "2026-12-30i";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30h"></script>
-<script src="sculpture3d.js?v=2026-12-30h"></script>
+<script src="works.js?v=2026-12-30i"></script>
+<script src="sculpture3d.js?v=2026-12-30i"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -159,6 +159,13 @@
   .frame{position:relative;display:inline-block;overflow:hidden;line-height:0;border-radius:2px;
     box-shadow:0 24px 70px -30px rgba(0,0,0,.95);}
   .frame.seeking{cursor:crosshair;}
+  /* a painting to explore (work.explore): big zoom buttons on the picture, and the minimap up in the sky, away from the small things to find */
+  .zoom-keys{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:8px;line-height:1;}
+  .zoom-keys button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:50%;background:rgba(20,22,28,.84);color:var(--foam);box-shadow:0 2px 12px rgba(0,0,0,.55);touch-action:manipulation;}
+  .zoom-keys svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
+  .zoom-keys button[disabled]{opacity:.4;cursor:default;}
+  @media (hover:hover){.zoom-keys button:not([disabled]):hover{color:var(--gold-bright);}}
+  .map-top{left:0 !important;top:0 !important;right:auto !important;bottom:auto !important;}
 
   /* prompts (looking) */
   .prompt{position:absolute;left:0;right:0;bottom:max(30px,env(safe-area-inset-bottom));z-index:6;text-align:center;padding:0 28px;pointer-events:none;}
@@ -246,14 +253,14 @@
   .prompt.vv-pin.vv-active{padding:16px 28px 18px;background:linear-gradient(0deg,rgba(4,8,10,.85),rgba(4,8,10,0));}
   .find-bottom{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;
     padding:6px 22px max(18px,env(safe-area-inset-bottom));}
-  .feedback{min-height:1.5em;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.16rem;color:var(--foam);opacity:0;transition:opacity .3s ease;margin-bottom:4px;}
+  .feedback{min-height:1.5em;text-align:center;font-family:var(--serif);font-style:italic;font-size:1.16rem;color:var(--foam);opacity:0;transition:opacity .3s ease;margin-bottom:4px;text-wrap:balance;}
   .feedback.show{opacity:1;}
   .feedback.good{color:var(--gold-bright);}
   .feedback.try{color:var(--rose);}
   .showme{margin:4px 0;}
   .caption{width:100%;text-align:center;padding-top:6px;}
   .caption h2{font-family:var(--serif);font-weight:600;font-size:1.5rem;margin:0 0 8px;color:var(--gold-bright);}
-  .caption p{font-family:var(--serif);font-size:1.18rem;line-height:1.45;margin:0 auto 16px;max-width:520px;color:var(--foam);}
+  .caption p{font-family:var(--serif);font-size:1.18rem;line-height:1.45;margin:0 auto 16px;max-width:520px;color:var(--foam);text-wrap:pretty;}
   .caption .btn{min-width:150px;}
 
   /* exact tap area (hint and found highlight) for clues with areas */
@@ -566,7 +573,7 @@
       <button class="quit" id="muteLook" aria-label="Mute music" style="display:none">♫</button>
       <button class="quit" id="quitLook">✕ Quit</button>
     </div>
-    <div class="stage"><div class="frame" id="frameLook"><div id="osdLook"></div></div><div id="model3d"></div></div>
+    <div class="stage"><div class="frame" id="frameLook"><div id="osdLook"></div><div class="zoom-keys hidden" id="zoomLook" role="group" aria-label="Zoom"></div></div><div id="model3d"></div></div>
     <div class="prompt vv-pin" data-vv-anchor="bottom"><p id="promptText"></p></div>
     <p id="note3d"></p>
   </section>
@@ -640,6 +647,7 @@
     <div class="stage">
       <div class="frame" id="frameFind">
         <div id="osd"></div>
+        <div class="zoom-keys hidden" id="zoomFind" role="group" aria-label="Zoom"></div>
         <canvas class="paint-canvas hidden" id="actCanvas" tabindex="0" aria-label="Activity on the painting"></canvas>
         <div class="spot-layer hidden" id="spotLayer"></div>
         <div class="story-layer hidden" id="storyLayer" aria-live="polite"></div>
@@ -1498,6 +1506,7 @@
       showNavigator:true, navigatorPosition:"BOTTOM_RIGHT", navigatorAutoFade:true,
       maxZoomPixelRatio:20, minZoomImageRatio:0.9, visibilityRatio:1, animationTime:0.9,
       zoomPerScroll:1.4, zoomPerClick:2.2,
+      clickTimeThreshold:500, clickDistThreshold:16, dblClickTimeThreshold:340, dblClickDistThreshold:44,   // small fingers are slow and wobbly
       gestureSettingsMouse:{ clickToZoom:false, dblClickToZoom:true, scrollToZoom:true },
       gestureSettingsTouch:{ clickToZoom:false, dblClickToZoom:true, pinchToZoom:true, flickEnabled:true }
     };
@@ -1514,11 +1523,63 @@
     if(v === osdLook && ride.box){ off = true; }   // nobody is lost: the picture is moving by itself
     v.element.classList.toggle("map-off", off);
     // (the invisible boxes OpenSeadragon keeps a control in would still catch taps meant for the painting)
-    for(var el = nav && nav.parentElement; el && !el.classList.contains("openseadragon-container"); el = el.parentElement){ el.style.pointerEvents = off ? "none" : ""; }
+    for(var el = nav && nav.parentElement; el && !el.classList.contains("openseadragon-container"); el = el.parentElement){
+      el.style.pointerEvents = off ? "none" : "";
+      if(el.parentElement.classList.contains("openseadragon-container")){ el.classList.toggle("map-top", !!currentPainting.explore); }
+    }
+    tidyZoomKeys(v);
   }
+  /* ---------- zoom buttons, for a painting to explore (work.explore) ---------- */
+  var ZOOM_KEYS = [["Zoom in", 2, "M12 5v14M5 12h14"], ["Zoom out", 0.5, "M5 12h14"], ["See the whole picture", 0, "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"]];
+  [["zoomLook", function(){ return osdLook; }], ["zoomFind", function(){ return osd; }]].forEach(function(z){
+    ZOOM_KEYS.forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", k[0]);
+      b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + k[2] + '"/></svg>';
+      b.addEventListener("click", function(){ zoomStep(z[1](), k[1]); });
+      $(z[0]).appendChild(b);
+    });
+  });
+  function zoomStep(v, by){
+    if(!v || !v.world.getItemAt(0)) return;
+    var vp = v.viewport, home = vp.getHomeZoom(), to = Math.min(vp.getMaxZoom(), vp.getZoom() * by);
+    if(to <= home * 1.05){ vp.goHome(); return; }
+    // after a hint, zooming in goes to the ring
+    if(by > 1 && v === osd && state.hintAt){ vp.panTo(state.hintAt); }
+    vp.zoomTo(to); vp.applyConstraints();
+  }
+  function tidyZoomKeys(v){
+    if(v !== osd && v !== osdLook) return;
+    var el = $(v === osd ? "zoomFind" : "zoomLook"), b = el.children, vp = v.viewport;
+    var on = !!currentPainting.explore && !!v.world.getItemAt(0) && (v === osdLook || (!act.mode && (state.findPhase === "seeking" || state.findPhase === "revealed")));
+    el.classList.toggle("hidden", !on); if(!on) return;
+    var z = vp.getZoom(), whole = z <= vp.getHomeZoom() * 1.03;
+    b[0].disabled = z >= vp.getMaxZoom() * 0.99; b[1].disabled = whole; b[2].style.visibility = whole ? "hidden" : "";
+  }
+  /* ---------- telling a tap from a zoom. A press counts as a tap when it (almost) stays put, even a slow one. A pinch, a drag,
+     and a double tap to zoom are never wrong guesses. ---------- */
+  var press = { t:0, at:null, ip:null, far:0, many:false, touch:false, wait:0 };
+  function trackPress(v){
+    v.addHandler("canvas-press", function(e){
+      press.t = performance.now(); press.at = new OpenSeadragon.Point(e.position.x, e.position.y); press.far = 0; press.many = false; press.touch = e.pointerType === "touch";
+      press.ip = v.world.getItemAt(0) ? v.viewport.viewportToImageCoordinates(v.viewport.pointFromPixel(press.at, true)) : null;
+    });
+    v.element.addEventListener("pointerdown", function(e){ if(!e.isPrimary){ press.many = true; } }, true);
+    v.addHandler("canvas-drag", function(e){ // the picture stays still under a wobbly finger, and slides once it really moves
+      if(press.at){ press.far = Math.max(press.far, press.at.distanceTo(e.position)); }
+      if(press.far <= wobble() && !press.many){ e.preventDefaultAction = true; }
+    });
+    v.addHandler("canvas-drag-end", function(e){ if(press.far <= wobble()){ e.preventDefaultAction = true; } });
+    v.addHandler("canvas-double-click", function(e){
+      clearTimeout(press.wait);
+      if(performance.now() - (state.foundAt || 0) < 900){ e.preventDefaultAction = true; }   // the first tap found it: the picture is already on its way there
+    });
+  }
+  function wobble(){ return press.touch ? 16 : 5; }
+  function isTap(){ return !!press.ip && !press.many && press.far <= wobble() && performance.now() - press.t < 1500; }
   function ensureOSD(){
     if(osd || typeof OpenSeadragon === "undefined") return osd;
     osd = OpenSeadragon(osdConfig("osd"));
+    trackPress(osd);
     osd.addHandler("canvas-click", onOsdTap);
     osd.addHandler("update-viewport", redrawActivity);
     osd.addHandler("update-viewport", function(){ tidyMap(osd); });
@@ -1603,6 +1664,7 @@
     if(s.story && state.findPhase === "story"){ fitStory(now); return; }
     // focus: a clue can accept a tap anywhere on a whole group (areas) but zoom in on just one of them
     if(s.nest && nest.cur){ s = { box:nest.cur }; }   // zoomed into one of the frames
+    if(s.anywhere && state.findPhase === "revealed"){ s = { box:{ x:Math.max(0, Math.min(1 - s.near, state.spot.cx - s.near/2)), y:Math.max(0, Math.min(1 - s.near, state.spot.cy - s.near/2)), w:s.near, h:s.near } }; }
     if(s.focus && state.findPhase === "revealed"){ s = { box:s.focus }; }
     if(s.then && state.then && performance.now() - state.then > 100){ s = { box:s.then.box }; }   // the second page about it
     if(s.circle && lasso.zoom && state.findPhase === "revealed"){ s = { box:lasso.zoom }; }
@@ -1612,7 +1674,8 @@
     var rect;
     if(s.box){ rect = new OpenSeadragon.Rect(s.box.x*sz.x, s.box.y*sz.y, s.box.w*sz.x, s.box.h*sz.y); }
     else { var bw = sz.x / s.z; rect = new OpenSeadragon.Rect(s.cx*sz.x - bw/2, s.cy*sz.y - bw/2, bw, bw); }
-    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle(rect), !!now);
+    // (a painting to explore keeps the picture filling the frame, even for something right at its edge)
+    osd.viewport[currentPainting.explore ? "fitBoundsWithConstraints" : "fitBounds"](osd.viewport.imageToViewportRectangle(rect), !!now);
   }
   function ringDia(s){ return s.box ? Math.max(s.box.w, s.box.h) : s.r; }
   function resetReveal(){
@@ -1622,7 +1685,7 @@
     $("frameFind").classList.remove("seeking");
   }
   function beginSeeking(i){
-    state.findIndex=i; state.findPhase="seeking"; state.misses=0; state.then=0;
+    state.findIndex=i; state.findPhase="seeking"; state.misses=0; state.then=0; state.hintAt=null; clearTimeout(press.wait);
     var s=STOPS[i];
     $("findIntro").classList.add("hidden");
     $("findCaption").classList.add("hidden");
@@ -1654,7 +1717,9 @@
     if(s.dress){ enterDress(s); return; }
     if(s.trio){ enterTrio(s); return; }
     $("frameFind").classList.add("seeking");
-    $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
+    $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " " + (s.tap || "Tap it!"));
+    if(currentPainting.explore && i === 0){ setFeedback(window.matchMedia("(pointer:coarse)").matches ? "Pinch or press + to zoom in. Slide to move." : "Scroll or press + to zoom in. Drag to move.", ""); }
+    if(osd){ tidyZoomKeys(osd); }
     updateGuides();
   }
 
@@ -6451,49 +6516,78 @@
     var v = s.cx<0.33?"on the left":(s.cx>0.66?"on the right":"");
     return v ? (h + ", " + v) : h;
   }
-  function onOsdTap(e){
+  function onOsdTap(){
     var dressing = act.mode === "dress" && state.findPhase === "dress";
-    if(!e.quick || (state.findPhase!=="seeking" && !dressing) || !osd) return;
+    if(!isTap() || (state.findPhase!=="seeking" && !dressing) || !osd) return;
     var sz = osdImgSize(); if(!sz) return;
-    var ip = osd.viewport.viewportToImageCoordinates(osd.viewport.pointFromPixel(e.position));
-    if(dressing){ dressTap(ip.x/sz.x, ip.y/sz.y); return; }
-    handleSeekTap(ip.x/sz.x, ip.y/sz.y, sz);
+    if(dressing){ dressTap(press.ip.x/sz.x, press.ip.y/sz.y); return; }
+    handleSeekTap(press.ip.x/sz.x, press.ip.y/sz.y, sz);
   }
-  function handleSeekTap(px, py, sz){
-    var s = STOPS[state.findIndex];
-    if(currentPainting.freeTap){ revealStop(state.findIndex, true); return; }
-    var inside;
-    if(s.areas){
-      // Every visible part of the object counts: inside any area, outside anything covering it.
-      var inR = function(r){ return r.poly ? inPoly(px, py, r.poly) : (px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h); };
-      inside = s.areas.some(inR) && !(s.exclude||[]).some(inR);
+  function tapMiss(s, px, py, sz){ // how far from the thing a tap landed, in picture pixels (0 = right on it)
+    var X = px * sz.x, Y = py * sz.y;
+    function off(r){
+      if(r.poly ? inPoly(px, py, r.poly) : (px>=r.x && px<=r.x+r.w && py>=r.y && py<=r.y+r.h)) return 0;
+      var P = areaPoints(r), d = Infinity;
+      for(var i=0, j=P.length-1; i<P.length; j=i++){
+        var ax = P[j][0]*sz.x, ay = P[j][1]*sz.y, bx = P[i][0]*sz.x - ax, by = P[i][1]*sz.y - ay;
+        var t = Math.max(0, Math.min(1, ((X-ax)*bx + (Y-ay)*by) / (bx*bx + by*by || 1)));
+        d = Math.min(d, Math.hypot(X - ax - t*bx, Y - ay - t*by));
+      }
+      return d;
     }
-    else if(s.box){ inside = px>=s.box.x && px<=s.box.x+s.box.w && py>=s.box.y && py<=s.box.y+s.box.h; }
-    else { var aspect = sz.y/sz.x, dx = px - s.cx, dy = (py - s.cy)*aspect; inside = Math.sqrt(dx*dx + dy*dy) <= s.hit; }
-    if(inside){ revealStop(state.findIndex, true); return; }
+    // Every visible part of the object counts: inside any area, outside anything covering it.
+    if(s.areas){ return (s.exclude||[]).some(function(r){ return !off(r); }) ? Infinity : Math.min.apply(null, s.areas.map(off)); }
+    if(s.box){ return off(s.box); }
+    return Math.max(0, Math.hypot(X - s.cx*sz.x, Y - s.cy*sz.y) - s.hit*sz.x);
+  }
+  // In a painting to explore, a tap within a finger's width of the thing counts, however far in you've zoomed.
+  function fingerReach(){ return currentPainting.explore ? (press.touch ? 34 : 14) / osd.world.getItemAt(0).viewportToImageZoom(osd.viewport.getZoom(true)) : 0; }
+  function handleSeekTap(px, py, sz){
+    var s = STOPS[state.findIndex], i = state.findIndex;
+    clearTimeout(press.wait);
+    if(s.anywhere){ if(px < 0 || py < 0 || px > 1 || py > 1) return; state.spot = { cx:px, cy:py }; revealStop(i, true); return; }
+    if(currentPainting.freeTap || tapMiss(s, px, py, sz) <= fingerReach()){ revealStop(i, true); return; }
+    // wait a moment before saying no: this may be the first half of a double tap
+    press.wait = setTimeout(function(){ if(state.findPhase === "seeking" && state.findIndex === i){ missed(s); } }, 360);
+  }
+  function missed(s){
     state.misses++;
+    var ex = currentPainting.explore, whole = osd.viewport.getZoom() <= osd.viewport.getHomeZoom() * 1.03;
     if(state.misses>=2){
       setFeedback("Here's a hint — look " + (s.hint || hintWord(s)) + ".", "try");
       clearOverlays();
-      var h = s.areas ? addAreaOverlay(s, "osd-area") : addCircleOverlay(s, "osd-hint", ringDia(s)*1.3);
+      var h = ex ? addHintRing(s) : s.areas ? addAreaOverlay(s, "osd-area") : addCircleOverlay(s, "osd-hint", ringDia(s)*1.3);
       if(h){ requestAnimationFrame(function(){ h.classList.add("show"); }); }
       $("showMeBtn").classList.remove("hidden");
     } else {
-      setFeedback((["Not quite — try again!","So close! Look again."])[state.misses-1] || "Try again!", "try");
+      setFeedback(ex && whole && !s.outline ? "Not there. Zoom in and look again!" : "Not quite — try again!", "try");
     }
   }
+  // The things in a painting to explore are tiny, so the hint is a ring big enough to see: it's somewhere in here.
+  function addHintRing(s){
+    var sz = osdImgSize(), a = s.areas ? areaPoints(s.areas[0]) : null, xs, ys, vp = osd.viewport;
+    if(!sz || !a) return addCircleOverlay(s, "osd-hint", ringDia(s)*1.3);
+    xs = a.map(function(p){ return p[0]; }); ys = a.map(function(p){ return p[1]; });
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    var home = osd.world.getItemAt(0).viewportToImageZoom(vp.getHomeZoom());
+    var big = Math.max((x1 - x0) * sz.x, (y1 - y0) * sz.y), d = Math.max(1.5 * big, 76 / home) / sz.x, at = { cx:(x0 + x1) / 2, cy:(y0 + y1) / 2 };
+    state.hintAt = vp.imageToViewportCoordinates(at.cx * sz.x, at.cy * sz.y);
+    if(!vp.getBounds().containsPoint(state.hintAt)){ vp.goHome(); }   // looking somewhere else: pull back so the ring can be seen
+    return s.outline && big * home > 60 ? addAreaOverlay(s, "osd-area") : addCircleOverlay(at, "osd-hint", d);   // (on a small screen an outline can be too tiny to notice)
+  }
   function revealStop(i, celebrate){
-    var s=STOPS[i]; state.findPhase="revealed";
+    var s=STOPS[i]; state.findPhase="revealed"; state.foundAt = performance.now(); state.hintAt = null; clearTimeout(press.wait);
     $("frameFind").classList.remove("seeking");
     clearOverlays();
     $("showMeBtn").classList.add("hidden");
-    setFeedback(celebrate ? (currentPainting.freeTap ? "Let's look closer." : "You found it!") : "", celebrate ? "good" : "");
+    setFeedback(celebrate ? (s.anywhere ? "Let's go!" : currentPainting.freeTap ? "Let's look closer." : "You found it!") : "", celebrate ? "good" : "");
     fitToStop(s);
-    var ring = s.focus ? null // a close-up speaks for itself
+    var ring = s.anywhere ? addCircleOverlay(state.spot, "osd-ring", s.r || 0.05) : s.focus ? null // a close-up speaks for itself
       : (s.areas ? addAreaOverlay(s, "osd-area found") : addCircleOverlay(s, "osd-ring", ringDia(s)));
     if(ring){ requestAnimationFrame(function(){ ring.classList.add("show"); }); }
-    $("findQ").textContent="";
-    $("capTitle").textContent=s.title; $("capBody").textContent=s.body;
+    $("findQ").textContent=""; tidyZoomKeys(osd);
+    var here = s.anywhere && s.places.filter(function(q){ return q.areas.some(function(r){ return inPoly(state.spot.cx, state.spot.cy, areaPoints(r)); }); })[0];
+    $("capTitle").textContent = here ? here.title : s.title; $("capBody").textContent = here ? here.body : s.body;
     $("nextFindBtn").textContent = (i===STOPS.length-1) ? "Finish" : "Next";
     setTimeout(function(){ setFeedback("",""); $("findCaption").classList.remove("hidden"); }, celebrate?550:0);
     $("findProgress").textContent = (i+1) + " of " + STOPS.length;
