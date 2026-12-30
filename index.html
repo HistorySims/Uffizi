@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30e";
+  window.APP_VERSION = "2026-12-30f";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30e"></script>
-<script src="sculpture3d.js?v=2026-12-30e"></script>
+<script src="works.js?v=2026-12-30f"></script>
+<script src="sculpture3d.js?v=2026-12-30f"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -391,6 +391,12 @@
   .story-crowd.on{display:flex;}
   .story-crowd img{flex:0 1 auto;min-height:0;max-width:96%;object-fit:contain;border:7px solid #f7f3ea;border-radius:3px;box-shadow:0 18px 50px -12px #000;transform:rotate(-1.2deg);}
   .story-crowd span{flex:none;font-size:.78rem;line-height:1.35;color:var(--foam-dim);text-align:center;max-width:340px;text-wrap:balance;}
+  .story-two{position:absolute;inset:0;display:none;align-items:center;justify-content:center;gap:10px;padding:10px 4px;background:var(--stage);}
+  .story-two.on{display:flex;}
+  .story-two figure{flex:0 1 auto;min-width:0;height:100%;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;}
+  @media (min-height:501px){ .story-two figure{max-width:38vh;} }
+  .story-two img{flex:0 1 auto;min-height:0;max-width:100%;object-fit:contain;border-radius:3px;}
+  .story-two figcaption{flex:none;font-size:.86rem;font-weight:600;line-height:1.3;color:var(--gold-bright);}
   .story-snoot{position:absolute;left:6px;bottom:0;display:none;transform-origin:22% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));}
   .story-snoot.on{display:block;}
   .story-bubble{position:absolute;display:none;padding:11px 15px 12px;border-radius:18px;background:#fbf6ea;color:#1d1a18;font-family:var(--serif);font-weight:700;font-style:italic;font-size:1.22rem;line-height:1.22;box-shadow:0 10px 26px -8px rgba(0,0,0,.7);transform-origin:0 50%;}
@@ -6057,6 +6063,8 @@
     act.mode = "story"; state.findPhase = "story"; L.innerHTML = "";
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     var crowd = el("div", "story-crowd", L), pic = el("img", "", crowd); pic.src = c.crowd.src; pic.alt = "A cartoon of a big crowd in fancy hats squeezing in to see the paintings"; el("span", "", crowd).textContent = c.crowd.say;
+    var two = el("div", "story-two", L);
+    c.steps.forEach(function(st){ (st.two || []).forEach(function(w){ var f = el("figure", "", two), im = el("img", "", f); im.src = w.src; im.alt = w.alt; el("figcaption", "", f).textContent = w.name; }); });
     Object.keys(c.people).forEach(function(k){ var im = el("img", "story-snoot", L); im.src = c.people[k][0]; im.alt = ""; im.dataset.who = k; });
     el("div", "story-bubble", L); el("div", "story-card", L);
     $("find").classList.add("spotting", "storying"); $("frameFind").classList.add("no-map");
@@ -6085,7 +6093,7 @@
     clearTimeout(sty.timer); sty.i = i; sty.fell = false;
     $("findQ").textContent = st.say; storySay(st.start, st.more);
     $("storyBack").disabled = !i; $("storyNext").textContent = st.start ? "We said it!" : "Next";
-    on(".story-crowd", st.crowd); on(".story-card", st.expert);
+    on(".story-crowd", st.crowd); on(".story-two", st.two); on(".story-card", st.expert);
     Array.prototype.forEach.call(L.querySelectorAll(".story-snoot"), function(im){ im.classList.remove("on", "fall"); void im.offsetWidth; im.classList.toggle("on", im.dataset.who === st.who); });
     var b = L.querySelector(".story-bubble"), c = L.querySelector(".story-card"); b.classList.remove("on"); void b.offsetWidth;
     if(st.quote){ b.textContent = "\u201c" + st.quote + "\u201d"; b.classList.add("on"); }

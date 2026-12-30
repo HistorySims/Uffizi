@@ -91,7 +91,7 @@ window.MUSEUMS = [
 //   story:{crowd, people, steps} = a little story told a step at a time, just talking, no answers. people = {name:[cut-out
 //     picture, width, height, how far down the mouth is]}, they pop up in the corner with a speech bubble. steps = [{say (big, on top), more (below),
 //     box (the part of the painting to look at), who + quote, expert:{quote, who, what} (a museum label instead of a cartoon),
-//     crowd:true (show the crowd picture), start (words to get the family going), flip (they turn the quote into a compliment,
+//     crowd:true (show the crowd picture), two:[{src, name, alt} x 2] (two paintings side by side), start (words to get the family going), flip (they turn the quote into a compliment,
 //     and the person topples over)}].
 //   dress:{dir, w, h, fixed, thumbs, tabs, save} = dress up the painting. Every choice is a see-through layer, dir + key-id.webp,
 //     placed at [x, y, w, h] on a w by h picture. tabs = [{key, name, tile (its first square in thumbs), none, hint, at,
@@ -1493,7 +1493,11 @@ window.WORKS = [
             {say:"Your turn! Say the same thing, but make it a compliment.", who:"couple", quote:"She paints her ears rose!", box:{x:0.4, y:0.14, w:0.15, h:0.082}, start:"Her ears are as pink as\u2026", flip:"Same ears, new words!"},
             {say:"Flip this one, too.", who:"tall", quote:"The pose\u2026 is absurd!", box:{x:0.12, y:0.085, w:0.66, h:0.5}, start:"She stands like\u2026", flip:"Same pose, new words!"},
             {say:"One more. Make it a compliment!", who:"stout", quote:"Her dress\u2026 looks like it is about to fall off!", box:{x:0.29, y:0.235, w:0.4, h:0.17}, start:"\u201cIt's on purpose!\u201d", more:"That's her answer in a real cartoon from 1884. Say it as cool as you can, or make up your own.", flip:"Now that's how you do it."},
-            {say:"Here's what really happened.", box:{x:0, y:0, w:1, h:1}, more:"The teasing hurt. Madame X cried, and she and her mother asked Sargent to take the painting down. But seven years later she turned her head to the side again for another painter, with one strap down. On purpose!"}
+            {say:"Here's what really happened.", box:{x:0, y:0, w:1, h:1}, more:"The teasing hurt. Madame X cried, and she and her mother asked Sargent to take the painting down."},
+            {say:"But look what she did next!", two:[
+                {src:"images/madame-x/sargent-close.webp", name:"Sargent, 1884", alt:"Madame X in her black dress, with her face turned to the side"},
+                {src:"images/madame-x/courtois.webp", name:"Courtois, 1891", alt:"Madame Gautreau by Gustave Courtois: the same woman in a white dress, her face turned to the side and one strap off her shoulder"}],
+              more:"Seven years later she hired another painter, Gustave Courtois. Head turned, one strap down. On purpose! Now that painting is in a famous museum, too: the Mus\u00e9e d'Orsay in Paris."}
           ]
         },
         title:"Try it for real", body:"If somebody teases you, say the same thing in new words. \u201cYep, my hair IS big. Like a lion's!\u201d And if they keep being mean, tell a grown-up you trust."},
