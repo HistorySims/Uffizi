@@ -18,11 +18,19 @@ window.MUSEUMS = [
     card:"American Stories from Sargent to O'Keeffe: bold portraits, an arch in Rome, a square in Paris, a mountain lake, a giant flower, and paintings made of nothing but color and line.",
     intro:"A special exhibit of American art, on loan from the Newark Museum of Art. It's at the Bruce until October 10, 2027.",
     cover:"images/mrs-charles-thursby.jpg", coverPos:"50% 26%"
+  },
+  {
+    // eight works in four pairs: each compare (in PAIRS) comes right after its two works
+    id:"met", name:"The Met: The\u00a0American\u00a0Wing", city:"New York",
+    card:"A general in an icy boat, a circle of sharks, a snowy mountain, a bucking horse, and a little girl in a pink hat.",
+    intro:"American art from more than a hundred years ago. The works come in pairs: look at two, then compare them side by side.",
+    cover:"images/washington-crossing.jpg", coverPos:"42% 50%"
   }
 ];
 
 // Each work is one self-contained object. Add a new painting by appending a block here.
 // stops: cx/cy = point (0-1). box{x,y,w,h} = reveal+tap rectangle (0-1). Tune via the grown-ups tool.
+//   spot:{ask, see, compare, places, card, flat} = pick your spot: turn the 3D model (model3d) to the best place to stand.
 // Optional per stop: areas/exclude = exact tap region (tap anywhere inside areas, outside exclude), hint = custom hint wording.
 // Activity stops (instead of tap-to-find), zoomed to box:
 //   paint:{look, check, brushes, brush, colors, say, mirror?, wobble?} = paint along. (palette:{tubes} instead of colors:
@@ -48,14 +56,14 @@ window.MUSEUMS = [
 //   collage:{figure, wallpapers, real} = draw shapes on the background and fill them with wallpapers. figure = the
 //     painting with its background see-through (drawn back on top, so people and things stay in front);
 //     wallpapers = [{name, src} (a tile at the painting's own scale) or {name, color}].
-//   squiggle:{blank, towers or path, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; now
-//     and then a loop, or a shape walled in by several lines, fills with black, red or gold. blank = the canvas
-//     with nothing on it; towers = [[x, top, bottom], ...]: the camera goes up and down each one, sway = how far it
-//     moves over between up and down (a tower comes out sway + zoom wide; whatever is left between them stays blank);
-//     or path = [[x, y], ...] the middle of the screen's route over the canvas (fractions; sketch
-//     one with tune-route.html); ref = the height of the tuner's window (a taller screen climbs less); zoom = how much of the width is in view; pace = how fast the canvas slides
-//     (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it pulls
-//     back and the real painting slides in next to yours.
+//   squiggle:{blank, towers, band, zoom, pace, ink, real} = draw on a blank canvas while it slides slowly past; a
+//     line that crosses itself fills its loop with red, gold or black, and so does a line that closes a shape with
+//     the lines already there. blank = the canvas with nothing on it;
+//     towers = [[x0, y0, x1, y1], ...] (spread a little wider than the artist's, so a kid's towers keep some space
+//     between them): the camera goes up the left side of each and down the right, then along
+//     band = [x0, y0, x1, y1] (fractions); zoom = how much of the width is in view; pace = how fast the canvas
+//     slides (screen pixels a second); ink = [thin, thick] line widths (fractions of the width). At the end it
+//     pulls back and the real painting slides in next to yours.
 //   through:{view, mask, box, top, h, start, same, sameSay, real} = choose what shows through an opening: slide a wide
 //     view behind the painting, then compare. mask = a see-through picture that is solid only where the opening is;
 //     box = where it sits; top, h = where the view sits up and down (all fractions of the painting); start and same =
@@ -80,10 +88,23 @@ window.MUSEUMS = [
 //     middle and outer end, as fractions of the cut-out's height); erase = bare skin laid where they were painted;
 //     up, down = how far a point may go (fractions of the painting's height); presets = shapes to try, per part
 //     [inner, middle, outer], 1 = all the way up, -1 = all the way down; ask = questions shown in turn after a change.
+//   story:{crowd, people, steps} = a little story told a step at a time, just talking, no answers. people = {name:[cut-out
+//     picture, width, height, how far down the mouth is]}, they pop up in the corner with a speech bubble. steps = [{say (big, on top), more (below),
+//     box (the part of the painting to look at), who + quote, expert:{quote, who, what} (a museum label instead of a cartoon),
+//     crowd:true (show the crowd picture), start (words to get the family going), flip (they turn the quote into a compliment,
+//     and the person topples over)}].
+//   dress:{dir, w, h, fixed, thumbs, tabs, save} = dress up the painting. Every choice is a see-through layer, dir + key-id.webp,
+//     placed at [x, y, w, h] on a w by h picture. tabs = [{key, name, tile (its first square in thumbs), none, hint, at,
+//     items:[{id, name (said when picked), words (for "You gave her ..."), at}]}]; without none, the first item is the artist's own.
+//   trio:{works, steps} = three pictures at once, on their own screen. Tap one to zoom in. works = {a, b, c, yours}; yours is the
+//     picture made in the dress-up game. steps = [{q, answer ("b" or "bc", leave out when any answer is fine), say:{a, b, c},
+//     view:{a:box...} (where a tapped picture zooms to), note (nothing to answer, just talk), loud (a big gold headline),
+//     show (which pictures), names, years, ask (counts as a question), label}].
 // meet = two or three sentences introducing the artist, shown after the looking time and before the first clue.
 // Optional: role = its part in the visit (shown on the card), kind = "sculpture" etc. (default "painting"),
 // onView:false = not on display right now (card is darkened; still playable),
 // tiles = what the zoomable viewer opens: the image itself, or a .dzi zoom pyramid for a very detailed painting,
+// tall = a tall painting: on a phone held sideways its clues sit beside it instead of underneath,
 // thumbPos = which part of a tall picture a wide thumbnail shows (CSS object-position; coverPos for a museum's cover).
 window.WORKS = [
   {
@@ -933,7 +954,7 @@ window.WORKS = [
     id:"thomas", museum:"bruce", title:"Isn't She Lovely, Tracey Norman", artist:"Mickalene Thomas", role:"Identity",
     card:"A famous model in a room full of patterns, rhinestones and color.",
     subtitle:"A room made of patterns, and a woman who knows who she is.",
-    alt:"Isn't She Lovely, Tracey Norman by Mickalene Thomas: a woman in a black one-shoulder dress sits on a white wicker stool beside a patterned armchair, with a little dog at her feet, in a room of bright color blocks, wallpapers and black-and-white photos",
+    alt:"Isn't She Lovely, Tracey Norman by Mickalene Thomas: a woman in a black one-shoulder dress sits on a white wicker stool beside a patterned armchair, with a little dog at her feet, in a room of bright color blocks, wallpapers and black-and-white pictures",
     meet:"Mickalene Thomas grew up in New Jersey and makes her art in New York. Her own mother was a model, and was the first person she loved to make pictures of. The Newark Museum asked her to make this portrait of Tracey Norman, who grew up in Newark.",
     intro:"You've met Tracey. Now let's look closely at all the pieces of her room.",
     src:"images/isnt-she-lovely.jpg", tiles:"images/isnt-she-lovely.jpg", thumbPos:"60% 25%",
@@ -946,12 +967,12 @@ window.WORKS = [
       "If you could step into this room, which spot would you sit in?"
     ],
     stops:[
-      {find:"Look for sparkles! Can you find her shiny necklace?", cx:0.61, cy:0.22, box:{x:0.55, y:0.16, w:0.13, h:0.11}, title:"Thousands of rhinestones", body:"Her necklace is made of real rhinestones, glued right onto the painting! Thomas uses them all over: look along the edges of her dress and the chair. In the museum, they sparkle as you walk past."},
+      {find:"Look for sparkles! Can you find her shiny necklace?", cx:0.61, cy:0.22, box:{x:0.55, y:0.16, w:0.13, h:0.11}, title:"Real rhinestones", body:"Her necklace is made of real rhinestones, glued right onto the painting! Thomas uses them all over: look along the edges of her dress and the chair. In the museum, they sparkle as you walk past."},
       {find:"Can you find the little dog?", cx:0.68, cy:0.85, box:{x:0.6, y:0.72, w:0.16, h:0.28}, title:"A black-and-white friend", body:"A fluffy little dog sits by her feet. Look: the dog is black and white, like an old photograph, even though the room around it is full of color."},
-      {find:"Can you find the white stool she's sitting on?", cx:0.575, cy:0.7, box:{x:0.48, y:0.58, w:0.2, h:0.34}, title:"Woven like a basket", body:"Tracey sits on a little wicker stool, woven like a basket. It's black and white too. Thomas mixes photographs and paint, so some things look real and others look painted."},
+      {find:"Can you find the white stool she's sitting on?", cx:0.575, cy:0.7, box:{x:0.48, y:0.58, w:0.2, h:0.34}, title:"Woven like a basket", body:"Tracey sits on a little wicker stool, woven like a basket. It's black and white too, like the dog. Thomas paints some things to look like old black-and-white photos, right next to bright, flat color."},
       {find:"Find a pattern that looks like wallpaper from long ago.", cx:0.11, cy:0.29, box:{x:0.035, y:0.08, w:0.14, h:0.42}, title:"Groovy waves", body:"Orange and brown waves, just like the wallpaper in lots of homes in the 1970s. That's when Tracey Norman was a famous model. Thomas fills her rooms with patterns from the homes she grew up in."},
       {find:"Can you find a pillow made of lots of different patterns?", cx:0.89, cy:0.45, box:{x:0.79, y:0.33, w:0.21, h:0.3}, title:"Patterns on patterns", body:"Plaid, checks, stripes and spots, all on one pillow, on a chair covered in even more patterns! Thomas cuts and pieces things together, like a quilt or a collage."},
-      {find:"Some parts of the room are like black-and-white photos. Can you find the leaves?", cx:0.87, cy:0.15, box:{x:0.73, y:0.0, w:0.27, h:0.34}, areas:[{x:0.74, y:0.0, w:0.26, h:0.3},{poly:[[0.16,0.62],[0.25,0.55],[0.31,0.53],[0.3,0.94],[0.16,0.97]]}], focus:{x:0.73, y:0.0, w:0.27, h:0.34}, hint:"in the top right corner, or on the bottom of her dress", title:"Pictures glued in", body:"The leaves in the corner are a black-and-white photo, glued right into the painting. There are more on the bottom of her long dress. Thomas builds her pictures from lots of pieces: paint, photos, fabric patterns and rhinestones."},
+      {find:"Some parts of the room are like black-and-white photos. Can you find the leaves?", cx:0.87, cy:0.15, box:{x:0.73, y:0.0, w:0.27, h:0.34}, areas:[{x:0.74, y:0.0, w:0.26, h:0.3},{poly:[[0.16,0.62],[0.25,0.55],[0.31,0.53],[0.3,0.94],[0.16,0.97]]}], focus:{x:0.73, y:0.0, w:0.27, h:0.34}, hint:"in the top right corner, or on the bottom of her dress", title:"Like an old photo", body:"The leaves in the corner look like a black-and-white photo, set into all that bright color. There are more on the bottom of her long dress. Thomas builds her pictures like a collage, out of lots of pieces: blocks of color, patterns, photo-like patches and rhinestones."},
       {find:"Thomas builds her backgrounds patch by patch. Your turn! Pick a wallpaper, then draw a shape on the wall to cover it. Tap a patch to change it.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         collage:{ figure:"images/isnt-she-lovely-figure.webp", real:"Thomas's",
           // Thomas's own patterns from this painting (tiles at the painting's scale), then a plaid, wood paneling and flat colors
@@ -960,10 +981,10 @@ window.WORKS = [
                        {name:"Leaves", src:"images/thomas-wallpapers/leaves.jpg"}, {name:"Plaid", src:"images/thomas-wallpapers/plaid.jpg"},
                        {name:"Wood", src:"images/thomas-wallpapers/wood.jpg"},
                        {name:"Pink", color:"#d652b9"}, {name:"Sky blue", color:"#6ec1ec"}, {name:"Yellow", color:"#f1d23a"}, {name:"Red", color:"#e43a3f"} ] },
-        title:"Your room for Tracey", body:"Slide across to see Thomas's room. She chose every patch: bright blocks of color, patterns from the 1970s, black-and-white photos. Each one says something about Tracey and the world she grew up in. What does your room say about her?"}
+        title:"Your room for Tracey", body:"Slide across to see Thomas's room. She chose every patch: bright blocks of color, patterns from the 1970s, black-and-white patches like old photos. Each one says something about Tracey and the world she grew up in. What does your room say about her?"}
     ],
     done:[
-      "Mickalene Thomas made Isn't She Lovely, Tracey Norman in 2022, with paint, rhinestones and printed pictures, all put together like a collage. It is eight feet wide!",
+      "Mickalene Thomas made Isn't She Lovely, Tracey Norman in 2022, with paint and rhinestones, all put together like a collage. It is eight feet wide!",
       "Tracey Norman grew up in Newark, New Jersey, and became a famous model in the 1970s. Her face was on boxes of hair color in stores all over the country. She was one of the first Black transgender models, and today she is celebrated for being exactly who she is.",
       "At the Bruce, find her in the room called Identity, near Mrs. Charles Thursby. Two women, painted 125 years apart, both sitting in a way that says: here I am. Stand between them. What's the same? What's different?"
     ]
@@ -991,7 +1012,7 @@ window.WORKS = [
       {find:"Can you find horses carved into the stone?", cx:0.23, cy:0.56, box:{x:0.08, y:0.48, w:0.3, h:0.16}, title:"A picture made of stone", body:"The Romans carved pictures right into the arch: horses pulling a chariot in a victory parade. The arch was built to celebrate an emperor named Titus."},
       {find:"Look up inside the arch. Can you find the rows of little square boxes?", cx:0.42, cy:0.27, box:{x:0.1, y:0.13, w:0.7, h:0.3}, title:"A ceiling of squares", body:"The curved ceiling is carved into rows of squares, each with a stone flower inside. Look how carefully the painters showed every one, getting smaller as the arch curves away."},
       {find:"Can you find someone drawing?", cx:0.72, cy:0.85, box:{x:0.62, y:0.73, w:0.25, h:0.25}, title:"The sketcher", body:"That's Frederic Church, one of the three painters, sitting with his sketchbook and drawing the arch. Artists often drew outdoors first, then made the big painting later in a studio."},
-      {find:"Two more painters are watching him. Can you find the one holding a palette?", cx:0.87, cy:0.8, box:{x:0.76, y:0.64, w:0.2, h:0.2}, title:"Three painters in their own painting", body:"A palette is the flat board painters mix their colors on. These are the other two artists, looking over their friend's shoulder. All three of them put themselves in the painting, like signing it with their faces."},
+      {find:"Two more painters are watching him. Can you find the one with a big red beard?", cx:0.87, cy:0.8, box:{x:0.76, y:0.64, w:0.2, h:0.2}, title:"Three painters in their own painting", body:"He's pointing at the drawing, and the third painter leans in close to see it. All three of them put themselves in the painting, like signing it with their faces."},
       {find:"Now you're the painter! What should we see through the arch? Slide the view until you like it.", cx:0.57, cy:0.57, box:{x:0.24, y:0.28, w:0.66, h:0.58},
         through:{ view:"images/arch-of-titus-view.jpg", mask:"images/arch-of-titus-opening.png", box:{x:0.3545, y:0.2938, w:0.4431, h:0.5191}, top:0.289, h:0.5283,
           start:0.1275, same:0.4585, sameSay:"Whoa, you picked the same view they did!", real:"The painters'" },
@@ -1035,7 +1056,7 @@ window.WORKS = [
     done:[
       "Stuart Davis painted Place des Vosges No. 1 in 1928, during his stay in Paris. The Place des Vosges is a real square, more than 400 years old, and you can still walk around it today.",
       "The real buildings all match: red brick, gray roofs, stone arches. Davis kept the shapes but changed the colors, and he left out the people, the trees and the fountain. He painted how the square felt to him: bright, simple and sunny.",
-      "At the Bruce, it hangs near the big, shadowy Arch of Titus. Two Americans visiting Europe, about sixty years apart. Look from one to the other. Which place would you rather visit?"
+      "At the Bruce, it hangs near the big, shadowy Arch of Titus. Two trips to Europe, about sixty years apart. Look from one to the other. Which place would you rather visit?"
     ]
   },
   {
@@ -1087,7 +1108,7 @@ window.WORKS = [
     card:"One giant white flower, so close you could almost fall into it.",
     subtitle:"A desert flower, painted much bigger than life.",
     alt:"White Flower on Red Earth, No. 1 by Georgia O'Keeffe: one huge white flower with soft, rounded petals fills almost the whole canvas, with a green and yellow center, gray-green spiky leaves at the edges and red earth behind",
-    meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and her husband, the photographer Alfred Stieglitz, wrote its name on a label on the back.",
+    meet:"Georgia O'Keeffe first visited New Mexico in 1929 and fell in love with its red hills and big sky. She went back almost every summer, and later moved there for good. She painted this flower there in 1943, and the next year her husband, the photographer Alfred Stieglitz, showed it in his gallery in New York.",
     intro:"You've let the flower open up in front of you. Now let's look even closer.",
     music:"audio/villa-lobos-prelude-1.mp3",
     src:"images/white-flower-on-red-earth.jpg", tiles:"images/white-flower-on-red-earth.jpg",
@@ -1165,6 +1186,12 @@ window.WORKS = [
               say:"Gray! She used lots of grays, from almost white to almost black. They all count as gray.", again:"Another gray! All the grays count as one color."}
           ] },
         title:"Six colors, kept apart", body:"Red, yellow, blue, black, white and gray: that's all. Artists blend colors to get all sorts of new colors and shades: red and yellow make orange, blue and yellow make green. Von Wiegand left hers just as they are and kept them separate, one flat color in each block, side by side. Only her grays are mixed: black and white, with a little blue."},
+      {find:"This painting has a secret in the middle. Tap the box in the middle to zoom in!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // the frames inside frames, biggest first (each the bounding box of one ring of blocks; the last is the still square)
+        nest:{ frames:[{x:0.218, y:0.213, w:0.468, h:0.459}, {x:0.32, y:0.315, w:0.216, h:0.21}, {x:0.369, y:0.364, w:0.096, h:0.097}, {x:0.394, y:0.386, w:0.039, h:0.038}],
+          start:"Tap the big box in the middle.", miss:"Try the box right in the middle, with the glowing outline.",
+          says:["Whoa! It looks like a whole new painting. And there's another box in the middle. Tap it!", "Again! Same shape, just smaller. Keep going!", "Smaller and smaller. One more!", "The very middle: one still, white square."] },
+        title:"Boxes inside boxes", body:"Every time you zoomed in, the painting started over, smaller. Each box is a little more than twice as big as the one inside it, it's the same shape as the whole painting, and it sits in the same spot, a bit up and to the left. That's how a zoom works, and it carries your eyes all the way in to the one still square in the middle."},
       {find:"Now play the painting! Every block plays the same little tune: big blocks slow and low, little ones fast and high. Tap a few and hear the tune chase itself. Hold one to keep it going.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         // every block plays the same tune, like the voices of a fugue, on its color's instrument. ring = how far in it sits
         // (0 = the outside): each ring in plays the tune twice as fast and an octave higher. The tiny white square in the middle stops the band.
@@ -1195,13 +1222,7 @@ window.WORKS = [
             {x:0.369, y:0.386, w:0.025, h:0.038, c:"red", ring:3}, {x:0.394, y:0.386, w:0.039, h:0.038, c:"white", still:true}, {x:0, y:0.672, w:0.396, h:0.328, c:"white", ring:0},
             {x:0.396, y:0.672, w:0.14, h:0.328, c:"black", ring:0}, {x:0.536, y:0.672, w:0.464, h:0.328, c:"yellow", ring:0}
           ] },
-        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."},
-      {find:"This painting has a secret in the middle. Tap the box in the middle to zoom in!", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        // the frames inside frames, biggest first (each the bounding box of one ring of blocks; the last is the still square)
-        nest:{ frames:[{x:0.218, y:0.213, w:0.468, h:0.459}, {x:0.32, y:0.315, w:0.216, h:0.21}, {x:0.369, y:0.364, w:0.096, h:0.097}, {x:0.394, y:0.386, w:0.039, h:0.038}],
-          start:"Tap the big box in the middle.", miss:"Try the box right in the middle, with the glowing outline.",
-          says:["Whoa! It looks like a whole new painting. And there's another box in the middle. Tap it!", "Again! Same shape, just smaller. Keep going!", "Smaller and smaller. One more!", "The very middle: one still, white square."] },
-        title:"Boxes inside boxes", body:"Every time you zoomed in, the painting started over, smaller. Each box is a little more than twice as big as the one inside it, it's the same shape as the whole painting, and it sits in the same spot, a bit up and to the left. That's how a zoom works, and it carries your eyes all the way in to the one still square in the middle."}
+        title:"A fugue in blocks", body:"Did you hear the tune chase itself? That's called a fugue: one voice starts a tune, then another joins in with the same tune while the first keeps going. In 1952 a jazz band called the Modern Jazz Quartet tried playing jazz that way, in Vendôme, the music for this painting. Von Wiegand's blocks work the same way: like the boxes you zoomed through, they come back smaller and smaller, in rings that spiral in. Each ring is about twice as big as the one inside it, so it played the tune twice as slow. Even the tune spirals in: its jumps get smaller until it lands on the middle note."}
     ],
     done:[
       "Charmion von Wiegand painted The Sign of Keeping Still in 1953. Keeping Still is the name of a sign in the I Ching, a very old book of wisdom from China that she studied. Its picture is a mountain: calm, steady, not moving.",
@@ -1227,13 +1248,13 @@ window.WORKS = [
     ],
     stops:[
       {find:"Lewis's lines can be curvy and smooth, or pointy and sharp. Draw a circle around a shape that's sharp.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"zone", small:0.004, zones:[{x:0.03, y:0.04, w:0.18, h:0.92}, {x:0.225, y:0.02, w:0.24, h:0.94}, {x:0.47, y:0, w:0.2, h:0.96}, {x:0.655, y:0.05, w:0.17, h:0.91}, {x:0.83, y:0.04, w:0.15, h:0.92}], hint:{x:0.893, y:0.22, r:0.045},
+        circle:{ want:"any", small:0.004, zones:[{x:0.03, y:0.04, w:0.18, h:0.92}, {x:0.225, y:0.02, w:0.24, h:0.94}, {x:0.47, y:0, w:0.2, h:0.96}, {x:0.655, y:0.05, w:0.17, h:0.91}, {x:0.83, y:0.04, w:0.15, h:0.92}], hint:{x:0.893, y:0.22, r:0.045},
           start:"Draw a circle with your finger around something sharp.",
           say:{ good:"Ouch! That's a sharp one.", miss:"Hmm, that's bare canvas. Look in the towers for a point, like a thorn or a triangle.",
                 hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one sharp shape." } },
         title:"Sharp", body:"Triangles, thorns, zigzags: once you start looking, there are points everywhere. Many of Lewis's black strokes swell thick in the middle and end in a sharp tip, as if he flicked the brush. Sharp shapes feel quick and sudden, like a loud, high note."},
       {find:"Now find the curliest place. Draw a circle around a spot full of squiggles and curls.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"zone", small:0.005,
+        circle:{ want:"any", small:0.005,
           zones:[{x:0.33, y:0.45, w:0.12, h:0.16}, {x:0.35, y:0.67, w:0.12, h:0.16}, {x:0.21, y:0.34, w:0.11, h:0.16}, {x:0.04, y:0.62, w:0.13, h:0.2},
                  {x:0.08, y:0.3, w:0.11, h:0.15}, {x:0.58, y:0.3, w:0.12, h:0.15}, {x:0.87, y:0.81, w:0.11, h:0.14}, {x:0.85, y:0.6, w:0.1, h:0.13}],
           hint:{x:0.388, y:0.53, r:0.05},
@@ -1242,7 +1263,7 @@ window.WORKS = [
                 hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one curly spot." } },
         title:"Curls", body:"Some of Lewis's lines curl around and around like a snail shell or a spring. Right next to the sharp points, the curls feel smooth and slow. Lewis kept sharp and smooth side by side, the way a jazz tune mixes quick, punchy notes with long, sliding ones."},
       {find:"Where's the most action? Draw a circle around a part where lots of things are happening at once.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
-        circle:{ want:"zone", small:0.006, zones:[{x:0.03, y:0.04, w:0.18, h:0.92}, {x:0.225, y:0.02, w:0.24, h:0.94}, {x:0.47, y:0, w:0.2, h:0.96}, {x:0.655, y:0.05, w:0.17, h:0.91}, {x:0.83, y:0.04, w:0.15, h:0.92}], hint:{x:0.6, y:0.82, r:0.07},
+        circle:{ want:"any", small:0.006, zones:[{x:0.03, y:0.04, w:0.18, h:0.92}, {x:0.225, y:0.02, w:0.24, h:0.94}, {x:0.47, y:0, w:0.2, h:0.96}, {x:0.655, y:0.05, w:0.17, h:0.91}, {x:0.83, y:0.04, w:0.15, h:0.92}], hint:{x:0.6, y:0.82, r:0.07},
           start:"Draw a circle with your finger around a part with lots of action.",
           say:{ good:"Yes! Everything's piled up in there.", miss:"Hmm, that part is pretty empty. Look for where lines, red and gold all crowd together.",
                 hint:"Try circling around the dashed ring.", small:"Draw a bigger circle, all the way around!", big:"That's almost the whole painting! Circle just one busy part." } },
@@ -1257,18 +1278,308 @@ window.WORKS = [
         title:"Why these colors?", body:"Nobody knows for sure why Lewis chose them, but you can think like a painter. Which color did he use the most? Which the least? Red is hot and loud, so a little goes a long way. The gold is real metallic paint that shines when you move, maybe like brass horns under stage lights. What do these colors remind you of? If you painted jazz, which colors would you pick?"},
       {find:"Can you find where the artist signed his name?", cx:0.92, cy:0.943, box:{x:0.86, y:0.91, w:0.12, h:0.065}, areas:[{x:0.87, y:0.92, w:0.1, h:0.05}],
         title:"Norman Lewis, '53", body:"Down in the corner he signed his name in capital letters, with 53 for 1953. His signature is painted in the same black as his lines, almost as if it's one more squiggle."},
-      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Loops, zigzags, curls: fill it up.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+      {find:"Now it's your turn! Here's a blank canvas. Squiggle along with Miles Davis as it slides slowly past! Cross your own line to make a loop, and it fills with color.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         squiggle:{ blank:"images/norman-lewis-blank.jpg",
-          // his five towers, a little narrower and further apart than he painted them: [middle, top, bottom]
-          towers:[[0.115,0.05,0.94], [0.32,0.04,0.94], [0.53,0.03,0.95], [0.715,0.07,0.94], [0.895,0.055,0.94]],
-          sway:0.025, zoom:0.11, pace:60, ink:[0.0012,0.006], real:"Lewis's" },
-        title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
+          towers:[[0.041,0.06,0.2,0.78], [0.239,0.05,0.45,0.78], [0.475,0.03,0.625,0.78], [0.67,0.08,0.80,0.78], [0.85,0.065,0.96,0.78]],
+          band:[0.046,0.74,0.966,0.96], zoom:0.17, pace:40, ink:[0.0012,0.006], real:"Lewis's" },
+        title:"Your squiggles and his", body:"Slide across to see Lewis's painting. The canvas carried you up and down the same five towers he painted, then along the bottom. Did your squiggles grow into towers too? A few years before, Lewis painted pictures called Jazz Band and Jazz Musicians. Can you see a band in his towers?"}
     ],
     done:[
       "Norman Lewis painted this in 1953, the same year as von Wiegand's Sign of Keeping Still. He called it Untitled, which means he didn't give it a name, so you get to decide what you see.",
       "In the 1940s he painted people you could recognize: musicians, neighbors, families in Harlem. Then he let the people melt into lines and color. He showed in New York with painters like Jackson Pollock and Mark Rothko, but for a long time museums paid much less attention to him, because he was Black. Today his paintings hang in museums all over the country.",
       "At the Bruce, stand far back and find the five towers. Then walk up close until it's all lines, and back again: like a jazz tune, from the melody out into the solos and home."
     ]
+  },
+  {
+    id:"washington", museum:"met", title:"Washington Crossing the Delaware", artist:"Emanuel Leutze",
+    card:"A crowded little boat, a river full of ice, and a general who won't sit down.",
+    subtitle:"An icy river, a crowded boat, and a very big plan.",
+    alt:"Washington Crossing the Delaware by Emanuel Leutze: George Washington stands near the front of a crowded rowboat while his men row and push through chunks of ice, with an American flag behind him, and more boats full of soldiers and horses in the distance under a glowing sky",
+    meet:"Emanuel Leutze was born in Germany and grew up in Philadelphia. As a grown-up he went back to Germany, and he painted this there, an ocean away from the real Delaware River. He asked American visitors to pose as Washington and his men.",
+    intro:"You've felt the cold. Now let's see who's in this boat.",
+    src:"images/washington-crossing.jpg", tiles:"images/washington-crossing-large.jpg", thumbPos:"42% 50%",
+    prompts:[
+      "Just look. It's Christmas night, about 250 years ago, and the river is full of ice.",
+      "Listen with your eyes. What sounds would you hear in this boat?",
+      "Look at the people, one at a time. What is each one doing?",
+      "Which way is the boat going? What do you think they'll find on the other side?",
+      "If you were in this boat, what job would you want? How would you feel?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"gulfstream", museum:"met", title:"The Gulf Stream", artist:"Winslow Homer",
+    card:"One man, one broken boat, and sharks all around.",
+    subtitle:"A small boat on a very big sea.",
+    alt:"The Gulf Stream by Winslow Homer: a Black sailor leans back on the deck of a small boat with a broken mast, looking off to the side, while sharks circle in dark blue waves, a twisting waterspout rises on the horizon, and a ship sails far away in the mist",
+    meet:"Winslow Homer started out drawing pictures for magazines. Later he lived beside the ocean in Maine and painted the sea in all kinds of weather. He knew this part of the ocean, too. \"I have crossed the Gulf Stream ten times,\" he wrote, \"and I should know something about it.\"",
+    intro:"You've been out on the waves for a while. Now let's look closer.",
+    src:"images/gulf-stream.jpg", tiles:"images/gulf-stream-large.jpg",
+    prompts:[
+      "Just look. One small boat, and a very big sea.",
+      "Let your eyes ride up and down the waves. How does your tummy feel?",
+      "Look at the boat. What do you think happened to it?",
+      "Look at the man. Where is he looking? What might he be thinking about?",
+      "Look far away, all along the edge of the sea. What do you see? What do you think happens next?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"oxbow", museum:"met", title:"The Oxbow", artist:"Thomas Cole",
+    card:"A storm on one side, sunshine on the other, and a river that almost makes a loop.",
+    subtitle:"The view from a mountaintop, just after a thunderstorm.",
+    alt:"View from Mount Holyoke, Northampton, Massachusetts, after a Thunderstorm, known as The Oxbow, by Thomas Cole: from a wild, rocky hill with a broken tree and dark storm clouds on the left, we look down on a sunny valley of farm fields on the right, where a wide river curves around in a big loop",
+    meet:"Thomas Cole was born in England and came to America with his family when he was seventeen. He mostly taught himself to paint. He hiked through the mountains with his sketching things under his arm, then turned his sketches into big paintings back in his studio.",
+    intro:"You've enjoyed the view. Now let's go exploring on the mountain.",
+    src:"images/oxbow.jpg", tiles:"images/oxbow-large.jpg",
+    prompts:[
+      "Just look. You're standing on top of a mountain, and a storm has just gone by.",
+      "Look at the left side, then the right side. How are they different?",
+      "Follow the river with your eyes, all the way around the bend.",
+      "Where is the storm now? Can you find the rain?",
+      "Where would you rather be: up here in the wild woods, or down there by the farms? Why?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"andes", museum:"met", title:"Heart of the Andes", artist:"Frederic Edwin Church",
+    card:"A snowy mountain, a rushing waterfall, and every single leaf.",
+    subtitle:"A whole world in one painting, from warm forest to cold snow.",
+    alt:"Heart of the Andes by Frederic Edwin Church: a wide view in South America, with a snow-covered mountain far away on the left, brown hills, a green valley with a tiny village, a waterfall spilling into a pool, and trees, vines and flowers painted in tiny detail close up",
+    meet:"When Frederic Church was eighteen, he went to live and learn with Thomas Cole, who painted The Oxbow. Later he went to South America twice to sketch its mountains and plants. When he showed this painting in New York, thousands of people bought tickets and looked at it through opera glasses, like little binoculars.",
+    intro:"You've seen the whole view. Now let's look the way those visitors did: up close.",
+    src:"images/heart-of-the-andes.jpg", tiles:"images/heart-of-the-andes-large.jpg",
+    prompts:[
+      "Just look. The real painting is ten feet wide, so pretend it fills a whole wall.",
+      "Pretend your eyes are walking. Start on the path at the bottom, and see how far you can go.",
+      "Find the coldest spot in the painting. Now find the warmest.",
+      "Pick one plant and look at its leaves. Then find a plant that's completely different.",
+      "If you sat down by the waterfall, what would you hear? What would you smell?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"broncho", museum:"met", title:"The Broncho Buster", artist:"Frederic Remington", kind:"sculpture",
+    card:"A wild horse, a cowboy, and one very bumpy ride.",
+    subtitle:"Heavy metal that looks like it's about to leap away.",
+    alt:"The Broncho Buster by Frederic Remington: a dark bronze sculpture of a cowboy hanging on to a horse that is rearing up on its back legs, one of his arms flung out behind him and a rein dangling to the ground",
+    meet:"Frederic Remington grew up in northern New York and became famous for his magazine pictures of cowboys, horses and soldiers. Then a sculptor encouraged him to try making a sculpture, and this cowboy was his very first one! Near the end of his life he made it again, bigger. That's the one you see here.",
+    intro:"You've held on tight. Now let's look closer.",
+    src:"images/broncho-buster.jpg", tiles:"images/broncho-buster-large.jpg", thumbPos:"50% 18%",
+    // looking happens in 3D: the photo turns into a model you can walk around (sculpture3d.js)
+    model3d:{
+      dir:"models/broncho/", other:"chicago.jpg",
+      says:["It all started with one photo.", "A computer turned it into thousands of dots.", "But the photo doesn't show the back!", "So it borrowed the back from another one, in Chicago.", "Now you can walk all the way around it."],
+      note:"A computer model to get you ready for the real one. Photos: The Metropolitan Museum of Art; The Art Institute of Chicago, George F. Harding Collection."
+    },
+    prompts:[
+      "Just look. A cowboy, and a horse that doesn't want anybody on its back.",
+      "Start at the tip of the tail and follow the horse with your eyes, all the way to its nose.",
+      "Which parts of the horse are touching the ground?",
+      "Look at the cowboy. What is he holding on to?",
+      "Nothing here is really moving. So why does it feel like it is? What happens next?"
+    ],
+    // literal finds first, all on the Met's own photo; then two with no wrong answer: how rough should he be, and where to stand
+    stops:[
+      {find:"Can you find the horse's tail?", cx:0.18, cy:0.735, box:{x:0.04, y:0.62, w:0.29, h:0.2}, areas:[{poly:[[0.055,0.675],[0.12,0.695],[0.2,0.705],[0.225,0.635],[0.27,0.66],[0.295,0.735],[0.275,0.765],[0.25,0.785],[0.2,0.815],[0.165,0.785],[0.08,0.775],[0.065,0.72]]}],
+        title:"A flying tail", body:"There's no wind in a sculpture, but look at that tail go! It's made of hard metal, and Remington still made the hair whip around. What does it tell you about how the horse is moving?"},
+      {find:"Can you find the hand that's holding on?", cx:0.632, cy:0.215, box:{x:0.51, y:0.14, w:0.24, h:0.14}, areas:[{x:0.575, y:0.18, w:0.105, h:0.07}], hint:"near the horse's mane",
+        title:"Hang on!", body:"This hand has the reins and a rope. His other arm is flung way out behind him. Try it: one fist tight, one arm out. Which way does your body lean?"},
+      {find:"His foot slipped out of something. Can you find the empty stirrup?", cx:0.478, cy:0.43, box:{x:0.33, y:0.335, w:0.3, h:0.18}, areas:[{x:0.45, y:0.385, w:0.062, h:0.09}], hint:"below his knee, near the middle of the horse",
+        title:"Whoops", body:"A stirrup is a loop for a rider's foot. This one is empty, so it's swinging loose. What else is coming loose on this ride?"},
+      {find:"Can you find the two hooves holding everything up?", cx:0.49, cy:0.835, box:{x:0.3, y:0.755, w:0.38, h:0.15}, areas:[{poly:[[0.33,0.815],[0.385,0.815],[0.47,0.85],[0.46,0.88],[0.37,0.875]]},{poly:[[0.51,0.79],[0.56,0.79],[0.63,0.83],[0.61,0.86],[0.53,0.845]]}], hint:"at the bottom of the back legs",
+        title:"A balancing act", body:"The whole ride, horse and cowboy, balances on two back hooves! Bronze is strong enough for that. If these skinny legs were carved from marble, they'd probably snap."},
+      {find:"Can you find the loop of rope on the ground?", cx:0.46, cy:0.828, box:{x:0.31, y:0.765, w:0.3, h:0.12}, areas:[{x:0.415, y:0.795, w:0.105, h:0.06}], hint:"between the two back hooves",
+        title:"Follow the rope", body:"Start at the loop and follow the rope up with your finger. Where does it go? It's one long, skinny line of metal, running all the way up to his hand."},
+      {find:"There are words on this sculpture. Can you find them?", cx:0.49, cy:0.892, box:{x:0.27, y:0.855, w:0.46, h:0.06}, areas:[{x:0.28, y:0.868, w:0.44, h:0.045}], hint:"along the front edge of the base",
+        title:"It was a present", body:"They say who it was for: Jacob Ruppert, on November 9, 1910. It came from a group of New York beer makers, because he made beer too. A few years later he became an owner of the New York Yankees!"},
+      {find:"Smooth or splash?", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        smooth:{
+          say:["He's so rough and bumpy! It looks like the bronze is splashing out in every direction. Is that a mistake?",
+               "A computer can make a much smoother horse. Rub him, nice and slow, and see!",
+               "A computer made this horse. It's shiny and smooth, with every hair in place. Is it better?",
+               "Maybe Remington worked like this: Yah! Bam! Yee-ha! Tap him all over.",
+               "Here's how Remington left him. A computer can make him smoother, or even wilder. Now you choose! Where would you stop?"],
+          better:[["Yes", "He's very handsome! But where did the splash go?"], ["No", "What's missing? The splash!"]],
+          tip:[["Slide to turn him.", "Drag to turn him."], ["Press and rub with one finger.", "Hold the button down and rub."], ["Slide to turn him.", "Drag to turn him."], ["Tap, tap, tap!", "Click, click, click!"], ["", ""]],
+          go:["Let's fix it", "", "", "", "I'd stop here"], all:["Smooth the rest", "All at once!"],
+          words:["Yah!", "Bam!", "Yee-ha!"], mark:"Remington", ends:["Smoother", "Wilder"],
+          lead:["You chose smoother! Remington chose this.", "You chose the same as Remington!", "You chose wilder! Remington chose this."],
+          flat:"A computer can make Remington's horse smoother, or even wilder. Slide to see, then you choose! Where would you stop?",
+          pics:["models/broncho/smooth.jpg", "models/broncho/real.jpg", "models/broncho/wild.jpg"]
+        },
+        title:"Not a mistake. A choice!", body:"A computer can make him smooth or wild. But somebody has to choose! Remington loved the idea of wild, brave cowboys, so he left in the bumps. That choice is the art. He made this big model in just a few weeks. He must have felt pretty wild and brave himself!"},
+      {find:"Pick your spot", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        spot:{
+          ask:["Walk around the ride. Where does it look the wildest?", "Now find where he looks most likely to fall off."],
+          see:["What can you see from here that you couldn't see from the front?", "What can you see from here that you couldn't see from the back?"],
+          compare:"Same horse, same second. Which one tells the story better?",
+          // where each turn of the model is in the room (the first is the front)
+          places:[[10, "on the side with the writing"], [100, "in front of the horse's nose"], [190, "on the side across from the writing"], [280, "behind the horse's tail"]],
+          card:"Is it still the best view? Then peek at the back of his hat. Our photo couldn't show it!",
+          flat:"At the Met, walk all the way around the ride. Where does it look the wildest? Where does he look most likely to fall off? Then peek at the back of his hat. Our photo couldn't show it!"
+        },
+        title:"Your spot at the Met", body:""}
+    ],
+    done:[
+      "Frederic Remington made his first Broncho Buster in 1895. It was a big hit. Near the end of his life he made it again, larger and wilder. The one at the Met is that bigger one, almost three feet tall.",
+      "Walk past a painting and it's still the same picture. Walk around a sculpture like this and every step gives you a new one. That's why you got to pick your own spot.",
+      "At the Met, go to the American Wing and find your spot. Then keep walking, slowly, all the way around. What did you see that a screen can't show you?"
+    ]
+  },
+  {
+    id:"hiawatha", museum:"met", title:"Hiawatha", artist:"Edmonia Lewis", kind:"sculpture",
+    card:"The hero of a famous poem, carved from smooth white stone.",
+    subtitle:"A quiet face, soft feathers and fur, and all of it is stone.",
+    alt:"Hiawatha by Edmonia Lewis: the head and shoulders of a young Native American man carved in white marble, with feathers in his long hair, a necklace of pointed beads, and a robe with a furry edge over one shoulder, looking calmly down and to the side",
+    meet:"Edmonia Lewis's mother was Ojibwe (say oh-JIB-way) and her father was Black. As a little girl she was called Wildfire. She moved to Rome, in Italy, to carve marble, and she became famous around the world. Many sculptors there paid helpers to do the carving. At first she did her own, and later she had helpers too.",
+    intro:"You've sat quietly with him. Now let's look closer.",
+    src:"images/hiawatha.jpg", tiles:"images/hiawatha-large.jpg", thumbPos:"50% 6%",
+    prompts:[
+      "Just look. Try to keep as still as he is.",
+      "Look at his face. What kind of thoughts do you think he's having?",
+      "All of this is hard stone. Can you find a part that looks soft?",
+      "What is he wearing? Look at his hair, his neck and his shoulder.",
+      "If he could talk, what do you think his voice would sound like?"
+    ],
+    stops:[],
+    done:[]
+  },
+  {
+    id:"madamex", museum:"met", title:"Madame X", artist:"John Singer Sargent",
+    card:"A long black dress, a turned head, and a portrait that got everyone talking.",
+    subtitle:"She is looking at something. But not at you.",
+    alt:"Madame X by John Singer Sargent: a pale woman in a long black dress with sparkling straps stands with her face turned to the side, one hand leaning on a small round table and the other holding a closed fan, in front of a plain brown background",
+    meet:"John Singer Sargent was an American who grew up traveling all over Europe with his family. He was still in his twenties when he showed this portrait in Paris, and people made fun of it. He kept it in his own studio for years. When he finally sold it to the Met, he wrote, \"I suppose it is the best thing I have done.\"",
+    intro:"You've met Madame X. Now let's look closely, from her head to the hem of her dress.",
+    src:"images/madame-x.jpg", tiles:"images/madame-x-large.jpg", thumbPos:"50% 11%", tall:true,
+    prompts:[
+      "Just look. She isn't looking at you. What do you think she's looking at?",
+      "Follow the edge of her with your eyes, from her nose all the way down to the floor.",
+      "Try standing just like her: lean one hand on a table, and turn your head to the side. Is it easy?",
+      "What else is in the room? Why do you think the painter left it so empty?",
+      "If you could ask her one question, what would it be?"
+    ],
+    stops:[
+      {find:"Find the tiny moon sparkling in her hair.", cx:0.498, cy:0.1205, r:0.075, hit:0.08, z:4.6, hint:"right on top of her head",
+        title:"A moon made of diamonds", body:"A little moon like this was the sign of Diana, the Roman goddess of the moon and of hunting."},
+      {find:"Find her bright pink ear.", cx:0.467, cy:0.184, r:0.1, hit:0.075, z:3.2, hint:"just behind her cheek",
+        title:"One pink ear", body:"She wore so much powder that her skin looks pale, almost lavender. But not her ear! Remember that ear. It comes up again soon."},
+      {find:"Find the sparkly straps holding up her dress.", cx:0.48, cy:0.29, box:{x:0.27, y:0.215, w:0.44, h:0.15},
+        areas:[{poly:[[0.318,0.262],[0.374,0.262],[0.372,0.3],[0.368,0.345],[0.306,0.345],[0.316,0.3]]}, {poly:[[0.534,0.248],[0.586,0.248],[0.612,0.275],[0.638,0.318],[0.598,0.326],[0.572,0.3]]}],
+        hint:"on her shoulders",
+        title:"Two sparkly straps", body:"They look like chains made of jewels. One of them caused a giant fuss. You'll hear why in a minute!"},
+      {find:"Find the hand that's bent backward.", cx:0.25, cy:0.535, box:{x:0.04, y:0.36, w:0.46, h:0.24},
+        areas:[{poly:[[0.188,0.5],[0.245,0.494],[0.268,0.514],[0.302,0.534],[0.313,0.557],[0.285,0.571],[0.245,0.574],[0.222,0.556],[0.198,0.538]]}],
+        hint:"on the little table",
+        title:"Now you try it", body:"Lean on a table and turn your whole arm around, the way she does. Comfy? Sargent made about thirty practice drawings of her before he picked this pose."},
+      {find:"The snooty people", cx:0.5, cy:0.3, box:{x:0, y:0, w:1, h:1},
+        story:{
+          // everything in quotation marks was really said or printed (… = words left out). The people are from cartoons that Honoré Daumier
+          // drew at the same yearly art show in Paris (1852 to 1865), in the Met's own collection.
+          crowd:{src:"images/madame-x/crowd.webp", say:"Honoré Daumier drew this crowd at the very same show, 32 years earlier."},
+          people:{ critic:["images/madame-x/snoot-critic.webp", 446, 648, 0.35], couple:["images/madame-x/snoot-couple.webp", 772, 553, 0.36], tall:["images/madame-x/snoot-tall.webp", 332, 656, 0.46], stout:["images/madame-x/snoot-stout.webp", 422, 654, 0.48] },
+          steps:[
+            {say:"Paris, 1884. Everybody came to a giant art show.", crowd:true, more:"When they got to Madame X, they laughed! They were so snooty. (Snooty means you think you're better than everyone else.) Show me your snootiest face."},
+            {say:"They made fun of her skin.", who:"critic", quote:"The bluish coloring\u2026 atrocious!", box:{x:0.2, y:0.095, w:0.56, h:0.25}, more:"Atrocious means really, really awful. Read it in your snootiest voice."},
+            {say:"They made fun of her ears.", who:"couple", quote:"She paints her ears rose!", box:{x:0.4, y:0.14, w:0.15, h:0.082}, more:"Rose is a fancy word for pink. Snooty voice!"},
+            {say:"They made fun of how she was standing.", who:"tall", quote:"The pose\u2026 is absurd!", box:{x:0.12, y:0.085, w:0.66, h:0.5}, more:"Absurd means very, very silly."},
+            {say:"And they made a giant fuss about her dress.", who:"stout", quote:"Her dress\u2026 looks like it is about to fall off!", box:{x:0.29, y:0.235, w:0.4, h:0.17}, more:"One strap was slipping off her shoulder. Sargent painted it back up later."},
+            {say:"Here's an art expert from today, looking at the very same skin.", expert:{quote:"as smooth as alabaster", who:"Elizabeth L. Block", what:"Art historian, 2018"}, box:{x:0.2, y:0.095, w:0.56, h:0.25}, more:"Alabaster is a smooth, pale stone for carving statues. Atrocious? Alabaster? Same skin, new words. That's the trick!"},
+            {say:"Your turn! Say the same thing, but make it a compliment.", who:"couple", quote:"She paints her ears rose!", box:{x:0.4, y:0.14, w:0.15, h:0.082}, start:"Her ears are as pink as\u2026", flip:"Same ears, new words!"},
+            {say:"Flip this one, too.", who:"tall", quote:"The pose\u2026 is absurd!", box:{x:0.12, y:0.085, w:0.66, h:0.5}, start:"She stands like\u2026", flip:"Same pose, new words!"},
+            {say:"One more. Make it a compliment!", who:"stout", quote:"Her dress\u2026 looks like it is about to fall off!", box:{x:0.29, y:0.235, w:0.4, h:0.17}, start:"\u201cIt's on purpose!\u201d", more:"That's her answer in a real cartoon from 1884. Say it as cool as you can, or make up your own.", flip:"Now that's how you do it."},
+            {say:"Here's what really happened.", box:{x:0, y:0, w:1, h:1}, more:"The teasing hurt. Madame X cried, and she and her mother asked Sargent to take the painting down. But seven years later she turned her head to the side again for another painter, with one strap down. On purpose!"}
+          ]
+        },
+        title:"Try it for real", body:"If somebody teases you, say the same thing in new words. \u201cYep, my hair IS big. Like a lion's!\u201d And if they keep being mean, tell a grown-up you trust."},
+      {find:"What if Sargent had tried to please the snooty people? Make her as soft and sweet as you like.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // The bouquets are cut from paintings at the Met: Van Gogh's Irises and Roses, Redon's Vase of Flowers (Pink Background),
+        // Manet's Peonies, Renoir's Bouquet of Chrysanthemums and Fantin-Latour's Summer Flowers. The chairs are at the Met, too.
+        dress:{
+          dir:"images/madame-x/", w:1044, h:2048, save:"madamex-room",
+          fixed:{ shadow:[0,213,1044,1781], table:[0,1109,428,939], "her-light":[206,225,539,1002], "her-dark":[206,225,539,1002] },
+          thumbs:{src:"images/madame-x/choices.webp", cols:6, rows:5},
+          tabs:[
+            {key:"dress", name:"Dress", tile:6, at:[335,621,688,1335], hint:"Pick a dress, or tap the one she's wearing.", items:[
+              {id:"black", name:"Sargent's black dress", at:[333,621,690,1335]},
+              {id:"pink", name:"Pink satin!", words:"a pink dress"}, {id:"sky", name:"Sky blue!", words:"a sky blue dress"}, {id:"butter", name:"Butter yellow!", words:"a yellow dress"},
+              {id:"lavender", name:"Lavender!", words:"a lavender dress"}, {id:"mint", name:"Mint green!", words:"a mint green dress"}, {id:"roses", name:"Roses all over!", words:"a dress covered in roses"},
+              {id:"dots", name:"Polka dots!", words:"a polka dot dress"}, {id:"stripes", name:"Stripes!", words:"a striped dress"}, {id:"rainbow", name:"A rainbow dress!", words:"a rainbow dress"}]},
+            {key:"flowers", name:"Flowers", tile:16, none:"No flowers", hint:"These all come from paintings at the Met.", items:[
+              {id:"irises", name:"Vincent van Gogh painted these irises.", words:"irises", at:[0,862,310,396]}, {id:"roses", name:"Vincent van Gogh painted these roses.", words:"roses", at:[0,762,273,496]},
+              {id:"wildflowers", name:"Odilon Redon painted these flowers.", words:"flowers", at:[0,722,255,536]}, {id:"peonies", name:"\u00c9douard Manet painted these peonies.", words:"peonies", at:[0,792,264,466]},
+              {id:"chrysanthemums", name:"Auguste Renoir painted this bouquet.", words:"flowers", at:[0,802,277,456]}, {id:"summer", name:"Henri Fantin-Latour painted these.", words:"flowers", at:[0,862,279,396]}]},
+            {key:"curtain", name:"Curtain", tile:26, none:"No curtain", hint:"Pick a curtain.", at:[0,0,412,1260], items:[
+              {id:"rose", name:"A rosy curtain.", words:"a pink curtain"}, {id:"gold", name:"A gold curtain.", words:"a gold curtain"}, {id:"blue", name:"A blue curtain.", words:"a blue curtain"}, {id:"white", name:"A white curtain.", words:"a white curtain"}]},
+            {key:"chair", name:"Chair", tile:22, none:"No chair", hint:"These are real chairs at the Met.", items:[
+              {id:"pink", name:"A soft pink armchair from France.", words:"a pink chair", at:[574,1013,470,725]}, {id:"yellow", name:"This came from a French king's game room!", words:"a yellow chair", at:[526,1012,518,726]},
+              {id:"flowers", name:"The flowers are woven into the cloth.", words:"a flowery chair", at:[536,1014,508,724]}, {id:"mint", name:"A mint green chair.", words:"a green chair", at:[552,1014,492,724]}]},
+            {key:"wall", name:"Wall", tile:0, at:[0,0,1044,2048], hint:"Pick a wall.", items:[
+              {id:"sargent", name:"Sargent's plain brown wall"}, {id:"rose", name:"Sargent tried pink, then changed his mind!", words:"a pink wall"}, {id:"sky", name:"Sky blue.", words:"a blue wall"},
+              {id:"butter", name:"Butter yellow.", words:"a yellow wall"}, {id:"sage", name:"Soft green.", words:"a green wall"}, {id:"paper", name:"Flowery wallpaper!", words:"flowery wallpaper"}]}
+          ]
+        },
+        title:"Your Madame X", body:"You made all those choices, just like a painter does. Does she feel like the same person? We saved your picture. You'll see it again in a minute."},
+      {find:"Three by Sargent", cx:0.5, cy:0.5, title:"Three by Sargent", body:"",
+        // All three hang in the same room. The Met has no free photos of the other two, but both paintings are long out of copyright:
+        // The Wyndham Sisters is the public-domain copy at standardebooks.org; Mr. and Mrs. I. N. Phelps Stokes was put together from
+        // the whole picture and three close-ups at victorianweb.org.
+        trio:{
+          works:{
+            a:{name:"Madame X", year:1884, src:"images/madame-x.jpg", tiles:"images/madame-x-large.jpg", alt:"Madame X in her black dress, with her face turned away"},
+            b:{name:"Mrs. Stokes", year:1897, src:"images/stokes.jpg", tiles:"images/stokes-large.jpg", alt:"Mr. and Mrs. I. N. Phelps Stokes by John Singer Sargent: a smiling woman in a dark jacket and a long white skirt, a straw hat in one hand and the other hand on her hip, with her husband in the shadows behind her"},
+            c:{name:"The sisters", year:1899, src:"images/wyndham.jpg", tiles:"images/wyndham-large.jpg", alt:"The Wyndham Sisters by John Singer Sargent: three women in white dresses sit together on a big sofa in a dark room, with white flowers beside them"},
+            yours:{name:"Yours", src:"images/madame-x/softened.webp", alt:"Your Madame X", words:"a pink dress, peonies and a yellow chair"}
+          },
+          steps:[
+            {q:"Which one is looking right at you?", answer:"bc", view:{ a:{x:0.34, y:0.09, w:0.32, h:0.16}, b:{x:0.32, y:0.07, w:0.46, h:0.17}, c:{x:0.24, y:0.31, w:0.6, h:0.32} },
+              say:{ b:"Mrs. Stokes is, with a smile. One of the sisters is looking at you, too. Can you find her?", c:"One of the sisters is. Can you find her? Mrs. Stokes is looking at you, too." }},
+            {q:"Which one is dressed for a walk?", answer:"b",
+              say:{ b:"A jacket, a long plain skirt, and a straw hat in her hand. Sargent planned to paint her in a fancy dress. Then she walked in like this, and he liked it better!" }},
+            {q:"Which one would the snooty people laugh at?",
+              say:{ a:"They sure did! What would you say back?", b:"Maybe! Her hand is on her hip and her husband is way back in the shadows. What would they say? What would you say back?", c:"Maybe! People loved this one when it was new. But what could a snooty person say? What would you say back?" }},
+            {q:"Which one doesn't care what you think?",
+              say:{ a:"She won't even look at you! What else tells you?", b:"What tells you? That smile? That hand on her hip?", c:"One sister is looking far away. What do you think she's thinking about?" }},
+            {q:"Now look at yours next to Sargent's.", show:["yours", "a", "c"], names:{a:"Sargent's"}, label:"Yours and Sargent's",
+              note:"You gave her {words}. Sargent could paint all of that, too. Look at the sisters: white dresses, a sofa, flowers!"},
+            {q:"Sargent made a bold choice.", loud:true, show:["yours", "a", "c"], names:{a:"Sargent's"}, label:"Yours and Sargent's",
+              note:"For Madame X he left all that out. A plain wall, a black dress, a turned head. It was his idea to paint her, and she said yes. Why do you think he chose that? Why did she?"},
+            {q:"Did he change after everyone laughed?", years:true, ask:true, label:"Last question",
+              note:"He painted Mrs. Stokes 13 years later, and the sisters 2 years after that. What got softer? What's still bold?"},
+            {q:"Did he change after everyone laughed?", years:true, ask:true, same:true, label:"Last question",
+              note:"Maybe he got softer: white dresses, flowers, a smile. Or maybe he kept right on painting bold women, when not many people cheered for them. Look who's out in front, with her hand on her hip! What do you think?"}
+          ]
+        }}
+    ],
+    done:[
+      "In 1884 people laughed at Madame X. Today she's one of the most famous paintings in the whole museum.",
+      "Her pale skin, her pink ear, her turned head, her sparkly straps: what they teased her about is what people remember.",
+      "At the Met, find her and stand the way she stands. Mrs. Stokes and the sisters are in the very same room! And if you hear somebody say something snooty, you know what to do. Same thing, new words."
+    ]
+  },
+  {
+    // the Met has no free photo of this one: the picture is the public-domain copy at arthistoryproject.com
+    id:"ernesta", museum:"met", title:"Ernesta (Child with Nurse)", artist:"Cecilia Beaux",
+    card:"A two-year-old in a pink hat, holding on to a grown-up we can't quite see.",
+    subtitle:"A little girl, a big white dress, and a hand to hold.",
+    alt:"Ernesta (Child with Nurse) by Cecilia Beaux: a little girl in a long white dress and a pink hat looks out at us, one arm stretched up to hold the hand of a grown-up in white whose head and shoulders are outside the picture",
+    meet:"Cecilia Beaux grew up in Philadelphia with her grandmother and her aunts. She became one of the best-known portrait painters in America, and the first woman to teach full-time at Philadelphia's famous art school. This little girl is her niece, Ernesta, who was two years old.",
+    intro:"You've said hello to Ernesta. Now let's look closer.",
+    src:"images/ernesta.jpg", tiles:"images/ernesta-large.jpg", thumbPos:"50% 22%",
+    prompts:[
+      "Just look. Say hello to Ernesta.",
+      "Look at her eyes. What do you think she's thinking?",
+      "Who is holding her hand? Why do you think the painter didn't show us her face?",
+      "Crouch down until you're as small as Ernesta. What do grown-ups look like from down there?",
+      "Look at all the white in this painting. What other colors can you find hiding in it?"
+    ],
+    stops:[],
+    done:[]
   }
 ];
 
@@ -1276,9 +1587,10 @@ window.WORKS = [
 // first plain looking (with right answers, and showing that "both" and "neither" are real answers),
 // then how each person presents herself, then open questions where any answer is fine.
 // view = the part of each work to show for a question (fractions of that work; whole work if left out).
+// A pair still being built can have questions:[] and no end: it shows the two works side by side and says more is coming.
 window.PAIRS = [
   {
-    id:"thursby-thomas", museum:"bruce", a:"thursby", b:"thomas", names:["Mrs. Thursby", "Tracey"],
+    id:"thursby-thomas", museum:"bruce", a:"thursby", b:"thomas", names:["Sargent", "Thomas"],
     title:"Two portraits", sub:"Sargent and Mickalene Thomas", cover:"images/pair-thursby-thomas.jpg",
     card:"Two women, painted 125 years apart. Which one...?",
     questions:[
@@ -1300,14 +1612,14 @@ window.PAIRS = [
     end:{title:"How do you want to be seen?", body:"There was no wrong answer to that last one. At the Bruce, these two hang in a room called Identity, and its wall asks: How do you see yourself? How do you want others to see you? If someone painted your portrait, how would you sit? What would be in your room?"}
   },
   {
-    id:"arch-davis", museum:"bruce", a:"arch", b:"davis", names:["The Arch", "The Square"],
-    title:"Two Americans in Europe", sub:"The Arch of Titus and Place des Vosges", cover:"images/pair-arch-davis.jpg",
+    id:"arch-davis", museum:"bruce", a:"arch", b:"davis", names:["Healy, Church & McEntee", "Davis"],
+    title:"Americans in Europe", sub:"The Arch of Titus and Place des Vosges", cover:"images/pair-arch-davis.jpg",
     card:"Rome and Paris, painted by visitors from America. Which one...?",
     questions:[
       {q:"Which one has people in it?", answer:"a", yes:"Five people stand under the arch. The square is completely empty."},
       {q:"Which one has a blue sky?", answer:"both", yes:"Look through the arch, and above the rooftops."},
       {q:"Which one shows nighttime?", answer:"neither", yes:"Both are sunny days. One is full of deep shadows, and the other has no shadows at all."},
-      {q:"Which one has a pink building?", answer:"b", yes:"The real building isn't pink. The painter just liked it that way."},
+      {q:"Which one has a pink building?", answer:"b", yes:"The real building isn't pink. Davis just liked it that way."},
       {q:"Which one shows a place far away from America?", answer:"both", yes:"The arch is in Rome, Italy. The square is in Paris, France. American artists sailed across the ocean to paint them."},
       {q:"Which one could you use like a photo, to see just how the place looked?",
         say:{a:"The arch painters showed every stone and shadow, almost like a camera.", b:"Interesting! The shapes are right, even if the colors are made up.", both:"Each one keeps something real: one the stones and shadows, the other the shapes.", neither:"True, a painting is never quite a photo. Somebody chose what to put in."}},
@@ -1319,17 +1631,17 @@ window.PAIRS = [
     end:{title:"Two ways to tell the truth", body:"There was no wrong answer to that last one. One painting shows how a place looked. The other shows how a place felt. Think of somewhere you love. Would you paint how it looks, or how it feels?"}
   },
   {
-    id:"bierstadt-okeeffe", museum:"bruce", a:"bierstadt", b:"whiteflower", names:["The Lake", "The Flower"],
+    id:"bierstadt-okeeffe", museum:"bruce", a:"bierstadt", b:"whiteflower", names:["Bierstadt", "O'Keeffe"],
     title:"Big and small", sub:"Bierstadt and O'Keeffe", cover:"images/pair-bierstadt-okeeffe.jpg",
     card:"A whole mountain valley and one single flower. Which one...?",
     questions:[
       {q:"Which one has an animal?", answer:"a", yes:"One tiny deer, down by the water. O'Keeffe's flower doesn't have a single visitor, not even a bee."},
       {q:"Which one has a person?", answer:"neither", yes:"Nobody at all. In both paintings, the only person there is you."},
-      {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky and the ground, so you can't tell how big her flower really is."},
-      {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"O'Keeffe's flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
+      {q:"Which one has the sky?", answer:"a", yes:"Pale sky over the mountains. O'Keeffe left out the sky, so you can't tell how big her flower really is."},
+      {q:"Which one is painted bigger than the real thing?", answer:"b", yes:"Her flower is many times bigger than a real one. Bierstadt did the opposite: he shrank a whole mountain valley to fit on a small sheet of paper."},
       {q:"Which one has something too big to fit in the picture?", answer:"both", yes:"O'Keeffe's petals run off the edges, and so do Bierstadt's mountains and tall pines. When something doesn't fit, it feels huge."},
       {q:"Which one has a smoother painted surface?", answer:"b", view:{a:{x:0.79, y:0.28, w:0.19, h:0.26}, b:{x:0.16, y:0.08, w:0.28, h:0.32}},
-        yes:"O'Keeffe blended her paint until the brushstrokes almost disappear. Bierstadt built his trees out of lots of little dabs you can see up close."},
+        yes:"She blended her paint until the brushstrokes almost disappear. Bierstadt built his trees out of lots of little dabs you can see up close."},
       {q:"Which one is quieter?",
         say:{a:"The lake is so still it works like a mirror. What sounds do you think you'd hear?", b:"Up close, inside a flower, the whole world goes quiet. What would a bee hear?", both:"Both are very still. Nothing is moving, not even the water.", neither:"Interesting! What do you hear? Wind? Water? Buzzing?"}},
       {q:"Which one would you rather step into?",
@@ -1340,16 +1652,16 @@ window.PAIRS = [
     end:{title:"Two ways to make nature big", body:"There was no wrong answer to that last one. Bierstadt fit a whole valley onto a small sheet and made you feel tiny inside it. O'Keeffe took a flower you could hold and made it bigger than you. Next time you're outside, try both: stand back and look at something huge, then crouch down and look at something tiny, really close."}
   },
   {
-    id:"vonwiegand-lewis", museum:"bruce", a:"vonwiegand", b:"lewis", names:["The Blocks", "The Tangles"],
+    id:"vonwiegand-lewis", museum:"bruce", a:"vonwiegand", b:"lewis", names:["Von Wiegand", "Lewis"],
     title:"Blocks and tangles", sub:"Von Wiegand and Norman Lewis", cover:"images/pair-vonwiegand-lewis.jpg",
     card:"Neat blocks and wild tangles, both painted in 1953. Which one...?",
     questions:[
-      {q:"Which one has curvy lines?", answer:"b", yes:"Lewis's lines swoop, curl and zigzag. In von Wiegand's painting, every single edge is straight."},
+      {q:"Which one has curvy lines?", answer:"b", yes:"His lines swoop, curl and zigzag. In von Wiegand's painting, every single edge is straight."},
       {q:"Which one has red in it?", answer:"both", yes:"Von Wiegand put her red in big, flat blocks. Lewis put his in little flashes, all through the tangles."},
       {q:"Which one is a picture of a real place?", answer:"neither", yes:"No sky, no street, no room: just color and line. You might see towers or a crowd in them, but that's up to you. Art like this is called abstract."},
       {q:"Which one has a spiral?", answer:"both", view:{a:{x:0.19, y:0.19, w:0.52, h:0.52}, b:{x:0.18, y:0.28, w:0.32, h:0.45}},
         yes:"Lewis curled his lines into little snail shells. Von Wiegand's blocks spiral too: around and around, smaller and smaller, into the middle. One spiral is curly, and one is square!"},
-      {q:"Which one lets you see the bare canvas?", answer:"b", yes:"The tan between Lewis's towers is the canvas itself, with no paint on it at all. Von Wiegand filled hers edge to edge with blocks of color."},
+      {q:"Which one lets you see the bare canvas?", answer:"b", yes:"The tan between his towers is the canvas itself, with no paint on it at all. Von Wiegand filled hers edge to edge with blocks of color."},
       {q:"Which one looks like it's moving?",
         say:{a:"Where do your eyes go? Around and around, into the middle?", b:"Lines that run, swirl and zigzag. It almost looks like it's dancing!", both:"Lewis's lines dance, and von Wiegand's blocks pull your eyes around and around to the middle. Two kinds of moving!", neither:"True, paintings can't really move. But can they make your eyes move?"}},
       {q:"Which one feels calm?",
@@ -1359,4 +1671,28 @@ window.PAIRS = [
     ],
     end:{title:"Two kinds of jazz", body:"There was no wrong answer to that last one. Von Wiegand and Lewis painted these in the very same year, with nothing but color and line, and they came out completely different. Hers fits together like a puzzle, around one still square. His runs free, like a jazz solo. Next time you hear music you love, try drawing it. Does it come out as blocks, or as squiggles?"}
   },
+  {
+    id:"leutze-homer", museum:"met", a:"washington", b:"gulfstream", names:["Leutze", "Homer"],
+    title:"Two boats", sub:"Leutze and Homer", cover:"images/pair-leutze-homer.jpg",
+    card:"A boat packed with people, and a boat with only one man. Which one...?",
+    questions:[]
+  },
+  {
+    id:"cole-church", museum:"met", a:"oxbow", b:"andes", names:["Cole", "Church"],
+    title:"Teacher and student", sub:"Cole and Church", cover:"images/pair-cole-church.jpg",
+    card:"Two enormous views, one by a teacher and one by his student. Which one...?",
+    questions:[]
+  },
+  {
+    id:"remington-lewis", museum:"met", a:"broncho", b:"hiawatha", names:["Remington", "Lewis"],
+    title:"Bronze and marble", sub:"Remington and Edmonia Lewis", cover:"images/pair-remington-lewis.jpg",
+    card:"One is dark and wild, one is white and still. Which one...?",
+    questions:[]
+  },
+  {
+    id:"sargent-beaux", museum:"met", a:"madamex", b:"ernesta", names:["Sargent", "Beaux"],
+    title:"Black dress, white dress", sub:"Sargent and Beaux", cover:"images/pair-sargent-beaux.jpg",
+    card:"One stands all alone, one has a hand to hold. Which one...?",
+    questions:[]
+  }
 ];

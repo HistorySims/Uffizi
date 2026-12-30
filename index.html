@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-22g";
+  window.APP_VERSION = "2026-12-30e";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,7 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-22g"></script>
+<script src="works.js?v=2026-12-30e"></script>
+<script src="sculpture3d.js?v=2026-12-30e"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -47,13 +48,13 @@
     transition:transform .15s ease, background .2s ease, color .2s ease, border-color .2s ease;}
   .btn:active{transform:scale(.97);}
   .btn-primary{background:var(--gold);color:#1a1206;box-shadow:0 6px 26px -10px rgba(201,162,75,.7);}
-  .btn-primary:hover{background:var(--gold-bright);}
+  @media (hover:hover){.btn-primary:hover{background:var(--gold-bright);}}
   .btn-primary[disabled]{background:rgba(201,162,75,.22);color:rgba(242,235,221,.5);box-shadow:none;cursor:default;}
   .btn-ghost{border:1.5px solid var(--foam-faint);color:var(--foam);background:transparent;}
-  .btn-ghost:hover{border-color:var(--gold);color:var(--gold-bright);}
+  @media (hover:hover){.btn-ghost:hover{border-color:var(--gold);color:var(--gold-bright);}}   /* only with a mouse: on a touch screen a tapped button would keep this look */
   .link{background:none;border:none;color:var(--foam-dim);text-decoration:underline;text-underline-offset:3px;
     font-size:.95rem;padding:10px 6px;font-family:var(--sans);}
-  .link:hover{color:var(--gold-bright);}
+  @media (hover:hover){.link:hover{color:var(--gold-bright);}}
   :focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px;border-radius:6px;}
   .hidden{display:none !important;}
 
@@ -74,7 +75,7 @@
   .painting-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;width:min(720px,100%);}
   .painting-card{border:1.5px solid var(--foam-faint);border-radius:14px;padding:14px;background:rgba(255,255,255,.04);text-align:left;display:flex;flex-direction:column;
     transition:transform .16s ease,border-color .2s ease,background .2s ease;}
-  .painting-card:hover{border-color:var(--gold);background:rgba(201,162,75,.09);transform:translateY(-2px);}
+  @media (hover:hover){.painting-card:hover{border-color:var(--gold);background:rgba(201,162,75,.09);transform:translateY(-2px);}}
   .painting-thumb{width:100%;aspect-ratio:1.45/1;border-radius:9px;object-fit:cover;background:#0c1614;margin-bottom:12px;display:block;}
   .painting-card h2{font-family:var(--serif);font-size:1.35rem;margin:0 0 5px;color:var(--foam);}
   .painting-card p{font-family:var(--serif);font-size:1rem;line-height:1.35;color:var(--foam-dim);margin:0 0 12px;}
@@ -115,21 +116,34 @@
   .quit{position:absolute;right:16px;top:14px;min-height:42px;padding:0 16px;border-radius:999px;
     border:1.5px solid var(--foam-faint);color:var(--foam-dim);font-size:.82rem;font-weight:600;
     letter-spacing:.12em;text-transform:uppercase;display:inline-flex;align-items:center;gap:7px;}
-  .quit:hover{border-color:var(--rose);color:var(--rose);}
+  @media (hover:hover){.quit:hover{border-color:var(--rose);color:var(--rose);}}
   .skip{left:16px;right:auto;}
   #muteLook,#muteFind{right:124px;padding:0 14px;}
-  .skip:hover{border-color:var(--gold);color:var(--gold-bright);}
+  @media (hover:hover){.skip:hover{border-color:var(--gold);color:var(--gold-bright);}}
 
   /* OpenSeadragon find viewer */
   #frameLook{width:min(100%,1100px);height:74vh;display:block;background:#04080a;}
   /* the find view fills exactly the space between the question and the controls, so a zoomed-in
      detail is never hidden behind them (and tall paintings fit) */
   #frameFind{width:min(100%,1100px);height:100%;display:block;background:#04080a;}
-  /* squiggling: a window no wider than it is tall, so a wide screen can't show (and fill) the blank space between towers */
-  #frameFind.sq-narrow{width:auto;aspect-ratio:1/1;max-width:100%;margin:0 auto;}
-  @media (max-height:500px){ #frameFind.sq-narrow{aspect-ratio:2/1;} }   /* a phone on its side: wider, showing the same slice bigger */
+  /* squiggling fills an upright phone from side to side. A wider screen gets a window shaped like a phone's, so the
+     same slice of the canvas slides past; a phone on its side, a wide one */
+  @media (min-width:600px){ #frameFind.sq-narrow{width:auto;aspect-ratio:3/4;max-width:100%;margin:0 auto;} }
+  @media (orientation:landscape) and (max-height:500px){
+    #frameFind.sq-narrow{width:auto;aspect-ratio:2/1;max-width:100%;margin:0 auto;}
+    /* at the end, the picture fills the left half and the words sit beside it */
+    #find.active.sq-end{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);}
+    #find.sq-end .topbar{grid-column:1 / -1;}
+    #find.sq-end .q-bar{display:none;}
+    #find.sq-end .stage{grid-column:1;grid-row:2;}
+    #find.sq-end .find-bottom{grid-column:2;grid-row:2;overflow-y:auto;margin-top:14px;padding-top:0;}   /* clear of the Quit button */
+    #find.sq-end .feedback{display:none;}
+    #find.sq-end .caption p{font-size:1.02rem;line-height:1.4;margin-bottom:12px;}
+    #find.sq-end .caption-actions{position:sticky;bottom:0;flex-wrap:nowrap;padding-top:6px;background:var(--stage);}   /* always in reach, even when the words scroll */
+    #find.sq-end .caption-actions .btn{flex:1 1 0;min-width:0;max-width:170px;padding:0 8px;}
+  }
   #frameTune{width:min(100%,1100px);height:50vh;display:block;background:#04080a;margin:0 auto;}
-  #osd,#osdLook,#osdTune{width:100%;height:100%;touch-action:none;}
+  #osd,#osdLook,#osdTune,#osdTrio{width:100%;height:100%;touch-action:none;}
   .tune-point{width:18px;height:18px;border-radius:50%;background:rgba(224,189,106,.95);
     border:2px solid #1a1206;box-shadow:0 0 0 2px rgba(224,189,106,.55);pointer-events:none;}
   .tune-box{border:2px dashed var(--gold-bright);background:rgba(201,162,75,.10);pointer-events:none;}
@@ -152,6 +166,70 @@
     text-shadow:0 2px 18px rgba(0,0,0,.95),0 0 40px rgba(0,0,0,.8);opacity:0;transform:translateY(8px);}
   .has-motion .prompt p{transition:opacity .9s ease, transform .9s ease;}
   .prompt p.show{opacity:1;transform:translateY(0);}
+
+  /* a sculpture in 3D (work.model3d): the model fills the space, and the words get their own strip below it, off the pale backdrop */
+  #model3d,#note3d{display:none;}
+  #frameFind #model3d{display:block;position:absolute;inset:0;z-index:4;}   /* borrowed by an activity */
+  #looking.in3d #frameLook{display:none;}
+  #looking.in3d #model3d{display:block;position:relative;width:min(100%,1100px);height:100%;}
+  #model3d{overflow:hidden;border-radius:2px;background:#04080a;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;}
+  #looking.in3d .stage::after{display:none;}
+  #looking.in3d .prompt:not(.vv-active){position:static;flex:0 0 auto;min-height:92px;display:flex;align-items:center;justify-content:center;padding:8px 24px 2px;}
+  #looking.in3d .prompt p{font-size:clamp(1.15rem,5vw,1.5rem);text-wrap:balance;text-shadow:none;}
+  .has-motion #looking.telling .prompt p{transition-duration:.3s;}   /* the opening's lines are quick */
+  #looking.in3d #note3d{display:block;flex:0 0 auto;margin:0;padding:2px 22px max(12px,env(safe-area-inset-bottom));text-align:center;font-size:.68rem;line-height:1.4;color:var(--foam-dim);}
+  #model3d > *{position:absolute;}
+  .m3-light{inset:0;opacity:0;background:linear-gradient(#b9b9c3 0,#c3c3cb 38%,#c9c9d0 62%,#b7b7be 78%,#a3a3aa 90%,#9c9ca3 100%);}
+  .m3-photo{left:0;top:0;transform-origin:0 0;max-width:none;}
+  .m3-canvas{inset:0;width:100%;height:100%;touch-action:none;cursor:grab;}
+  .m3-story .m3-canvas{pointer-events:none;}
+  .m3-card{left:50%;top:50%;height:auto;border:7px solid #f7f3ea;border-radius:3px;box-shadow:0 18px 50px -12px rgba(0,0,0,.9);opacity:0;visibility:hidden;}
+  /* pick your spot: snapshots of the model */
+  .spot-layer{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:12px;padding:14px;background:#04080a;}
+  #find.spotting .q-bar{padding-top:14px;}
+  #find.spotting .q-bar p{text-wrap:balance;}
+  .spot-snap{flex:0 0 auto;display:block;padding:0;border:6px solid #f7f3ea;border-radius:3px;line-height:0;background:#f7f3ea;box-shadow:0 14px 40px -14px #000;min-width:0;max-height:100%;transform:rotate(-1.5deg);}
+  .spot-snap:nth-child(2){transform:rotate(1.5deg);}
+  .spot-snap img{display:block;max-width:100%;}
+  .has-motion .spot-snap{transition:border-color .2s,transform .25s,opacity .25s;}
+  .has-motion .spot-layer.one .spot-snap{animation:spotIn .35s ease-out;}
+  @keyframes spotIn{from{opacity:0;transform:scale(1.12);}}
+  .spot-snap.on{border-color:var(--gold-bright);transform:scale(1.03);}
+  .spot-snap.off{opacity:.55;}
+  .spot-card{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px 24px;background:rgba(4,8,10,.96);text-align:center;}
+  .spot-card img{min-height:0;max-width:min(80%,420px);max-height:58vh;flex:0 1 auto;border:6px solid #f7f3ea;border-radius:3px;}
+  .spot-card h2{margin:0;font-family:var(--serif);font-size:1.5rem;color:var(--gold-bright);}
+  .spot-card p{margin:0;max-width:460px;font-family:var(--serif);font-size:1.12rem;line-height:1.4;}
+  @media (orientation:landscape) and (max-height:500px){
+    .spot-card{display:grid;grid-template-columns:auto minmax(0,380px);grid-template-rows:1fr auto auto 1fr;column-gap:26px;justify-content:center;text-align:left;}
+    .spot-card img{grid-row:1 / 5;max-height:calc(100vh - 40px);max-width:100%;align-self:center;} .spot-card h2{grid-row:2;grid-column:2;} .spot-card p{grid-row:3;grid-column:2;} .spot-card .btn{grid-row:4;grid-column:2;align-self:start;justify-self:start;}
+    #find.active.spotting{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr);}   /* the words sit beside the model */
+    #find.spotting .stage{grid-column:1;grid-row:1 / 4;} #find.spotting .topbar{grid-column:2;grid-row:1;} #find.spotting .q-bar:not(.vv-active){grid-column:2;grid-row:2;padding:14px 14px 6px;} #find.spotting .find-bottom{grid-column:2;grid-row:3;overflow-y:auto;padding:6px 14px 10px;} #find.spotting .q-bar p{font-size:1.1rem;} #find.spotting .feedback{display:none;} #find.spotting .caption-actions{flex-wrap:nowrap;gap:10px;} #find.spotting .caption-actions .btn{min-height:48px;min-width:0;padding:0 20px;} #find.spotting .caption p{font-size:1.02rem;margin-bottom:10px;}
+  }
+  /* smooth or splash: rub the bronze smooth, splash it back */
+  .m3-hand .m3-canvas{cursor:pointer;}
+  .sm-word{z-index:3;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--tilt,0deg));font-family:var(--serif);font-weight:800;font-style:italic;font-size:2.3rem;line-height:1;white-space:nowrap;color:#7a3410;--o:#fff6e0;text-shadow:3px 0 var(--o),2.6px 1.5px var(--o),1.5px 2.6px var(--o),0 3px var(--o),-1.5px 2.6px var(--o),-2.6px 1.5px var(--o),-3px 0 var(--o),-2.6px -1.5px var(--o),-1.5px -2.6px var(--o),0 -3px var(--o),1.5px -2.6px var(--o),2.6px -1.5px var(--o),4px 7px 9px rgba(40,20,5,.35);opacity:0;animation:smFade 1s linear;}
+  .sm-word.big{font-size:3.4rem;}
+  .has-motion .sm-word{animation:smPop 1s ease-out;}
+  @keyframes smFade{0%,70%{opacity:1;}100%{opacity:0;}}
+  @keyframes smPop{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.3);}12%{opacity:1;transform:translate(-50%,-55%) rotate(var(--tilt,0deg)) scale(1.18);}24%{transform:translate(-50%,-55%) rotate(var(--tilt,0deg)) scale(1);}65%{opacity:1;}100%{opacity:0;transform:translate(-50%,-110%) rotate(var(--tilt,0deg)) scale(1);}}
+  #smoothPanel .paint-actions{min-height:44px;} #smoothYes,#smoothNo{min-width:120px;}
+  .sm-slide{display:grid;grid-template-columns:1fr auto 1fr;width:100%;max-width:420px;margin:0 auto;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--gold);line-height:1.2;}
+  .sm-slide span:last-child{text-align:right;} .sm-slide b{position:relative;color:var(--gold-bright);}
+  .sm-slide input{grid-column:1 / 4;display:block;width:100%;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--gold),var(--gold)) center/100% 5px no-repeat;border-radius:3px;cursor:pointer;}
+  .sm-slide input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border:3px solid #1a1206;border-radius:50%;background:var(--gold-bright);} .sm-slide input::-moz-range-track{background:transparent;} .sm-slide input::-moz-range-thumb{width:26px;height:26px;border:3px solid #1a1206;border-radius:50%;background:var(--gold-bright);}
+  .sm-slide b::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:12px;margin-left:-1px;background:var(--gold-bright);}
+  .spot-layer.fade img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;}
+  .m3-front{right:10px;top:10px;min-height:44px;padding:0 15px;border-radius:999px;background:rgba(20,22,28,.78);color:var(--foam);font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;}
+  .m3-away .m3-front{opacity:1;pointer-events:auto;}
+  @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the words sit beside the model */
+    #looking.in3d.active{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr) auto;}
+    #looking.in3d .topbar{grid-column:2;grid-row:1;padding:58px 0 0;}
+    #looking.in3d .stage{grid-column:1;grid-row:1 / 4;}
+    #looking.in3d .prompt:not(.vv-active){grid-column:2;grid-row:2;min-height:0;padding:4px 16px;}
+    #looking.in3d .prompt p{font-size:1.15rem;}
+    #looking.in3d #note3d{grid-column:2;grid-row:3;padding:0 14px 8px;font-size:.62rem;}
+  }
 
   /* ---------- FIND ---------- */
   #find .topbar{justify-content:space-between;}
@@ -214,7 +292,7 @@
   .swatch[aria-pressed="true"]{outline:3px solid var(--gold-bright);outline-offset:2px;}
   .paint-actions .btn{min-height:44px;padding:0 14px;font-size:.9rem;}
   .paint-actions .btn[disabled]{opacity:.4;cursor:default;}
-  .paint-actions .btn-ghost[disabled]:hover{border-color:var(--foam-faint);color:var(--foam);}
+  @media (hover:hover){.paint-actions .btn-ghost[disabled]:hover{border-color:var(--foam-faint);color:var(--foam);}}
   #stickerPanel{gap:8px;}
   #stickerPanel .paint-actions{flex-wrap:nowrap;gap:6px;}
   #stickerPanel .paint-actions .btn{padding:0 12px;white-space:nowrap;}
@@ -274,7 +352,7 @@
   .frame-dot{width:22px;height:28px;border-radius:3px;box-sizing:border-box;flex:none;}
   #framesStatus{white-space:nowrap;font-size:min(1.05rem,4.2vw);}
   /* which one? two works side by side */
-  #pair .topbar{justify-content:space-between;}
+  #pair .topbar{justify-content:space-between;min-height:60px;}   /* tall enough for Quit, so the question starts below it */
   .pair-q{font-family:var(--serif);font-size:min(1.35rem,5.4vw);line-height:1.3;text-align:center;padding:2px 20px 8px;min-height:2.6em;flex:0 0 auto;}
   .pair-stage{flex:1 1 0;min-height:0;display:flex;gap:8px;padding:0 10px;}
   .pair-stage.stacked{flex-direction:column;}   /* a phone held upright: one work above the other */
@@ -288,6 +366,15 @@
   .pair-choices .btn{min-height:44px;padding:0 8px;font-size:.92rem;}
   .pair-choices .btn[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,162,75,.18);color:var(--gold-bright);}
   .pair-note{font-family:var(--serif);font-size:1.05rem;line-height:1.45;text-align:center;max-width:560px;min-height:1.4em;padding:0 6px;}
+  @media (orientation:landscape) and (max-height:520px){
+    /* a phone on its side: the works fill the left half, top to bottom, and the question and buttons sit beside them */
+    #pair.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);}
+    #pair .topbar{grid-column:1 / -1;}
+    #pair .pair-stage{grid-column:1;grid-row:2 / 4;padding-bottom:calc(10px + env(safe-area-inset-bottom));}
+    #pair .pair-q{grid-column:2;grid-row:2;min-height:0;padding:0 12px 4px;font-size:1.15rem;}
+    #pair .pair-bottom{grid-column:2;grid-row:3;justify-content:flex-start;padding-top:4px;overflow-y:auto;}
+    #pair .pair-note{font-size:.98rem;line-height:1.4;}
+  }
   .pair-note b{color:var(--gold-bright);font-weight:600;}
   .paint-canvas:focus{outline:none;}
   .paint-canvas:focus-visible{outline:2px solid var(--gold-bright);outline-offset:-2px;}
@@ -297,6 +384,86 @@
   .sticker-tray.light .sticker-btn{background:#e9e4dc;} /* dark pieces, like wire, show on a wall-colored tile */
   .sticker-tray.light .sticker-btn[aria-pressed="true"]{background:#f6eedb;}
   .sticker-btn[aria-pressed="true"]{border-color:var(--gold-bright);background:rgba(201,162,75,.16);box-shadow:0 0 0 2px rgba(224,189,106,.35);transform:scale(1.06);}
+
+  /* a little story: cartoon people pop up in the corner and talk about the painting */
+  .story-layer{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;line-height:1.35;}
+  .story-crowd{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:var(--stage);}
+  .story-crowd.on{display:flex;}
+  .story-crowd img{flex:0 1 auto;min-height:0;max-width:96%;object-fit:contain;border:7px solid #f7f3ea;border-radius:3px;box-shadow:0 18px 50px -12px #000;transform:rotate(-1.2deg);}
+  .story-crowd span{flex:none;font-size:.78rem;line-height:1.35;color:var(--foam-dim);text-align:center;max-width:340px;text-wrap:balance;}
+  .story-snoot{position:absolute;left:6px;bottom:0;display:none;transform-origin:22% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));}
+  .story-snoot.on{display:block;}
+  .story-bubble{position:absolute;display:none;padding:11px 15px 12px;border-radius:18px;background:#fbf6ea;color:#1d1a18;font-family:var(--serif);font-weight:700;font-style:italic;font-size:1.22rem;line-height:1.22;box-shadow:0 10px 26px -8px rgba(0,0,0,.7);transform-origin:0 50%;}
+  .story-bubble.on{display:block;}
+  .story-bubble::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:16px solid #fbf6ea;border-left:0;}
+  .story-card{position:absolute;display:none;padding:15px 18px 14px;border-radius:3px;background:#fdfcf8;color:#1d1a18;box-shadow:0 14px 34px -10px #000;}
+  .story-card.on{display:block;}
+  .story-card q{display:block;font-family:var(--serif);font-size:1.5rem;font-weight:600;line-height:1.2;quotes:"\201c" "\201d";}
+  .story-card b{display:block;margin-top:9px;font-size:.92rem;} .story-card span{font-size:.82rem;color:#5d564c;}
+  .story-more{width:100%;max-width:520px;margin:0 auto;text-align:center;font-family:var(--serif);font-size:1.12rem;line-height:1.4;text-wrap:pretty;display:flex;flex-direction:column;justify-content:center;}
+  #find.storying .q-bar p{display:flex;align-items:center;justify-content:center;}
+  .story-more b{display:block;font-size:1.42rem;font-weight:600;line-height:1.3;color:var(--gold-bright);}
+  #storyPanel .btn{min-width:112px;}
+  #storyBack[disabled]{visibility:hidden;}
+  #find.tall .feedback{display:block;} #find.storying .feedback,#find.dressing .feedback{display:none;}
+  .has-motion .story-snoot.on{animation:snootIn .5s cubic-bezier(.2,1.3,.5,1);}
+  .has-motion .story-bubble.on{animation:bubbleIn .3s .32s ease-out backwards;}
+  .has-motion .story-card.on{animation:bubbleIn .35s ease-out;}
+  .has-motion .story-snoot.fall{animation:snootFall 1.15s ease-in forwards;}
+  .story-snoot.fall{opacity:0;}
+  @keyframes snootIn{from{transform:translateY(104%);}}
+  @keyframes bubbleIn{from{opacity:0;transform:scale(.6);}}
+  @keyframes snootFall{0%{transform:rotate(0);opacity:1;}14%{transform:rotate(6deg);}28%{transform:rotate(-7deg);}42%{transform:rotate(9deg);}52%{transform:rotate(4deg);}99%{opacity:1;}100%{transform:translate(-70%,75%) rotate(-118deg);opacity:0;}}
+  @media (max-width:420px) and (max-height:700px){ .story-more{font-size:1rem;line-height:1.35;} .story-more b{font-size:1.25rem;} #find.storying .q-bar p{font-size:1.12rem;} .story-bubble{font-size:1.08rem;padding:9px 12px;} }
+  /* dress up the painting: the choices stand beside it */
+  .dress-tray{flex:0 0 auto;align-self:center;display:grid;justify-content:center;align-content:center;gap:6px;margin-left:10px;max-height:100%;overflow-y:auto;}
+  .dress-tile{position:relative;padding:0;border:2px solid var(--foam-faint);border-radius:11px;background:#1a201f no-repeat border-box;color:var(--foam-dim);}
+  .dress-tile[aria-pressed="true"]{border-color:var(--gold-bright);box-shadow:0 0 0 2px rgba(224,189,106,.5);}
+  .dress-tile svg{position:absolute;inset:24%;width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2;}
+  .dress-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+  .dress-tab{min-height:42px;padding:0 12px;border-radius:999px;border:1.5px solid var(--foam-faint);font-size:.88rem;font-weight:600;color:var(--foam);}
+  .dress-tab[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,162,75,.18);color:var(--gold-bright);}
+  #dressPanel{gap:8px;} #dressPanel .light-status{font-size:min(1.05rem,4.4vw);min-height:1.35em;line-height:1.35;}
+  #dressPanel .paint-actions{gap:8px;} #dressPanel .paint-actions .btn{white-space:nowrap;}
+  #find.dressing .q-bar p{font-size:clamp(1.05rem,4.4vw,1.4rem);text-wrap:balance;}
+  @media (max-width:400px){ .dress-tab{padding:0 9px;font-size:.8rem;} #dressPanel .paint-actions .btn{padding:0 11px;font-size:.84rem;} }
+  @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: both rows of buttons in the narrow column */
+    #dressPanel .dress-tabs,#dressPanel .paint-actions{flex-wrap:nowrap;gap:4px;} .dress-tab{padding:0 7px;font-size:.76rem;min-height:42px;} #dressPanel .paint-actions .btn{padding:0 9px;font-size:.78rem;}
+    #find.dressing .q-bar p,#find.storying .q-bar p{font-size:1.1rem;} .story-more{font-size:1.02rem;}
+    #find.tall .feedback:empty{display:none;} #find.tall .find-bottom{padding-top:0;} #find.tall .caption{padding-top:0;} #find.tall .caption h2{font-size:1.36rem;margin-bottom:4px;}
+  }
+  /* three by one artist: the wall of three, and one of them big enough to zoom */
+  #trio .topbar{justify-content:space-between;min-height:60px;}
+  .trio-stage{flex:1 1 0;min-height:0;position:relative;margin:0 10px;}
+  .trio-wall{position:absolute;inset:0;touch-action:none;}
+  .trio-cell{position:absolute;display:none;padding:0;border-radius:6px;background:#0c1614;box-shadow:0 12px 34px -16px #000;transition:opacity .25s ease;}
+  .has-motion .trio-wall.settled .trio-cell{transition:opacity .25s ease,left .3s ease,top .3s ease,width .3s ease,height .3s ease;}
+  .trio-cell.on{display:block;}
+  .trio-cell img{display:block;width:100%;height:100%;border-radius:6px;object-fit:cover;}
+  .trio-cell.picked{box-shadow:0 0 0 3px var(--gold-bright);} .trio-cell.dim{opacity:.4;}
+  .trio-name{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:rgba(10,14,16,.8);color:var(--foam);font-size:.76rem;font-weight:600;line-height:1.2;white-space:nowrap;}
+  .trio-name small{display:block;font-size:.72rem;font-weight:500;color:var(--gold-bright);text-align:center;}
+  .trio-cell.wee .trio-name{padding:3px 6px;font-size:.66rem;} .trio-cell.wee .trio-name small{font-size:.64rem;}
+  .trio-lens{position:absolute;right:5px;top:5px;width:30px;height:30px;border-radius:50%;background:rgba(10,14,16,.72);display:flex;align-items:center;justify-content:center;}
+  .trio-lens svg{width:17px;height:17px;fill:none;stroke:var(--foam);stroke-width:2.4;stroke-linecap:round;}
+  .trio-big{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#04080a;}
+  .trio-big button{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:rgba(20,22,28,.8);color:var(--foam);font-weight:600;}
+  @media (hover:hover){.trio-big button:hover{color:var(--gold-bright);}}
+  #trioAll{left:8px;top:8px;padding:0 15px;font-size:.84rem;}
+  .trio-title{position:absolute;z-index:3;right:8px;top:8px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:999px;background:rgba(20,22,28,.8);font-family:var(--serif);font-size:1rem;color:var(--gold-bright);pointer-events:none;}
+  #trioPrev,#trioNextOne{top:50%;margin-top:-24px;width:44px;height:48px;font-size:1.5rem;line-height:1;} #trioPrev{left:8px;} #trioNextOne{right:8px;}
+  #trioIn,#trioOut{bottom:8px;width:44px;font-size:1.4rem;line-height:1;} #trioOut{left:8px;} #trioIn{left:58px;}
+  #trio .pair-choices{grid-template-columns:repeat(3,1fr);} #trio .pair-choices .btn{padding:0 4px;font-size:min(.92rem,3.7vw);white-space:nowrap;}
+  @media (max-width:420px) and (max-height:700px){ #trio .pair-note{font-size:.98rem;line-height:1.38;} }
+  #trio .pair-note{text-wrap:pretty;} #trio .pair-note.soft{color:var(--foam-dim);font-style:italic;}
+  #trio .pair-q{min-height:0;} #trio .pair-q.loud{font-size:min(1.7rem,6.4vw);color:var(--gold-bright);font-weight:600;}
+  @media (orientation:landscape) and (max-height:520px){
+    #trio.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);}
+    #trio .topbar{grid-column:2;grid-row:1;} #trio .trio-stage{grid-column:1;grid-row:1 / 4;margin:10px 0 calc(10px + env(safe-area-inset-bottom)) 10px;}
+    #trio .pair-q{grid-column:2;grid-row:2;padding:0 12px 4px;font-size:1.2rem;}
+    #trio .pair-bottom{grid-column:2;grid-row:3;justify-content:flex-start;padding-top:4px;overflow-y:auto;}
+    #trio .pair-note{font-size:.98rem;line-height:1.4;}
+  }
 
   /* ---------- DONE ---------- */
   #done{align-items:center;justify-content:center;text-align:center;padding:36px 28px;overflow-y:auto;}
@@ -312,7 +479,7 @@
   .tune-title{font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600;padding-left:4px;}
   .tune-bar{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:12px;padding:6px 16px;}
   .tnav{min-height:40px;min-width:40px;border-radius:50%;border:1.5px solid var(--foam-faint);color:var(--foam);font-size:1.2rem;display:inline-flex;align-items:center;justify-content:center;}
-  .tnav:hover{border-color:var(--gold);color:var(--gold-bright);}
+  @media (hover:hover){.tnav:hover{border-color:var(--gold);color:var(--gold-bright);}}
   .tlabel{font-family:var(--serif);font-style:italic;color:var(--foam);font-size:1.05rem;min-width:150px;text-align:center;}
   .tlabel small{display:block;font-family:var(--sans);font-style:normal;color:var(--gold);font-size:.72rem;letter-spacing:.16em;margin-top:2px;}
   .tune-hint{text-align:center;font-size:.84rem;color:var(--foam-dim);padding:0 22px 4px;font-family:var(--serif);font-style:italic;}
@@ -373,7 +540,9 @@
       <button class="btn btn-primary" id="beginBtn" disabled>Begin looking</button>
       <div class="status" id="status">Getting the painting ready…</div>
     </div>
+    <button class="link hidden" id="spotLink">Your spot at the museum</button>
     <div class="tune-entry"><button class="link" id="tuneLink">Grown-ups: tune the spots</button></div>
+    <div class="spot-card hidden" id="spotCard" role="dialog" aria-labelledby="spotCardTitle"><img alt="Your snapshot of the sculpture"><h2 id="spotCardTitle"></h2><p></p><button class="btn btn-ghost" id="spotCardClose">Close</button></div>
   </section>
 
   <!-- LOOKING -->
@@ -387,8 +556,9 @@
       <button class="quit" id="muteLook" aria-label="Mute music" style="display:none">♫</button>
       <button class="quit" id="quitLook">✕ Quit</button>
     </div>
-    <div class="stage"><div class="frame" id="frameLook"><div id="osdLook"></div></div></div>
+    <div class="stage"><div class="frame" id="frameLook"><div id="osdLook"></div></div><div id="model3d"></div></div>
     <div class="prompt vv-pin" data-vv-anchor="bottom"><p id="promptText"></p></div>
+    <p id="note3d"></p>
   </section>
 
   <!-- WHICH ONE? (two works side by side) -->
@@ -417,6 +587,38 @@
     </div>
   </section>
 
+  <!-- THREE BY ONE ARTIST (three pictures at once; tap one to zoom in) -->
+  <section class="screen viewer" id="trio">
+    <div class="topbar">
+      <div class="find-progress" id="trioProgress"></div>
+      <button class="quit" id="quitTrio">✕ Quit</button>
+    </div>
+    <div class="pair-q" id="trioQ" aria-live="polite"></div>
+    <div class="trio-stage" id="trioStage">
+      <div class="trio-wall" id="trioWall"></div>
+      <div class="trio-big hidden" id="trioBig">
+        <div id="osdTrio"></div>
+        <button id="trioAll" type="button">‹ All three</button>
+        <div class="trio-title" id="trioTitle"></div>
+        <button id="trioPrev" type="button" aria-label="The painting before">‹</button>
+        <button id="trioNextOne" type="button" aria-label="The next painting">›</button>
+        <button id="trioOut" type="button" aria-label="Smaller">&#8722;</button>
+        <button id="trioIn" type="button" aria-label="Bigger">+</button>
+      </div>
+    </div>
+    <div class="pair-bottom">
+      <div class="pair-choices" id="trioChoices">
+        <button class="btn btn-ghost" data-pick="a" type="button"></button>
+        <button class="btn btn-ghost" data-pick="b" type="button"></button>
+        <button class="btn btn-ghost" data-pick="c" type="button"></button>
+      </div>
+      <div class="pair-note" id="trioNote" aria-live="polite"></div>
+      <div class="caption-actions">
+        <button class="btn btn-primary hidden" id="trioNext">Next</button>
+      </div>
+    </div>
+  </section>
+
   <!-- FIND -->
   <section class="screen viewer" id="find">
     <div class="topbar">
@@ -429,7 +631,10 @@
       <div class="frame" id="frameFind">
         <div id="osd"></div>
         <canvas class="paint-canvas hidden" id="actCanvas" tabindex="0" aria-label="Activity on the painting"></canvas>
+        <div class="spot-layer hidden" id="spotLayer"></div>
+        <div class="story-layer hidden" id="storyLayer" aria-live="polite"></div>
       </div>
+      <div class="dress-tray hidden" id="dressTray" role="group" aria-label="Choose one"></div>
     </div>
     <div class="find-bottom">
       <div class="feedback" id="feedback"></div>
@@ -552,11 +757,45 @@
           <button class="btn btn-primary" id="fillDone" disabled>I'm done</button>
         </div>
       </div>
+      <div class="paint-panel hidden" id="spotPanel">
+        <div class="light-status" id="spotStatus" aria-live="polite"></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="spotRedo">Pick again</button>
+          <button class="btn btn-primary" id="spotDone">This is my spot</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="smoothPanel">
+        <div class="light-status" id="smoothStatus" aria-live="polite"></div>
+        <div class="sm-slide hidden" id="smoothSlide"><input type="range" id="smoothRange" min="0" max="100" value="50" aria-label="How smooth or how wild"><span id="smoothLeft"></span><b id="smoothMark"></b><span id="smoothRight"></span></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="smoothTurn">Turn him</button>
+          <button class="btn btn-ghost" id="smoothAll"></button>
+          <button class="btn btn-ghost" id="smoothYes"></button>
+          <button class="btn btn-ghost" id="smoothNo"></button>
+          <button class="btn btn-primary" id="smoothGo"></button>
+        </div>
+      </div>
       <div class="paint-panel hidden" id="playPanel">
         <div class="light-status" id="playStatus" aria-live="polite"></div>
         <div class="paint-row paint-actions">
           <button class="btn btn-ghost" id="playHush">Shh, quiet</button>
           <button class="btn btn-primary" id="playDone">I'm done</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="storyPanel">
+        <div class="story-more" id="storyMore" aria-live="polite"></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="storyBack">Back</button>
+          <button class="btn btn-primary" id="storyNext">Next</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="dressPanel">
+        <div class="light-status" id="dressStatus" aria-live="polite"></div>
+        <div class="dress-tabs" id="dressTabs" role="group" aria-label="What to change"></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="dressReset">Start over</button>
+          <button class="btn btn-ghost" id="dressSurprise">Surprise me</button>
+          <button class="btn btn-primary" id="dressDone" disabled>I'm done</button>
         </div>
       </div>
       <div class="caption hidden" id="findCaption">
@@ -624,7 +863,7 @@
   var STOPS = currentPainting.stops;
 
   var $ = function(id){ return document.getElementById(id); };
-  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair") };
+  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair"), trio:$("trio") };
   var prog = $("prog"), R = 27, C = 2*Math.PI*R;
   prog.style.strokeDasharray = C; prog.style.strokeDashoffset = 0;
 
@@ -673,9 +912,12 @@
     $("startTitle").textContent = painting.title;
     $("startSubtitle").textContent = painting.subtitle;
     setFindIntro(!!painting.meet);
+    $("tuneLink").classList.toggle("hidden", !painting.stops.length);   // no clues yet, no spots to tune
     document.title = "Looking at " + painting.title;
     renderDoneCopy();
     applySrc(painting.src);
+    prepare3d(painting);
+    $("spotCard").classList.add("hidden"); $("spotLink").classList.toggle("hidden", !savedSpot());
     show("start");
   }
   function worksIn(museum){ return PAINTINGS.filter(function(p){ return p.museum === museum.id; }); }
@@ -754,7 +996,7 @@
     ia.alt = pairSt.wa.alt; ib.alt = pairSt.wb.alt;
     var bs = $("pairChoices").children; bs[0].textContent = p.names[0]; bs[1].textContent = p.names[1];
     document.title = p.title;
-    show("pair"); pairAsk(0);
+    show("pair"); if(p.questions.length){ pairAsk(0); } else { pairEnd(); }
   }
   function fitPair(){ // show the chosen part of each work as large as its cell allows
     var p = pairSt.p; if(!p) return;
@@ -810,7 +1052,8 @@
     if(q.answer && pick !== q.answer){
       pairSt.tries++;
       if(pairSt.tries < 2){ pairMark(pick); note.textContent = "Hmm, look again!"; return; }
-      pick = q.answer; note.innerHTML = "<b>" + name[pick] + (pick === "both" || pick === "neither" ? "!" : "!") + "</b> "; note.appendChild(document.createTextNode(q.yes || ""));
+      pick = q.answer; note.textContent = ""; var bold = document.createElement("b"); bold.textContent = name[pick] + "!"; // names may hold "&"
+      note.appendChild(bold); note.appendChild(document.createTextNode(" " + (q.yes || "")));
     } else if(q.answer){
       note.innerHTML = "<b>Yes!</b> "; note.appendChild(document.createTextNode(q.yes || ""));
     } else {
@@ -824,10 +1067,16 @@
     var p = pairSt.p;
     if(pairSt.i + 1 < p.questions.length){ pairAsk(pairSt.i + 1); return; }
     if(pairSt.i >= p.questions.length){ if(state.demo){ show("demo"); } else { showGallery(); } return; }
-    pairSt.i = p.questions.length; pairMark(null); // the ending: both works whole, and something to carry to the museum
+    pairEnd();
+  }
+  function pairEnd(){ // the ending: both works whole, and something to carry to the museum
+    var p = pairSt.p, none = !p.questions.length;   // a pair still being built: its questions aren't written yet
+    pairSt.i = p.questions.length; pairMark(null);
     $("pairProgress").textContent = "Which one?";
-    $("pairQ").textContent = p.end.title; $("pairNote").textContent = p.end.body;
-    $("pairChoices").classList.add("hidden"); $("pairAgain").classList.remove("hidden"); $("pairNext").textContent = "All done";
+    $("pairQ").textContent = none ? "Look back and forth" : p.end.title;
+    $("pairNote").textContent = none ? "What's the same? What's different? The questions for these two aren't ready yet." : p.end.body;
+    $("pairChoices").classList.add("hidden"); $("pairAgain").classList.toggle("hidden", none);
+    $("pairNext").classList.remove("hidden"); $("pairNext").textContent = "All done";
     requestAnimationFrame(fitPair);
   }
   $("pairA").addEventListener("click", function(){ pairPick("a"); });
@@ -871,7 +1120,8 @@
   /* ---------- screens ---------- */
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
-    if(name !== "looking" && name !== "find"){ stopBgAudio(); }
+    if(name !== "looking" && name !== "find" && name !== "trio"){ stopBgAudio(); }
+    if(name !== "looking"){ leave3d(); }
     if(name !== "find" && act.mode){ exitActivity(); }
   }
 
@@ -967,12 +1217,205 @@
   }
   function startLooking(){
     if(!state.imgReady) return;
+    prepare3d(currentPainting);
+    $("looking").classList.toggle("in3d", !!look3d.view);
     show("looking"); $("promptText").classList.remove("show"); $("promptText").textContent="";
-    requestAnimationFrame(osdLookLoad);
-    state.lastPrompt=-2; state.startT=performance.now();
-    cancelAnimationFrame(state.raf); tickLook();
+    cancelAnimationFrame(state.raf);
     startBgAudio();
+    if(look3d.view){ open3d(); return; }
+    requestAnimationFrame(osdLookLoad);
+    startTimer();
   }
+  function startTimer(){ state.lastPrompt=-2; state.startT=performance.now(); cancelAnimationFrame(state.raf); tickLook(); }
+
+  /* ---------- a sculpture in 3D (sculpture3d.js): the photo turns into a model, then the looking starts ----------
+     Its files start loading on the start screen. Without 3D, or if they don't arrive, looking uses the flat photo as usual. */
+  var look3d = { view:null, id:"", wait:0 };
+  function prepare3d(painting){
+    if(look3d.view && look3d.id === painting.id && !look3d.view.lost) return;
+    drop3d();
+    var m = painting.model3d; if(!m || !window.Sculpture3D) return;
+    var view = Sculpture3D.make($("model3d"), { dir:m.dir, photo:painting.src, other:m.other, says:m.says, alt:painting.alt, still:reduceMotion, v:window.APP_VERSION });
+    if(!view) return;
+    look3d.view = view; look3d.id = painting.id; $("note3d").textContent = m.note;
+    var gone = function(){ if(look3d.view !== view) return; drop3d(); if(screens.looking.classList.contains("active")){ flatLook(); } else if(state.findPhase === "spot"){ spotFlat(); } else if(act.mode === "smooth"){ smoothFlat(); } };
+    view.onlost = gone; view.loaded.catch(gone);
+  }
+  function drop3d(){ clearTimeout(look3d.wait); if(look3d.view){ look3d.view.close(); look3d.view = null; } }
+  function flatLook(){ // carry on with the flat photo (the timer keeps its place if it's already running)
+    var told = $("looking").classList.contains("telling");
+    $("looking").classList.remove("in3d", "telling"); requestAnimationFrame(osdLookLoad);
+    if(told){ $("promptText").classList.remove("show"); startTimer(); }
+  }
+  function say3d(text){ var p = $("promptText"); p.classList.remove("show"); p.textContent = text; void p.offsetWidth; p.classList.add("show"); updateGuides(); }
+  function open3d(){
+    var view = look3d.view; place3d($("looking").querySelector(".stage"));
+    prog.style.strokeDashoffset = 0; $("timeText").textContent = fmt(state.durationSec);
+    $("looking").classList.add("telling");
+    clearTimeout(look3d.wait); var ready = false; view.loaded.then(function(){ ready = true; }, function(){});
+    look3d.wait = setTimeout(function(){ if(!ready && look3d.view === view && view.playing()){ drop3d(); flatLook(); } }, 20000);   // a very slow connection
+    view.begin(say3d, function(){
+      $("looking").classList.remove("telling");
+      say3d(window.matchMedia("(pointer:coarse)").matches ? "Slide a finger to turn it. Pinch to get closer." : "Drag to turn it. Scroll to get closer.");
+      startTimer();
+    });
+  }
+  function place3d(parent){ if($("model3d").parentNode !== parent){ parent.appendChild($("model3d")); } }
+
+  /* ---------- pick your spot (s.spot): turn the model to the best place to stand, twice, and keep the better one for the trip ----------
+     s.spot = { ask:[first question, second question], see:[after the first snapshot, the same if it was taken from the front],
+                compare, places:[[turn, where that is]...], card (after "Stand <place>."), title, flat (without 3D) } */
+  var sp = { step:0, shots:[], pick:-1 };
+  function savedSpot(){ try{ return JSON.parse(localStorage.getItem("spot:" + currentPainting.id)); }catch(_){ return null; } }
+  function spotCfg(){ return STOPS[state.findIndex].spot; }
+  function enterSpot(s){
+    act.mode = "spot"; state.findPhase = "spot"; $("find").classList.add("spotting");
+    if(!look3d.view || look3d.view.lost){ prepare3d(currentPainting); }
+    var view = look3d.view; if(!view){ spotFlat(); return; }
+    place3d($("frameFind")); resumeSpot(s);
+    $("spotDone").disabled = true; view.loaded.then(function(){ if(look3d.view === view && state.findPhase === "spot"){ $("spotDone").disabled = false; } }, function(){});
+  }
+  function resumeSpot(){
+    state.findPhase = "spot"; sp.shots = []; sp.pick = -1;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden"); $("spotPanel").classList.remove("hidden");
+    look3d.view.free(false); spotStep(0);
+  }
+  function spotStep(n){ // 0: turn to the first spot, 1: look from there, 2: turn to the second, 3: compare the two
+    var cfg = spotCfg(), turning = n === 0 || n === 2; sp.step = n;
+    $("findQ").textContent = turning ? cfg.ask[n / 2] : n === 1 ? cfg.see[sp.shots[0].front ? 1 : 0] : cfg.compare;
+    $("spotStatus").textContent = turning ? (window.matchMedia("(pointer:coarse)").matches ? "Slide to turn. Pinch to get closer." : "Drag to turn. Scroll to get closer.") : n === 1 ? "" : "Tap the one you like.";
+    $("spotStatus").classList.toggle("hidden", n === 1);
+    $("spotRedo").classList.toggle("hidden", turning);
+    $("spotDone").textContent = turning ? "This is my spot" : n === 1 ? "Next" : "Take it to the museum";
+    $("spotDone").disabled = n === 3;
+    if(turning){ $("spotLayer").classList.add("hidden"); } else { spotShow(n === 1 ? [0] : [0, 1], n === 3); }
+    updateGuides();
+  }
+  function spotShow(list, choose){
+    var L = $("spotLayer"); L.innerHTML = ""; L.classList.toggle("one", list.length === 1); L.classList.remove("hidden");
+    list.forEach(function(i, k){
+      var b = document.createElement(choose ? "button" : "div"), im = document.createElement("img"); b.className = "spot-snap"; b.dataset.shot = i;
+      im.alt = "Your " + (i ? "second" : "first") + " spot: " + sp.shots[i].place; im.src = sp.shots[i].jpg; b.appendChild(im); L.appendChild(b);
+      if(choose){ b.type = "button"; b.setAttribute("aria-pressed", "false"); b.addEventListener("click", function(){ sp.pick = i; Array.prototype.forEach.call(L.children, function(x){ var on = x === b; x.classList.toggle("on", on); x.classList.toggle("off", !on); x.setAttribute("aria-pressed", on); }); $("spotDone").disabled = false; }); }
+    });
+    spotFit();
+  }
+  function spotFit(){ // as large as the space allows, one or two side by side
+    var L = $("spotLayer"); if(L.classList.contains("hidden") || L.classList.contains("fade") || !L.children.length) return;
+    var n = L.children.length, W = L.clientWidth - 28, H = L.clientHeight - 28, gap = 12 * (n - 1), wide = function(w, h){ return Math.min(w - 12, (h - 20) * 0.84); };
+    var stack = n > 1 && wide(W, (H - gap) / n) > wide((W - gap) / n, H), w = (stack ? W : (W - gap) / n) - 12, h = (stack ? (H - gap) / n : H) - 20;   // on an upright phone, one above the other shows them bigger
+    L.style.flexDirection = stack ? "column" : "row";
+    Array.prototype.forEach.call(L.querySelectorAll("img"), function(im){
+      var fit = function(){ var r = im.naturalWidth / im.naturalHeight; im.style.width = Math.max(40, Math.floor(Math.min(w, h * r))) + "px"; }; if(im.naturalWidth){ fit(); } else { im.onload = fit; }
+    });
+  }
+  window.addEventListener("resize", function(){ setTimeout(spotFit, 60); });
+  function spotTake(){
+    var a = look3d.view.at(), turn = (a.az % 360 + 360) % 360, away = function(t){ return Math.abs((turn - t + 540) % 360 - 180); };
+    var place = spotCfg().places.slice().sort(function(x, y){ return away(x[0]) - away(y[0]); })[0];
+    sp.shots.push({ jpg:look3d.view.snap(), place:place[1], front:away(spotCfg().places[0][0]) < 25 });
+  }
+  function spotNext(){
+    if(state.findPhase !== "spot" || !look3d.view) return;
+    if(sp.step === 0){ sp.shots = []; spotTake(); spotStep(1); }
+    else if(sp.step === 1){ spotStep(2); }
+    else if(sp.step === 2){ spotTake(); spotStep(3); }
+    else if(sp.pick >= 0){ finishSpot(); }
+  }
+  function finishSpot(){
+    var s = STOPS[state.findIndex], cfg = s.spot, shot = sp.shots[sp.pick], text = "Stand " + shot.place + ". " + cfg.card, kept = false;
+    state.findPhase = "revealed"; look3d.view.stop();
+    try{ localStorage.setItem("spot:" + currentPainting.id, JSON.stringify({ jpg:shot.jpg, title:s.title, text:text })); kept = true; }catch(_){}
+    $("spotPanel").classList.add("hidden");
+    showActivityCaption(s, ""); $("capTitle").textContent = s.title; $("capBody").textContent = text + (kept ? " (We saved this for your trip, on the first page for this sculpture.)" : "");
+    spotShow([sp.pick], false); setTimeout(spotFit, 60);
+  }
+  function spotFlat(){ // no 3D here: the same idea, saved for the museum
+    var s = STOPS[state.findIndex]; state.findPhase = "revealed"; $("spotPanel").classList.add("hidden"); $("spotLayer").classList.add("hidden");
+    showActivityCaption(s, ""); $("actAgainBtn").classList.add("hidden"); $("findQ").textContent = ""; $("capTitle").textContent = s.title; $("capBody").textContent = s.spot.flat;
+  }
+  function close3d(){ // leave "pick your spot" or "smooth or splash"
+    clearInterval(sm.watch); cancelAnimationFrame(sm.raf); $("smoothPanel").classList.add("hidden"); $("spotPanel").classList.add("hidden"); $("find").classList.remove("spotting");
+    var L = $("spotLayer"); L.classList.add("hidden"); L.classList.remove("fade"); L.innerHTML = "";
+    if(look3d.view){ look3d.view.onfeel = null; look3d.view.stop(); } place3d($("looking").querySelector(".stage"));
+  }
+
+  /* ---------- smooth or splash (s.smooth): rub the rough bronze and a computer's smooth sculpture comes out; splash the rough one back; choose where to stop ----------
+     s.smooth = { say:[is it a mistake?, rub it, a computer made this: is it better?, splash it, where would you stop?], tip:[a small line for each: with a finger, with a mouse],
+                  better:[[yes, what to say then], [no, what to say then]], go:[the button for each], all:[finish rubbing, finish splashing], words:[...], mark, ends:[left, right] (under the slider),
+                  lead:[what to say to smoother, the same, wilder], flat (instead of the last question, without 3D), pics:[smooth, real, wild] (without 3D) } */
+  var sm = { step:0, since:0, taps:0, over:0, value:50, pick:0, watch:0, raf:0 };
+  function enterSmooth(){
+    act.mode = "smooth"; state.findPhase = "smooth"; $("find").classList.add("spotting");
+    if(!look3d.view || look3d.view.lost){ prepare3d(currentPainting); }
+    var view = look3d.view; if(!view){ smoothFlat(); return; }
+    place3d($("frameFind")); resumeSmooth(true); $("smoothGo").disabled = true; $("smoothStatus").textContent = "Warming up the computer...";
+    view.soften().then(function(){ if(look3d.view === view && state.findPhase === "smooth"){ smoothStep(0); } }, function(){ if(look3d.view === view && act.mode === "smooth"){ smoothFlat(); } });
+  }
+  function resumeSmooth(fresh){
+    state.findPhase = "smooth"; $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden"); $("smoothPanel").classList.remove("hidden"); cancelAnimationFrame(sm.raf);
+    if(!look3d.view || $("spotLayer").classList.contains("fade")){ smoothFlat(); return; }
+    look3d.view.free(false); look3d.view.onfeel = smoothFeel; clearInterval(sm.watch); sm.watch = setInterval(smoothWatch, 150); smoothStep(fresh ? 0 : 1);
+  }
+  function smoothStep(n){ // 0: is it a mistake?  1: rub it smooth  2: a computer made this, is it better?  3: splash it back  4: where would you stop?
+    var cfg = STOPS[state.findIndex].smooth, busy = n === 1 || n === 3, asks = n === 2, tip = cfg.tip[n]; sm.step = n; sm.since = performance.now(); sm.taps = 0; sm.over = 0;
+    $("findQ").textContent = (n === 3 ? cfg.better[sm.pick][1] + " " : "") + cfg.say[n]; $("smoothStatus").textContent = tip[window.matchMedia("(pointer:coarse)").matches ? 0 : 1]; $("smoothStatus").classList.toggle("hidden", n === 4);
+    $("smoothTurn").classList.toggle("hidden", !busy); $("smoothAll").classList.add("hidden"); $("smoothAll").textContent = cfg.all[n === 3 ? 1 : 0];
+    $("smoothGo").classList.toggle("hidden", busy || asks); $("smoothGo").textContent = cfg.go[n]; $("smoothGo").disabled = n === 4;
+    ["smoothYes", "smoothNo"].forEach(function(id, i){ $(id).classList.toggle("hidden", !asks); $(id).textContent = cfg.better[i][0]; });
+    $("smoothSlide").classList.toggle("hidden", n !== 4); $("smoothRange").value = 50; $("smoothLeft").textContent = cfg.ends[0]; $("smoothMark").textContent = cfg.mark; $("smoothRight").textContent = cfg.ends[1];
+    if(look3d.view){ look3d.view.feel(n === 1 ? "rub" : n === 3 ? "splash" : ""); }
+    updateGuides();
+  }
+  function smoothFeel(kind, e){ // a finger just touched the bronze
+    if(kind !== "splash") return;
+    var box = $("model3d").getBoundingClientRect(), w = STOPS[state.findIndex].smooth.words;
+    smoothWord(w[sm.taps % w.length], e.clientX - box.left, e.clientY - box.top - 46, false); sm.taps++;
+    try{ if(navigator.vibrate){ navigator.vibrate(18); } }catch(_){}
+  }
+  function smoothWord(text, x, y, big){
+    var e = document.createElement("span"), box = $("model3d"); e.className = "sm-word" + (big ? " big" : ""); e.textContent = text; e.setAttribute("aria-hidden", "true"); box.appendChild(e);
+    var half = e.offsetWidth / 2 + 12; e.style.left = Math.max(half, Math.min(box.clientWidth - half, x)) + "px"; e.style.top = Math.max(48, y) + "px"; e.style.setProperty("--tilt", (sm.taps % 2 ? 7 : -8) + "deg");
+    setTimeout(function(){ e.remove(); }, 980);
+  }
+  function smoothWatch(){ // when enough is done, the rest follows by itself
+    var v = look3d.view, now = performance.now(); if(!v || state.findPhase !== "smooth" || (sm.step !== 1 && sm.step !== 3)) return;
+    if(sm.over){ if(sm.step === 1 ? !v.moving() : now - sm.over > 2300){ smoothStep(sm.step + 1); } return; }
+    var left = sm.step === 1 ? 1 - v.smoothness(true) : v.smoothness(false);
+    if(left < 0.86 || now - sm.since > 9000){ $("smoothAll").classList.remove("hidden"); }
+    if(sm.step === 1 ? left < 0.5 : sm.taps > 5 || left < 0.25){ smoothAll(); }
+  }
+  function smoothAll(){
+    var v = look3d.view, box = $("model3d"), w = STOPS[state.findIndex].smooth.words; if(!v || sm.over || state.findPhase !== "smooth") return;
+    sm.over = performance.now(); $("smoothAll").classList.add("hidden"); v.feel("");
+    if(sm.step === 1){ v.smoothRest(); return; }
+    v.splashRest(); smoothWord(w[w.length - 1], box.clientWidth / 2, box.clientHeight * 0.3, true);
+  }
+  function smoothAt(k){ // the slider: 0 smooth, 50 the real one, 100 wild
+    sm.value = k; var L = $("spotLayer"), pic = L.children;
+    if(L.classList.contains("fade")){ pic[1].style.opacity = Math.min(1, k / 50); pic[2].style.opacity = Math.max(0, k / 50 - 1); } else if(look3d.view){ look3d.view.set(1 - k / 50); }
+  }
+  function finishSmooth(){
+    var s = STOPS[state.findIndex], from = sm.value, t0 = performance.now(); state.findPhase = "revealed"; $("smoothPanel").classList.add("hidden");
+    showActivityCaption(s, s.smooth.lead[from < 42 ? 0 : from > 58 ? 2 : 1]);
+    var glide = function(t){ var k = reduceMotion ? 1 : Math.min(1, Math.max(0, t - t0 - 500) / 1100); k = k * k * (3 - 2 * k); smoothAt(from + (50 - from) * k); if(k < 1){ sm.raf = requestAnimationFrame(glide); } }; cancelAnimationFrame(sm.raf); sm.raf = requestAnimationFrame(glide);   // then it goes back to where the artist stopped
+  }
+  function smoothFlat(){ // no 3D here: three pictures that fade into each other, and just the last question
+    var s = STOPS[state.findIndex], L = $("spotLayer"), done = state.findPhase === "revealed"; clearInterval(sm.watch); if(look3d.view){ look3d.view.stop(); }
+    if(!L.classList.contains("fade")){ L.innerHTML = ""; L.classList.add("fade"); L.classList.remove("hidden"); s.smooth.pics.forEach(function(f, i){ var im = document.createElement("img"); im.src = f; im.alt = i ? "" : currentPainting.alt; L.appendChild(im); }); }
+    smoothAt(50); if(done) return;
+    $("smoothPanel").classList.remove("hidden"); smoothStep(4); $("findQ").textContent = s.smooth.flat;
+  }
+  $("smoothTurn").addEventListener("click", function(){ if(look3d.view){ look3d.view.turnBy(90); } });
+  $("smoothAll").addEventListener("click", smoothAll);
+  $("smoothGo").addEventListener("click", function(){ if(state.findPhase !== "smooth") return; if(sm.step === 4){ finishSmooth(); } else { smoothStep(sm.step + 1); } });
+  ["smoothYes", "smoothNo"].forEach(function(id, i){ $(id).addEventListener("click", function(){ if(state.findPhase === "smooth" && sm.step === 2){ sm.pick = i; smoothStep(3); } }); });
+  $("smoothRange").addEventListener("input", function(){ var k = +this.value; smoothAt(Math.abs(k - 50) < 3 ? 50 : k); $("smoothGo").disabled = false; });
+  $("spotDone").addEventListener("click", spotNext);
+  $("spotRedo").addEventListener("click", function(){ if(sp.step === 1){ sp.shots = []; spotStep(0); } else { resumeSpot(); } });
+  $("spotLink").addEventListener("click", function(){ var k = savedSpot(); if(!k) return; $("spotCard").querySelector("img").src = k.jpg; $("spotCardTitle").textContent = k.title; $("spotCard").querySelector("p").textContent = k.text; $("spotCard").classList.remove("hidden"); $("spotCardClose").focus(); });
+  $("spotCardClose").addEventListener("click", function(){ $("spotCard").classList.add("hidden"); });
+  function leave3d(){ clearTimeout(look3d.wait); $("looking").classList.remove("telling"); if(look3d.view){ look3d.view.stop(); } }
   function tickLook(){
     var el=(performance.now()-state.startT)/1000, dur=state.durationSec, rem=dur-el;
     prog.style.strokeDashoffset=(C*Math.min(1,el/dur)).toFixed(2); $("timeText").textContent=fmt(rem);
@@ -999,6 +1442,7 @@
     $("showMeBtn").classList.add("hidden");
     $("findQ").textContent="";
     $("findProgress").textContent="Exploring";
+    $("find").classList.toggle("tall", !!currentPainting.tall); $("find").classList.toggle("spotting", !!currentPainting.tall);
     preloadStickers(currentPainting);
     osdLoad();
     resetReveal();
@@ -1109,6 +1553,7 @@
     return el;
   }
   function fitToStop(s, now){
+    if(s.story && state.findPhase === "story"){ fitStory(now); return; }
     // focus: a clue can accept a tap anywhere on a whole group (areas) but zoom in on just one of them
     if(s.nest && nest.cur){ s = { box:nest.cur }; }   // zoomed into one of the frames
     if(s.focus && state.findPhase === "revealed"){ s = { box:s.focus }; }
@@ -1136,7 +1581,8 @@
     $("showMeBtn").classList.add("hidden");
     setFeedback("", "");
     resetReveal();
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    if(STOPS[i + 1] && STOPS[i + 1].smooth && look3d.view){ look3d.view.soften().catch(function(){}); }   // have it ready
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth || s.story || s.dress || s.trio ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1154,6 +1600,11 @@
     if(s.through){ enterThrough(s); return; }
     if(s.nest){ enterNest(s); return; }
     if(s.count){ enterCount(s); return; }
+    if(s.spot){ enterSpot(s); return; }
+    if(s.smooth){ enterSmooth(); return; }
+    if(s.story){ enterStory(s); return; }
+    if(s.dress){ enterDress(s); return; }
+    if(s.trio){ enterTrio(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1177,12 +1628,16 @@
     sizeActCanvas();
   }
   function exitActivity(){
+    if(act.mode === "spot" || act.mode === "smooth"){ close3d(); }
+    if(act.mode === "story" || act.mode === "dress"){ $("find").classList.toggle("spotting", !!currentPainting.tall); }
+    if(act.mode === "story"){ leaveStory(); }
+    if(act.mode === "dress"){ leaveDress(); cancelAnimationFrame(dz.raf); dz.n++; dz.now = dz.from = null; dz.cvs.forEach(function(c){ c.width = c.height = 0; }); }
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
-    $("frameFind").classList.remove("sq-narrow");
+    $("frameFind").classList.remove("sq-narrow"); $("find").classList.remove("sq-end");
     clearTimeout(cnt.timer); cancelAnimationFrame(cnt.raf); cnt.flash = null; $("countPanel").classList.add("hidden");
-    clearTimeout(nest.timer); cancelAnimationFrame(nest.raf); nest.hint = false; nest.cur = null; if(osd){ nestSprings(0.9); }
+    clearTimeout(nest.timer); cancelAnimationFrame(nest.raf); nest.hint = false; nest.cur = null; if(osd){ nestSprings(0.9); } $("simpleStatus").style.minHeight = "";
     sq.moving = false; sq.cur = null; sq.compare = false; sq.slide = false; sq.route = null; sq.cam = null; clearTimeout(sq.sayTimer); cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
     fl.compare = false; fl.slide = false; cancelAnimationFrame(fl.anim);
     dr.drag = null; dr.compare = false; dr.slide = false; cancelAnimationFrame(dr.anim);
@@ -1205,7 +1660,7 @@
     if(!act.ctx || !osd || !act.mode || actCanvas().classList.contains("hidden")) return;
     sizeActCanvas();
     act.ctx.clearRect(0,0,actCanvas().width,actCanvas().height);
-    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else if(act.mode === "nest"){ drawNestLayer(); } else if(act.mode === "count"){ drawCountLayer(); } else { drawStickerLayer(); }
+    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else if(act.mode === "nest"){ drawNestLayer(); } else if(act.mode === "count"){ drawCountLayer(); } else if(act.mode === "dress"){ drawDressLayer(); } else { drawStickerLayer(); }
   }
   function canvasPoint(e){
     var r = actCanvas().getBoundingClientRect();
@@ -1228,6 +1683,7 @@
     $("capTitle").textContent = s.title;
     $("capBody").textContent = (lead ? lead + " " : "") + s.body;
     $("nextFindBtn").textContent = (state.findIndex===STOPS.length-1) ? "Finish" : "Next";
+    $("actAgainBtn").textContent = s.story ? "Hear it again" : s.dress ? "Change it" : "Try again";
     $("actAgainBtn").classList.remove("hidden");
     $("findCaption").classList.remove("hidden");
     $("findProgress").textContent = (state.findIndex+1) + " of " + STOPS.length;
@@ -3187,12 +3643,13 @@
     face.grabs[e.pointerId] = g; setFacePreset(-1);
   }
   // moving the view with fingers: one finger drags the painting, two pinch to zoom around the spot between them
-  function faceNavMove(e){
-    var ids = Object.keys(face.nav), r = osd.element.getBoundingClientRect(), P = OpenSeadragon.Point;
-    var before = ids.map(function(id){ return face.nav[id]; }), cx0 = 0, cy0 = 0, cx1 = 0, cy1 = 0;
+  function faceNavMove(e){ viewNavMove(face.nav, e); }
+  function viewNavMove(nav, e){   // nav = the fingers moving the view, by pointer id
+    var ids = Object.keys(nav), r = osd.element.getBoundingClientRect(), P = OpenSeadragon.Point;
+    var before = ids.map(function(id){ return nav[id]; }), cx0 = 0, cy0 = 0, cx1 = 0, cy1 = 0;
     before.forEach(function(q){ cx0 += q.x / ids.length; cy0 += q.y / ids.length; });
-    face.nav[e.pointerId] = { x:e.clientX, y:e.clientY };
-    var after = ids.map(function(id){ return face.nav[id]; });
+    nav[e.pointerId] = { x:e.clientX, y:e.clientY };
+    var after = ids.map(function(id){ return nav[id]; });
     after.forEach(function(q){ cx1 += q.x / ids.length; cy1 += q.y / ids.length; });
     if(ids.length >= 2){
       var d0 = Math.hypot(before[0].x - before[1].x, before[0].y - before[1].y), d1 = Math.hypot(after[0].x - after[1].x, after[0].y - after[1].y);
@@ -3202,7 +3659,8 @@
     osd.viewport.applyConstraints(true);
   }
   function faceWheel(e){ // a mouse wheel or trackpad zooms around the pointer
-    if(act.mode !== "face" || state.findPhase !== "face" || face.compare || !osd) return;
+    var circling = act.mode === "circle" && state.findPhase === "circle";
+    if(!circling && (act.mode !== "face" || state.findPhase !== "face" || face.compare) || !osd) return;
     e.preventDefault();
     var r = osd.element.getBoundingClientRect();
     osd.viewport.zoomBy(Math.pow(1.0018, -e.deltaY), osd.viewport.pointFromPixel(new OpenSeadragon.Point(e.clientX - r.left, e.clientY - r.top), true), true);
@@ -3673,11 +4131,18 @@
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     if(osd){ osd.setMouseNavEnabled(false); fitToStop(s); }
     showActCanvas("nest"); $("frameFind").classList.add("no-map");   // the minimap would give the zoom away
-    $("simpleStatus").textContent = nest.cfg.start || "Tap the box in the middle.";
     $("simplePanel").classList.remove("hidden");
+    // The viewer jumps straight to the end of a glide whenever it changes size, and a longer line of words below it
+    // shrinks it. So the words get the height of the tallest line in the game, from the start.
+    var st = $("simpleStatus"), tall = 0;
+    st.style.minHeight = "";
+    [nest.cfg.start, nest.cfg.miss, NEST_OUT].concat(nest.cfg.says || []).forEach(function(t){ if(t){ st.textContent = t; tall = Math.max(tall, st.offsetHeight); } });
+    st.style.minHeight = tall + "px";
+    st.textContent = nest.cfg.start || "Tap the box in the middle.";
     nestHintLater();
     redrawActivity(); updateGuides();
   }
+  var NEST_OUT = "Now float all the way back out...";
   function nestHintLater(){   // a frame nobody has found after a while gets a glowing outline
     clearTimeout(nest.timer); nest.hint = false;
     nest.timer = setTimeout(function(){ if(state.findPhase === "nest" && !nest.busy){ nest.hint = true; nestPulse(); } }, 6000);
@@ -3698,31 +4163,32 @@
     }
     nestZoom();
   }
-  function nestSprings(secs){   // how long the viewer takes to glide (this viewer normally takes 0.9 s)
-    [osd.viewport.zoomSpring, osd.viewport.centerSpringX, osd.viewport.centerSpringY].forEach(function(sp){ sp.animationTime = secs; });
+  function nestSprings(secs, stiff){   // how long the viewer takes to glide (normally 0.9 s), and how evenly:
+    // its springs normally do most of a move in the first moment (stiffness 6.5); a softer spring glides more evenly
+    [osd.viewport.zoomSpring, osd.viewport.centerSpringX, osd.viewport.centerSpringY].forEach(function(sp){ sp.animationTime = secs; sp.springStiffness = stiff || 6.5; });
   }
   function nestZoom(){
     var f = nest.cfg.frames[nest.i], last = nest.i === nest.cfg.frames.length - 1, s = STOPS[state.findIndex];
     nest.busy = true; nest.hint = false; clearTimeout(nest.timer);
     nest.cur = f; nest.i++;
-    nestSprings(1.6); fitToStop(s);
+    nestSprings(3.2, 2.5); fitToStop(s);   // a slow, even glide in
     $("simpleStatus").textContent = (nest.cfg.says || [])[nest.i - 1] || "";
     nest.timer = setTimeout(function(){
       if(act.mode !== "nest") return;
       nestSprings(0.9);
       if(!last){ nest.busy = false; nestHintLater(); return; }
-      // the end of the zoom: stay a moment, then float all the way back out
+      // the end of the zoom: stay a moment on the still square, then float all the way back out
       nest.timer = setTimeout(function(){
         if(act.mode !== "nest") return;
         nest.cur = null; state.findPhase = "revealed";
-        $("simplePanel").classList.add("hidden"); actCanvas().classList.add("locked");
-        nestSprings(3.2); fitToStop(s);
+        actCanvas().classList.add("locked"); $("simpleStatus").textContent = NEST_OUT;
+        nestSprings(4.5, 2.5); fitToStop(s);
         nest.timer = setTimeout(function(){
           nestSprings(0.9);
-          if(act.mode === "nest"){ showActivityCaption(s, nest.cfg.out || ""); }
-        }, 3400);
-      }, 2200);
-    }, 1800);
+          if(act.mode === "nest"){ $("simplePanel").classList.add("hidden"); showActivityCaption(s, nest.cfg.out || ""); }
+        }, 4700);
+      }, 2600);
+    }, 3400);
   }
   function drawNestLayer(){
     var sz = osdImgSize(); if(!nest.cfg || !sz) return;
@@ -3852,19 +4318,19 @@
     th.anim = requestAnimationFrame(step);
   }
   /* ----- squiggle along: a blank canvas slides slowly past while the music plays, and you draw on it. The
-     camera follows the artist's own layout (for Lewis, up and down each of his towers), so your squiggles grow into his shapes.
-     Going down a tower, most of what you drew going up is still in view, so the two sides tangle together; the blank
-     space between towers is never in view until you reach the bottom, so even a filled page comes out as towers. Now and
-     then a loop, or a shape walled in by several lines, fills with black, red or gold: mostly the small, pointy ones,
-     like his, and most stay bare. It's a surprise, not a reward, so nothing promises it. At the end the camera pulls back and the artist's painting slides
+     camera follows the artist's own layout, up the left side of each tower and down the right, then along
+     the bottom, so your squiggles grow into his shapes. A line that crosses itself makes a loop, and the
+     loop fills with red, gold or black. So does a shape that a plain line closes off with the lines already
+     there (a V, then a line across it). At the end the camera pulls back and the artist's painting slides
      in next to yours.
      The ink is calligraphic, like a broad pen: thin going one way and thick the other, fuller when you go
      slowly, with pointed ends and sharp corners where you zigzag. Lines are kept in painting pixels, so
      they ride along with the canvas, and a finger held still keeps drawing as the canvas slides under it.
-     cfg: {blank (the canvas with nothing on it), path:[[x, y], ...] (the route, fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
+     cfg: {blank (the canvas with nothing on it), towers:[[x0, y0, x1, y1], ...] and band:[x0, y0, x1, y1]
+     (fractions of the painting), zoom (how much of the width is in view), pace (how fast the canvas
      slides, in screen pixels a second), ink:[thin, thick] (fractions of the width), real} */
-  var sq = { cfg:null, strokes:[], fills:[], bare:[], cur:null, dist:0, wait:0, last:0, raf:0, moving:false, compare:false,
-             split:0.5, slide:false, anim:0, blank:null, route:null, cam:null, timer:0, moves:0, said:"", sayTimer:0 };
+  var sq = { cfg:null, strokes:[], fills:[], cur:null, dist:0, wait:0, last:0, raf:0, moving:false, compare:false,
+             split:0.5, slide:false, anim:0, blank:null, route:null, cam:null, colors:0, timer:0, moves:0, said:"", sayTimer:0 };
   var SQ_INK = "#24170a", SQ_RED = "#d4521f", SQ_GOLD = ["#8d7838", "#cdb76d", "#a48f4c"], SQ_NIB = -0.7;
   function enterSquiggle(s){
     act.mode = "squiggle"; sq.cfg = s.squiggle;
@@ -3874,12 +4340,12 @@
   function resumeSquiggle(s){
     state.findPhase = "squiggle";
     cancelAnimationFrame(sq.raf); cancelAnimationFrame(sq.anim); clearTimeout(sq.timer);
-    sq.strokes = []; sq.fills = []; sq.bare = []; sq.cur = null; sq.dist = 0; sq.wait = 1.6; sq.last = 0; sq.moves = 0; sq.said = ""; clearTimeout(sq.sayTimer);
+    sq.strokes = []; sq.fills = []; sq.cur = null; sq.dist = 0; sq.wait = 1.6; sq.last = 0; sq.colors = 0; sq.moves = 0; sq.said = ""; clearTimeout(sq.sayTimer);
     sq.compare = false; sq.slide = false; sq.moving = true; sq.route = null; sq.cam = null;
     $("findQ").textContent = s.find;
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
     showActCanvas("squiggle");
-    $("frameFind").classList.add("no-map", "sq-narrow");
+    $("frameFind").classList.add("no-map", "sq-narrow"); $("find").classList.remove("sq-end");
     $("squigglePanel").classList.remove("hidden");
     $("sqBar").style.width = "0%";
     if(osd){
@@ -3893,37 +4359,30 @@
   function sqView(){ // how much of the painting is in view while the canvas slides: [width, height], as fractions
     var sz = osdImgSize(), c = osd.viewport.getContainerSize();
     var ar = sz.x / sz.y, fa = c.y / Math.max(1, c.x), vw = sq.cfg.zoom || 0.17, vh = vw * ar * fa;
-    if(sq.cfg.towers) return [vw, Math.min(0.7, vh)];   // never wider, or the space between the towers would show
-    if(vh < 0.18){ vh = 0.18; vw = vh / (ar * fa); }   // a wide screen shows a little more
+    if(vh < 0.26 && fa > 0.6){ vh = 0.26; vw = vh / (ar * fa); }   // a short canvas shows a little more (but not on a phone's side: that'd be half the painting)
     if(vh > 0.7){ vh = 0.7; vw = vh / (ar * fa); }
     return [Math.min(1, vw), Math.min(1, vh)];
   }
-  // the trip: along the route sketched for this painting, kept inside the canvas
+  // the trip: up the left side of each tower and down the right, then along the bottom
   function sqRoute(){
-    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1];
+    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), v = sqView(), vw = v[0], vh = v[1], pad = 0.02, pts = [];
     var X = function(x){ return Math.max(vw / 2, Math.min(1 - vw / 2, x)); };
     var Y = function(y){ return Math.max(vh / 2, Math.min(1 - vh / 2, y)); };
-    if(sq.cfg.towers){ // up the left side of each tower, over the top, down the right side, and along the bottom to the next
-      var pts = [], off = (sq.cfg.sway || 0.025) / 2;
-      sq.cfg.towers.forEach(function(t){
-        var top = Y(t[1] + vh / 2), bot = Math.max(top, Y(t[2] - vh / 2)), xl = X(t[0] - off), xr = X(t[0] + off);
-        pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
-      });
-      return sqLegs(pts, vw, vh, 390);   // the same trip, in the same time, on any size of screen
-    }
-    // the route was sketched with a window ref tall; a taller window climbs less and still sees the same tops and bottoms
-    var ys = sq.cfg.path.map(function(p){ return p[1]; }), y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    var d = sq.cfg.ref ? (vh - sq.cfg.ref) / 2 : 0, span = y1 - y0, k = span > 0 ? Math.max(0, span - 2 * d) / span : 1;
-    sqLegs(sq.cfg.path.map(function(p){ return [X(p[0]), Y(y0 + d + (p[1] - y0) * k)]; }), vw, vh, c.x);
-  }
-  function sqLegs(pts, vw, vh, across){
-    var sz = osdImgSize(), c = osd.viewport.getContainerSize(), legs = [], total = 0;
+    sq.cfg.towers.forEach(function(t){
+      var mid = (t[0] + t[2]) / 2, off = Math.min((t[2] - t[0]) / 4, vw * 0.18), xl = X(mid - off), xr = X(mid + off);   // its left side, then its right side (kept close in, so towers stay apart)
+      var top = Y(t[1] - pad + vh / 2), bot = Y(Math.max(t[1] - pad + vh / 2, t[3] + pad - vh / 2));
+      pts.push([xl, bot], [xl, top], [xr, top], [xr, bot]);
+    });
+    var b = sq.cfg.band, by = Y((b[1] + b[3]) / 2);
+    pts.push([X(b[2] + pad - vw / 2), by], [X(b[0] - pad + vw / 2), by]);
+    var legs = [], total = 0;
     for(var i = 1; i < pts.length; i++){
       var d = Math.hypot((pts[i][0] - pts[i-1][0]) * sz.x, (pts[i][1] - pts[i-1][1]) * sz.y);
       legs.push(d); total += d;
     }
-    // painting pixels a second that slide the canvas `pace` screen pixels a second
-    var speed = (sq.cfg.pace || 40) * vw * sz.x / Math.max(1, across);
+    // painting pixels a second that slide the canvas `pace` screen pixels a second on a phone; a bigger window slides
+    // faster, so the trip takes about as long as it does there
+    var speed = (sq.cfg.pace || 40) * vw * sz.x / Math.max(1, c.x < 500 ? c.x : 390);
     sq.route = { pts:pts, legs:legs, total:Math.max(1, total), speed:speed, vw:vw, vh:vh, key:c.x + "x" + c.y };
   }
   function sqAt(d){ // the camera's spot, d painting pixels along the trip
@@ -3946,12 +4405,9 @@
       var u0 = sq.dist / sq.route.total; sqRoute(); sq.dist = u0 * sq.route.total; sq.cam = sqAt(sq.dist); sqPlace();
     }
     if(sq.wait > 0){
-      sq.wait -= dt;
-      if(sq.wait <= 0){
-        $("findQ").textContent = "";   // off we go: the canvas takes the question's room too (the panel says what to do)
-        if(!sq.said){ $("squiggleStatus").textContent = "Squiggle along! Loops, zigzags, curls, anything goes."; }
-      }
+      sq.wait -= dt; if(sq.wait <= 0 && !sq.said){ $("squiggleStatus").textContent = "Squiggle along! Draw a loop to color it in."; }
     } else {
+      if(innerHeight < 620 && $("findQ").textContent){ $("findQ").textContent = ""; }   // a short screen: the canvas needs the question's room
       sq.dist += sq.route.speed * dt;
       // the camera eases after its target, so it turns the corners smoothly
       var t = sqAt(sq.dist), a = 1 - Math.exp(-dt / 0.45);
@@ -4149,106 +4605,94 @@
     if(KK.length > 6 && Math.hypot(k0.sx - k1.sx, k0.sy - k1.sy) < 30 && sqAreaS(KK) > 26 * 26){ sqFill(KK, c, true); return; }
     var S = c.spine.slice(c.loopFrom), a = S[0], b = S[S.length - 1], kc = sqCss();
     if(S.length > 6 && Math.hypot(a.x - b.x, a.y - b.y) * kc < 30){ sqFill(S, c); }
-    sqEnclosed(c);
+    if(!c.loops){ sqEnclosed(c); }
   }
-  // Shapes walled in by more than one line: a V, then a line across it, makes a triangle. Draw the ink near the
-  // new line onto a small grid, flood in from the edges, and whatever the flood can't reach is walled in. Each
-  // walled-in shape that touches the new line, and isn't colored yet, gets colored.
+  // Shapes closed off by more than one line: a V, then a line across it, makes a triangle. Draw the lines near the
+  // new one onto a small grid, first without it and then with it, and sort the open squares into areas both times.
+  // An area cut off from somewhere bigger is a shape the new line just closed. The one lying along the most of the
+  // line gets the color: one line, one color. (Not one that's too big to see whole, or colored already.)
   function sqEnclosed(c){
     var sz = osdImgSize(), S = c.spine; if(!sz || S.length < 2) return;
     var kc = sqCss(), v = sqView(), cell = 2 / kc;   // a grid square is about 2 screen pixels
-    var bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
-    S.forEach(function(p){ bx0 = Math.min(bx0, p.x); by0 = Math.min(by0, p.y); bx1 = Math.max(bx1, p.x); by1 = Math.max(by1, p.y); });
-    var mx = v[0] * sz.x * 0.75, my = v[1] * sz.y * 0.75;   // look about a screen around the new line
-    var x0 = bx0 - mx, y0 = by0 - my, x1 = bx1 + mx, y1 = by1 + my;
-    var GW = Math.ceil((x1 - x0) / cell), GH = Math.ceil((y1 - y0) / cell);
-    if(GW * GH > 700000){ cell *= Math.sqrt(GW * GH / 700000); GW = Math.ceil((x1 - x0) / cell); GH = Math.ceil((y1 - y0) / cell); }
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    S.forEach(function(p){ x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); });
+    var maxW = v[0] * sz.x * 0.6, maxH = v[1] * sz.y * 0.6;   // bigger than this, you can't see the whole shape
+    x0 -= maxW; y0 -= maxH; x1 += maxW; y1 += maxH;
+    cell *= Math.max(1, Math.sqrt((x1 - x0) * (y1 - y0) / (cell * cell) / 500000));
+    var GW = Math.ceil((x1 - x0) / cell), GH = Math.ceil((y1 - y0) / cell), N = GW * GH, i;
     if(GW < 4 || GH < 4) return;
     var cv = document.createElement("canvas"); cv.width = GW; cv.height = GH;
-    var g = cv.getContext("2d"), lw = Math.max(sqThin(), cell * 2);
-    g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
-    g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#000";
+    var g = cv.getContext("2d", { willReadFrequently:true }), lw = Math.max(sqThin(), cell * 2);
     var near = function(o){ return !(o.x1 < x0 || o.x0 > x1 || o.y1 < y0 || o.y0 > y1); };
-    var line = function(st, width){
-      var P = st.spine; if(P.length < 2) return;
-      if(!st.chunks.some(near)) return;
-      g.lineWidth = width; g.beginPath(); g.moveTo(P[0].x, P[0].y);
+    var squares = function(paint){ // the grid squares this covers
+      g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
+      g.lineCap = "round"; g.lineJoin = "round"; g.lineWidth = lw; paint();
+      var d = g.getImageData(0, 0, GW, GH).data, on = new Uint8Array(N);
+      for(var i = 0, j = 3; i < N; i++, j += 4){ if(d[j] > 60){ on[i] = 1; } }
+      return on;
+    };
+    var line = function(st){
+      var P = st.spine; if(st.dot || P.length < 2 || !st.chunks.some(near)) return;
+      g.beginPath(); g.moveTo(P[0].x, P[0].y);
       for(var i = 1; i < P.length; i++){ g.lineTo(P[i].x, P[i].y); }
       g.stroke();
     };
-    sq.strokes.forEach(function(st){ if(!st.dot){ line(st, lw); } });
-    var ink = g.getImageData(0, 0, GW, GH).data;
-    // the new line on its own, a little wider, to tell which shapes touch it
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
-    line(c, lw + cell * 3);
-    var mine = g.getImageData(0, 0, GW, GH).data;
-    // the shapes already colored
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, GW, GH); g.setTransform(1 / cell, 0, 0, 1 / cell, -x0 / cell, -y0 / cell);
-    g.fillStyle = "#000"; sq.fills.forEach(function(f){ if(near(f)){ g.fill(f.path); } });
-    var done = g.getImageData(0, 0, GW, GH).data;
-    var N = GW * GH, lab = new Int32Array(N), Q = new Int32Array(N);   // 0 = open, -1 = ink, -2 = outside, k > 0 = shape k
-    for(var i = 0; i < N; i++){ if(ink[i * 4 + 3] > 60){ lab[i] = -1; } }
-    var flood = function(start, mark){
-      var h = 0, t = 0, n = 0; Q[t++] = start; lab[start] = mark;
-      while(h < t){
-        var q = Q[h++], x = q % GW, y = (q - x) / GW; n++;
-        if(x > 0 && !lab[q - 1]){ lab[q - 1] = mark; Q[t++] = q - 1; }
-        if(x < GW - 1 && !lab[q + 1]){ lab[q + 1] = mark; Q[t++] = q + 1; }
-        if(y > 0 && !lab[q - GW]){ lab[q - GW] = mark; Q[t++] = q - GW; }
-        if(y < GH - 1 && !lab[q + GW]){ lab[q + GW] = mark; Q[t++] = q + GW; }
+    var ink = squares(function(){ sq.strokes.forEach(function(st){ if(st !== c){ line(st); } }); }), mine = squares(function(){ line(c); });
+    for(i = 0; i < N && !(ink[i] && mine[i]); i++){} if(i === N) return;   // it doesn't touch another line
+    var Q = new Int32Array(N);
+    var areas = function(keep){ // number the open areas between the lines; one that runs off the grid is outside: endless
+      var lab = new Int32Array(N), list = [null];
+      for(var j = 0; j < N; j++){
+        if(ink[j] || lab[j]) continue;
+        var k = list.length, h = 0, t = 1, ax0 = GW, ay0 = GH, ax1 = 0, ay1 = 0;
+        Q[0] = j; lab[j] = k;
+        while(h < t){
+          var q = Q[h++], y = (q / GW) | 0, x = q - y * GW;
+          if(x < ax0){ ax0 = x; } if(x > ax1){ ax1 = x; } if(y < ay0){ ay0 = y; } if(y > ay1){ ay1 = y; }
+          if(x > 0 && !ink[q - 1] && !lab[q - 1]){ lab[q - 1] = k; Q[t++] = q - 1; }
+          if(x < GW - 1 && !ink[q + 1] && !lab[q + 1]){ lab[q + 1] = k; Q[t++] = q + 1; }
+          if(y > 0 && !ink[q - GW] && !lab[q - GW]){ lab[q - GW] = k; Q[t++] = q - GW; }
+          if(y < GH - 1 && !ink[q + GW] && !lab[q + GW]){ lab[q + GW] = k; Q[t++] = q + GW; }
+        }
+        var open = ax0 === 0 || ay0 === 0 || ax1 === GW - 1 || ay1 === GH - 1;
+        list.push({ size:open ? Infinity : t, x0:ax0, y0:ay0, x1:ax1, y1:ay1, cells:keep && !open ? Q.slice(0, t) : null });
       }
-      return t;
+      return { lab:lab, list:list };
     };
-    for(var ex = 0; ex < GW; ex++){ if(!lab[ex]){ flood(ex, -2); } if(!lab[N - GW + ex]){ flood(N - GW + ex, -2); } }
-    for(var ey = 0; ey < GH; ey++){ if(!lab[ey * GW]){ flood(ey * GW, -2); } if(!lab[ey * GW + GW - 1]){ flood(ey * GW + GW - 1, -2); } }
-    var minCells = (12 / 2) * (12 / 2) * Math.pow(2 / kc / cell, 2), shapes = [], k = 0;
-    for(var j = 0; j < N; j++){
-      if(lab[j]) continue;
-      k++; var count = flood(j, k), touch = 0, colored = 0;
-      for(var m = 0; m < count; m++){ var q = Q[m]; if(mine[q * 4 + 3] > 60){ touch++; } if(done[q * 4 + 3] > 60){ colored++; } }
-      if(count >= minCells && touch > 0 && colored < count * 0.4){ shapes.push({ k:k, cells:Q.slice(0, count) }); }
-    }
-    var filled = 0;
-    shapes.sort(function(a, b){ return a.cells.length - b.cells.length; });
-    shapes.forEach(function(sh){
-      if(filled >= 2) return;   // one line never sets off a whole patch of color
-      var bx0 = GW, by0 = GH, bx1 = 0, by1 = 0, rim = 0;
-      sh.cells.forEach(function(q){
-        var x = q % GW, y = (q - x) / GW;
-        bx0 = Math.min(bx0, x); bx1 = Math.max(bx1, x); by0 = Math.min(by0, y); by1 = Math.max(by1, y);
-        if(lab[q - 1] !== sh.k || lab[q + 1] !== sh.k || lab[q - GW] !== sh.k || lab[q + GW] !== sh.k){ rim++; }
-      });
-      if(!sqLucky(c, sh.cells.length * cell * cell, rim * cell * 1.1, x0 + bx0 * cell, y0 + by0 * cell, x0 + (bx1 + 1) * cell, y0 + (by1 + 1) * cell)) return;
-      filled++;
-      // grow the shape a little so its edge tucks under the ink, then outline it row by row
-      var grow = Math.max(1, Math.round(lw / cell / 2 + 0.5)), inS = new Uint8Array(N), gx0 = GW, gy0 = GH, gx1 = 0, gy1 = 0;
-      for(var m = 0; m < sh.cells.length; m++){
-        var q = sh.cells[m], qx = q % GW, qy = (q - qx) / GW; inS[q] = 1;
-        gx0 = Math.min(gx0, qx); gx1 = Math.max(gx1, qx); gy0 = Math.min(gy0, qy); gy1 = Math.max(gy1, qy);
-      }
-      gx0 = Math.max(0, gx0 - grow); gy0 = Math.max(0, gy0 - grow); gx1 = Math.min(GW - 1, gx1 + grow); gy1 = Math.min(GH - 1, gy1 + grow);
-      var path = new Path2D(), fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9;
-      for(var y = gy0; y <= gy1; y++){
-        var run = -1;
-        for(var x = gx0; x <= gx1 + 1; x++){
-          var on = false;
-          if(x <= gx1){
-            for(var dy = -grow; dy <= grow && !on; dy++){
-              var yy = y + dy; if(yy < 0 || yy >= GH) continue;
-              for(var dx = -grow; dx <= grow; dx++){ var xx = x + dx; if(xx >= 0 && xx < GW && inS[yy * GW + xx] && dx * dx + dy * dy <= grow * grow + 1){ on = true; break; } }
-            }
-          }
-          if(on && run < 0){ run = x; }
-          else if(!on && run >= 0){
-            var px = x0 + run * cell, py = y0 + y * cell, pw = (x - run) * cell;
-            path.rect(px, py, pw, cell * 1.02);
-            fx0 = Math.min(fx0, px); fy0 = Math.min(fy0, py); fx1 = Math.max(fx1, px + pw); fy1 = Math.max(fy1, py + cell);
-            run = -1;
-          }
+    var before = areas(false);
+    for(i = 0; i < N; i++){ if(mine[i]){ ink[i] = 1; } }
+    var least = Math.pow(16 / kc / cell, 2), shapes = areas(true).list.filter(function(a){
+      return a && a.cells && a.size >= least && (a.x1 - a.x0) * cell < maxW && (a.y1 - a.y0) * cell < maxH
+        && a.size < before.list[before.lab[a.cells[0]]].size * 0.6;   // (otherwise it was there before the line came along)
+    });
+    if(!shapes.length) return;
+    var done = squares(function(){ sq.fills.forEach(function(f){ if(near(f)){ g.fill(f.path); } }); }), best = null, most = 0;
+    shapes.forEach(function(a){
+      var along = 0, colored = 0;
+      a.cells.forEach(function(q){ colored += done[q]; if(mine[q - 1] || mine[q + 1] || mine[q - GW] || mine[q + GW]){ along++; } });
+      if(along > most && colored < a.size * 0.4){ most = along; best = a; }
+    });
+    if(!best) return;
+    // grow the shape a little so its edge tucks under the ink, then outline it row by row
+    var grow = Math.max(1, Math.round(lw / cell / 2 + 0.5)), inS = new Uint8Array(N), path = new Path2D(), fx0 = 1e9, fy0 = 1e9, fx1 = -1e9, fy1 = -1e9;
+    best.cells.forEach(function(q){
+      var x = q % GW, y = (q - x) / GW;
+      for(var dy = -grow; dy <= grow; dy++){ for(var dx = -grow; dx <= grow; dx++){
+        if(x + dx >= 0 && x + dx < GW && y + dy >= 0 && y + dy < GH && dx * dx + dy * dy <= grow * grow + 1){ inS[q + dy * GW + dx] = 1; }
+      } }
+    });
+    for(var y = Math.max(0, best.y0 - grow); y <= Math.min(GH - 1, best.y1 + grow); y++){
+      for(var x = Math.max(0, best.x0 - grow), run = -1; x <= Math.min(GW, best.x1 + grow + 1); x++){
+        var on = x < GW && inS[y * GW + x];
+        if(on && run < 0){ run = x; }
+        else if(!on && run >= 0){
+          var px = x0 + run * cell, py = y0 + y * cell, pw = (x - run) * cell;
+          path.rect(px, py, pw, cell * 1.02); run = -1;
+          fx0 = Math.min(fx0, px); fy0 = Math.min(fy0, py); fx1 = Math.max(fx1, px + pw); fy1 = Math.max(fy1, py + cell);
         }
       }
-      sqAddFill(path, c, fx0, fy0, fx1, fy1);
-    });
+    }
+    sqAddFill(path, c, fx0, fy0, fx1, fy1);
   }
   // --- loops and their colors ---
   function sqHit(a, b, c, d){ // where segments ab and cd cross, or null
@@ -4287,29 +4731,14 @@
       var t = ((p.sx - a.sx) * s2 - (p.sy - a.sy) * s1) / den, u = ((p.sx - a.sx) * r2 - (p.sy - a.sy) * r1) / den;
       if(!(t > 0 && t <= 1 && u >= 0 && u <= 1)) continue;
       var loop = K.slice(i + 1, n - 1);
-      if(loop.length < 3 || sqAreaS(loop) < 14 * 14) return;   // too small: just a little knot
+      if(loop.length < 3 || sqAreaS(loop) < 26 * 26) return;   // too small: just a little knot
       var poly = [{ x:p.x + (q.x - p.x) * u, y:p.y + (q.y - p.y) * u }].concat(loop, [{ x:a.x + (b.x - a.x) * t, y:a.y + (b.y - a.y) * t }]);
       if(sqFill(poly, c, true)){ c.kLoopFrom = n - 2; c.waitKnot = n - 1; }
       return;
     }
   }
-  // Does this shape get color? Most don't. Small ones and pointy ones have the best chance, big ones hardly any, the way
-  // Lewis colored slivers and wedges and left the rest bare. A shape left bare stays bare (unless a new line cuts it up).
-  function sqLucky(c, area, rim, x0, y0, x1, y1){
-    var again = sq.bare.some(function(b){
-      var w = Math.min(x1, b.x1) - Math.max(x0, b.x0), h = Math.min(y1, b.y1) - Math.max(y0, b.y0);
-      if(w <= 0 || h <= 0) return false;
-      return w * h > 0.6 * ((x1 - x0) * (y1 - y0) + (b.x1 - b.x0) * (b.y1 - b.y0) - w * h);
-    });
-    if(again) return false;
-    var size = Math.sqrt(area) / osdImgSize().x, round = Math.min(1, 4 * Math.PI * area / Math.max(1e-6, rim * rim));
-    var p = (size < 0.014 ? 0.5 : size < 0.024 ? 0.3 : size < 0.035 ? 0.12 : 0.03) * (round < 0.5 ? 1.3 : 0.8);
-    if(Math.random() < p) return true;
-    sq.bare.push({ x0:x0, y0:y0, x1:x1, y1:y1, stroke:c.n });
-    return false;
-  }
-  function sqFill(poly, c, sized){ // true = this loop is dealt with (colored or left bare)
-    var kc = sqCss(), min = 14 / kc;
+  function sqFill(poly, c, sized){
+    var kc = sqCss(), min = 26 / kc;
     if(poly.length < 4 || (!sized && sqArea(poly) < min * min)) return false;
     var path = new Path2D(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     poly.forEach(function(p, i){
@@ -4317,16 +4746,14 @@
       x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
     });
     path.closePath();
-    var rim = 0; poly.forEach(function(p, i){ var q = poly[(i + 1) % poly.length]; rim += Math.hypot(q.x - p.x, q.y - p.y); });
-    if(sqLucky(c, sqArea(poly), rim, x0, y0, x1, y1)){ sqAddFill(path, c, x0, y0, x1, y1); }
+    sqAddFill(path, c, x0, y0, x1, y1);
     return true;
   }
   function sqAddFill(path, c, x0, y0, x1, y1){
-    var roll = Math.random(), kind = roll < 0.5 ? 2 : roll < 0.83 ? 0 : 1;   // mostly black, then red, and a little gold
+    var kind = sq.colors % 3;
     sq.fills.push({ path:path, gold:kind === 1, style:kind === 0 ? SQ_RED : SQ_INK, seed:Math.random() * 6.3, born:performance.now(), stroke:c.n, x0:x0, y0:y0, x1:x1, y1:y1 });
-    c.loops++; c.lastKind = ["red", "gold", "black"][kind];
+    sq.colors++; c.loops++; c.lastKind = ["red", "gold", "black"][kind];
     try{ if(navigator.vibrate){ navigator.vibrate(12); } }catch(_){}
-    return true;
   }
   // --- the finger ---
   function squiggleDown(e){
@@ -4366,7 +4793,7 @@
     if(sq.cur) return;
     var st = sq.strokes.pop(); if(!st) return;
     sq.fills = sq.fills.filter(function(f){ return f.stroke !== st.n; });
-    sq.bare = sq.bare.filter(function(b){ return b.stroke !== st.n; });
+    sq.colors = sq.fills.length;
     sqButtons(); redrawActivity();
   }
   function sqSlide(e){
@@ -4413,7 +4840,7 @@
     sq.moving = false; cancelAnimationFrame(sq.raf); clearTimeout(sq.sayTimer);
     if(sq.cur){ sqEnd(sq.cur); sq.cur = null; }
     state.findPhase = "revealed";
-    $("squigglePanel").classList.add("hidden"); $("frameFind").classList.remove("sq-narrow");
+    $("squigglePanel").classList.add("hidden"); $("frameFind").classList.remove("sq-narrow"); $("find").classList.add("sq-end");
     $("findQ").textContent = "";
     if(osd){ fitToStop({ box:{ x:0, y:0, w:1, h:1 } }); }   // pull back to see the whole thing
     sq.timer = setTimeout(function(){
@@ -5063,7 +5490,7 @@
   }
   function resumeCircle(s){
     state.findPhase = "circle";
-    lasso.pts = []; lasso.result = ""; lasso.drawing = false; lasso.zoom = null;
+    lasso.pts = []; lasso.result = ""; lasso.drawing = false; lasso.zoom = null; lasso.fingers = {}; lasso.nav = null;
     if(lasso.cfg.want === "keep"){ lasso.kept[lasso.cfg.slot] = null; } // trying again empties this box
     $("findQ").textContent = s.find;
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
@@ -5097,21 +5524,33 @@
     for(var y2=0; y2<H; y2++){ for(var x2=0; x2<W; x2++){ var s2 = 0, n2 = 0; for(var k2=-r; k2<=r; k2++){ var yy = y2 + k2; if(yy >= 0 && yy < H){ s2 += tmp[yy * W + x2]; n2++; } } out[y2 * W + x2] = s2 / n2; } }
     return out;
   }
+  // One finger draws the loop. A second finger turns it into a pinch: the loop so far is dropped, and both
+  // fingers zoom and move the painting, until they've all let go.
   function circleDown(e){
     if(state.findPhase !== "circle") return;
     e.preventDefault();
     try{ actCanvas().setPointerCapture(e.pointerId); }catch(_){}
+    lasso.fingers = lasso.fingers || {};
+    lasso.fingers[e.pointerId] = { x:e.clientX, y:e.clientY };
+    var n = Object.keys(lasso.fingers).length;
+    if(n >= 2 || lasso.nav){
+      lasso.nav = lasso.fingers; lasso.drawing = false; lasso.pts = []; lasso.result = ""; redrawActivity(); return;
+    }
     lasso.pts = [toImage(e)]; lasso.drawing = true; lasso.result = ""; lasso.last = canvasPoint(e);
     redrawActivity();
   }
   function circleMove(e){
+    if(lasso.nav && lasso.nav[e.pointerId] && osd){ e.preventDefault(); viewNavMove(lasso.nav, e); redrawActivity(); return; }
+    if(lasso.fingers && lasso.fingers[e.pointerId]){ lasso.fingers[e.pointerId] = { x:e.clientX, y:e.clientY }; }
     if(!lasso.drawing) return;
     e.preventDefault();
     var c = canvasPoint(e);
     if(Math.hypot(c.x - lasso.last.x, c.y - lasso.last.y) < 3 * act.dpr) return;
     lasso.last = c; lasso.pts.push(toImage(e)); redrawActivity();
   }
-  function circleUp(){
+  function circleUp(e){
+    if(e && lasso.fingers){ delete lasso.fingers[e.pointerId]; }
+    if(lasso.nav){ if(!lasso.fingers || !Object.keys(lasso.fingers).length){ lasso.nav = null; } return; }
     if(!lasso.drawing) return;
     lasso.drawing = false;
     var cfg = lasso.cfg, say = cfg.say || {}, sz = osdImgSize();
@@ -5123,7 +5562,11 @@
     var inside = 0, sum = 0, W = lasso.mw, H = lasso.mh;
     for(var y=0; y<H; y++){ for(var x=0; x<W; x++){ if(inPoly((x + 0.5) / W, (y + 0.5) / H, poly)){ inside++; sum += lasso.map[y * W + x]; } } }
     var share = inside / (W * H), msg, ok = false;
-    if(share < (cfg.small || 0.012)){ msg = say.small || "Draw a bigger circle, all the way around!"; }
+    // "too small" goes by what's on screen: zoomed in, a loop round a small part of the painting is plenty
+    var seen = 1;
+    if(osd){ var vb = osd.viewport.getBounds(true), ar = sz.y / sz.x;
+      seen = Math.max(0.02, Math.min(1, (Math.max(0, Math.min(1, vb.x + vb.width) - Math.max(0, vb.x)) * Math.max(0, Math.min(ar, vb.y + vb.height) - Math.max(0, vb.y))) / ar)); }
+    if(share < (cfg.small || 0.012) * seen){ msg = say.small || "Draw a bigger circle, all the way around!"; }
     else if(share > 0.55){ msg = say.big || "That's most of the painting! Circle just one part."; }
     else {
       var avg = sum / inside;
@@ -5606,6 +6049,343 @@
     };
     stk.anim = requestAnimationFrame(step);
   }
+  /* ---------- a little story (s.story): snooty cartoon people make fun of the painting, an expert shows the trick, and
+     then the family turns the teasing into compliments. Only Back and Next: it's all talking. ---------- */
+  var sty = { i:0, fell:false, timer:0 };
+  function enterStory(s){
+    var c = s.story, L = $("storyLayer"), el = function(tag, cls, to){ var x = document.createElement(tag); x.className = cls; to.appendChild(x); return x; };
+    act.mode = "story"; state.findPhase = "story"; L.innerHTML = "";
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    var crowd = el("div", "story-crowd", L), pic = el("img", "", crowd); pic.src = c.crowd.src; pic.alt = "A cartoon of a big crowd in fancy hats squeezing in to see the paintings"; el("span", "", crowd).textContent = c.crowd.say;
+    Object.keys(c.people).forEach(function(k){ var im = el("img", "story-snoot", L); im.src = c.people[k][0]; im.alt = ""; im.dataset.who = k; });
+    el("div", "story-bubble", L); el("div", "story-card", L);
+    $("find").classList.add("spotting", "storying"); $("frameFind").classList.add("no-map");
+    L.classList.remove("hidden"); $("storyPanel").classList.remove("hidden");
+    if(osd){ osd.setMouseNavEnabled(false); }
+    steadyStory(); storyStep(0);
+    STOPS.forEach(function(x){ if(x.dress){ preloadRoom(x.dress); } });   // the dress-up game is next: have it ready
+  }
+  function leaveStory(){
+    clearTimeout(sty.timer); $("storyPanel").classList.add("hidden"); $("storyLayer").classList.add("hidden"); $("storyLayer").innerHTML = "";
+    $("find").classList.remove("storying"); $("findQ").style.minHeight = $("storyMore").style.minHeight = "";
+  }
+  function storySay(start, more){
+    var m = $("storyMore"), b; m.textContent = "";
+    if(start){ b = document.createElement("b"); b.textContent = start; m.appendChild(b); }
+    if(more){ m.appendChild(document.createTextNode(more)); }
+  }
+  function steadyStory(){ // the words keep the same room at every step, so the painting doesn't jump around
+    var q = $("findQ"), m = $("storyMore"), hq = 0, hm = 0; q.style.minHeight = m.style.minHeight = "";
+    if(window.matchMedia("(orientation:landscape) and (max-height:500px)").matches) return;   // there they sit beside it
+    STOPS[state.findIndex].story.steps.forEach(function(st){ q.textContent = st.say; storySay(st.start, st.more); hq = Math.max(hq, q.offsetHeight); hm = Math.max(hm, m.offsetHeight); });
+    q.style.minHeight = hq + "px"; m.style.minHeight = hm + "px";
+  }
+  function storyStep(i){
+    var s = STOPS[state.findIndex], st = s.story.steps[i], L = $("storyLayer"), on = function(sel, yes){ L.querySelector(sel).classList.toggle("on", !!yes); };
+    clearTimeout(sty.timer); sty.i = i; sty.fell = false;
+    $("findQ").textContent = st.say; storySay(st.start, st.more);
+    $("storyBack").disabled = !i; $("storyNext").textContent = st.start ? "We said it!" : "Next";
+    on(".story-crowd", st.crowd); on(".story-card", st.expert);
+    Array.prototype.forEach.call(L.querySelectorAll(".story-snoot"), function(im){ im.classList.remove("on", "fall"); void im.offsetWidth; im.classList.toggle("on", im.dataset.who === st.who); });
+    var b = L.querySelector(".story-bubble"), c = L.querySelector(".story-card"); b.classList.remove("on"); void b.offsetWidth;
+    if(st.quote){ b.textContent = "\u201c" + st.quote + "\u201d"; b.classList.add("on"); }
+    if(st.expert){ c.innerHTML = "<q></q><b></b><span></span>"; c.children[0].textContent = st.expert.quote; c.children[1].textContent = st.expert.who; c.children[2].textContent = st.expert.what; }
+    fitToStop(s, i === 0); updateGuides();
+  }
+  function layStory(){ // put the person and their speech bubble at the bottom (or on the left of a wide frame); returns the room left for the painting
+    var c = STOPS[state.findIndex].story, st = c.steps[sty.i], L = $("storyLayer"), W = L.clientWidth, H = L.clientHeight, wide = W > H * 1.15, room = { x:0, y:0, w:W, h:H };
+    if(st.who){
+      var p = c.people[st.who], ar = p[1] / p[2], im = L.querySelector('[data-who="' + st.who + '"]'), b = L.querySelector(".story-bubble");
+      var h = wide ? Math.min(H * 0.74, W * 0.32 / ar) : Math.min(H * 0.47, W * 0.56 / ar, 380), w = h * ar;
+      im.style.width = w + "px"; im.style.height = h + "px";
+      b.style.left = (w + 20) + "px"; b.style.maxWidth = Math.min(wide ? Math.max(140, W * 0.24) : W - w - 30, 280) + "px";
+      b.style.top = Math.max(8, Math.min(H - b.offsetHeight - 8, H - h * (1 - p[3]) - b.offsetHeight / 2)) + "px";
+      if(wide){ room.x = w + 20 + b.offsetWidth * 0.75; room.w = W - room.x; } else { room.h = H - h; }
+    } else if(st.expert){
+      var d = L.querySelector(".story-card");
+      d.style.width = Math.min(W - 24, 330, wide ? W * 0.36 : W) + "px"; d.style.left = (wide ? 14 : (W - d.offsetWidth) / 2) + "px"; d.style.top = (wide ? (H - d.offsetHeight) / 2 : H - d.offsetHeight - 12) + "px";
+      if(wide){ room.x = d.offsetWidth + 24; room.w = W - room.x; } else { room.h = H - d.offsetHeight - 18; }
+    }
+    return room;
+  }
+  function fitStory(now){ // show the part they're talking about in the room that's left
+    var b = STOPS[state.findIndex].story.steps[sty.i].box, r = layStory(), sz = osdImgSize(), L = $("storyLayer"); if(!sz || !b || !r.w) return;
+    var k = Math.min(r.w / (b.w * sz.x), r.h / (b.h * sz.y)) * 0.97;   // screen pixels per painting pixel
+    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle(new OpenSeadragon.Rect((b.x + b.w / 2) * sz.x - (r.x + r.w / 2) / k, (b.y + b.h / 2) * sz.y - (r.y + r.h / 2) / k, L.clientWidth / k, L.clientHeight / k)), !!now);
+  }
+  function storyNext(){
+    if(state.findPhase !== "story") return;
+    var s = STOPS[state.findIndex], st = s.story.steps[sty.i], L = $("storyLayer"), b = L.querySelector(".story-bubble");
+    if(st.start && !sty.fell){ // the family said it: the snooty person has nothing left to say, and topples over
+      sty.fell = true; b.textContent = "Hmph!"; layStory(); L.querySelector(".story-snoot.on").classList.add("fall");
+      storySay(st.flip, ""); $("storyNext").textContent = "Next"; sty.timer = setTimeout(function(){ b.classList.remove("on"); }, reduceMotion ? 1400 : 760);
+      return;
+    }
+    if(sty.i + 1 < s.story.steps.length){ storyStep(sty.i + 1); return; }
+    state.findPhase = "revealed"; leaveStory(); showActivityCaption(s); fitToStop(s);
+  }
+  $("storyNext").addEventListener("click", storyNext);
+  $("storyBack").addEventListener("click", function(){ if(state.findPhase === "story" && sty.i){ storyStep(sty.i - 1); } });
+
+  /* ---------- dress up the painting (s.dress): see-through layers stacked on one picture, laid exactly over the painting ---------- */
+  var dz = { cfg:null, tab:0, pick:null, imgs:{}, cvs:[], now:null, from:null, k:1, n:0, raf:0, saved:null };
+  function roomImg(cfg, name){ // one layer, fetched once
+    var im = dz.imgs[name];
+    if(!im){
+      im = dz.imgs[name] = new Image();
+      im.ready = new Promise(function(ok){ im.onload = ok; im.onerror = function(){ delete dz.imgs[name]; ok(); }; });
+      im.src = cfg.dir + name + ".webp";
+    }
+    return im;
+  }
+  function roomTab(cfg, key){ return cfg.tabs.filter(function(t){ return t.key === key; })[0]; }
+  function roomItem(cfg, key, id){ return roomTab(cfg, key).items.filter(function(it){ return it.id === id; })[0]; }
+  function roomPlain(cfg){ var p = {}; cfg.tabs.forEach(function(t){ p[t.key] = t.none ? "" : t.items[0].id; }); return p; }   // the artist's own
+  function roomChanged(cfg, p){ var o = roomPlain(cfg); return Object.keys(o).some(function(k){ return p[k] !== o[k]; }); }
+  function roomLayers(cfg, p){ // back to front: [name, [x, y, w, h], how strong]
+    var F = cfg.fixed, brown = p.wall === roomPlain(cfg).wall, her = brown ? "her-dark" : "her-light";
+    var one = function(key){ var it = roomItem(cfg, key, p[key]); return it && [key + "-" + it.id, it.at || roomTab(cfg, key).at, 1]; };
+    return [one("wall"), one("curtain"), ["shadow", F.shadow, brown && !p.curtain ? 0.55 : 1], one("chair"), ["table", F.table, 1], one("flowers"), [her, F[her], 1], one("dress")].filter(Boolean);
+  }
+  function preloadRoom(cfg){
+    var names = ["shadow", "table", "her-light", "her-dark"]; new Image().src = cfg.thumbs.src;
+    cfg.tabs.forEach(function(t){ t.items.forEach(function(it){ names.push(t.key + "-" + it.id); }); });
+    var next = function(){ if(names.length){ roomImg(cfg, names.shift()).ready.then(next); } }; next(); next(); next();   // three at a time
+  }
+  function drawRoom(cfg, p, pickCanvas){ // stack the layers into one picture
+    var L = roomLayers(cfg, p);
+    return Promise.all(L.map(function(l){ return roomImg(cfg, l[0]).ready; })).then(function(){
+      var c = pickCanvas(), x; if(!c) return null;
+      if(c.width !== cfg.w || c.height !== cfg.h){ c.width = cfg.w; c.height = cfg.h; } x = c.getContext("2d");
+      L.forEach(function(l){ var im = dz.imgs[l[0]]; if(im && im.naturalWidth){ x.globalAlpha = l[2]; x.drawImage(im, l[1][0], l[1][1], l[1][2], l[1][3]); } });
+      x.globalAlpha = 1; return c;
+    });
+  }
+  function enterDress(s){
+    var cfg = s.dress, tabs = $("dressTabs");
+    act.mode = "dress"; dz.cfg = cfg; dz.pick = roomPlain(cfg); dz.now = dz.from = null; dz.k = 1; dz.n++; tabs.innerHTML = "";
+    if(!dz.cvs.length){ dz.cvs = [0, 1, 2].map(function(){ return document.createElement("canvas"); }); }
+    cfg.tabs.forEach(function(t, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "dress-tab"; b.textContent = t.name;
+      b.addEventListener("click", function(){ dressTab(i); $("dressStatus").textContent = t.hint; }); tabs.appendChild(b);
+    });
+    preloadRoom(cfg); resumeDress(s); dressTab(0); $("dressStatus").textContent = cfg.tabs[0].hint;
+  }
+  function resumeDress(s){
+    state.findPhase = "dress"; $("findQ").textContent = s.find;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    $("find").classList.add("spotting", "dressing"); $("frameFind").classList.add("no-map");
+    $("dressPanel").classList.remove("hidden"); $("dressTray").classList.remove("hidden");
+    showActCanvas("dress"); actCanvas().classList.add("locked");   // touches go through to the painting: pinch to zoom, tap to change things
+    if(osd){ osd.setMouseNavEnabled(true); dressTaps(true); }
+    dressReady(); dressLayout(); fitToStop(s, true); redrawActivity(); updateGuides();
+  }
+  function dressTaps(on){ [osd.gestureSettingsMouse, osd.gestureSettingsTouch, osd.gestureSettingsPen].forEach(function(g){ if(g){ g.dblClickToZoom = !on; } }); }   // two quick taps are two changes, not a zoom
+  function leaveDress(){
+    $("dressPanel").classList.add("hidden"); $("dressTray").classList.add("hidden"); $("find").classList.remove("dressing");
+    $("frameFind").style.width = $("frameFind").style.flex = ""; if(osd){ dressTaps(false); }
+  }
+  function dressReady(){ var on = roomChanged(dz.cfg, dz.pick); $("dressDone").disabled = !on; $("dressReset").disabled = !on; }
+  function dressTab(i){
+    var cfg = dz.cfg, t = cfg.tabs[i], tray = $("dressTray"), th = cfg.thumbs; dz.tab = i; tray.innerHTML = "";
+    Array.prototype.forEach.call($("dressTabs").children, function(b, k){ b.setAttribute("aria-pressed", String(k === i)); });
+    t.items.concat(t.none ? [{ id:"", name:t.none }] : []).forEach(function(it, k){
+      var b = document.createElement("button"), c = (t.tile + k) % th.cols, r = Math.floor((t.tile + k) / th.cols);
+      b.type = "button"; b.className = "dress-tile"; b.dataset.id = it.id; b.setAttribute("aria-label", it.name); b.setAttribute("aria-pressed", String(dz.pick[t.key] === it.id));
+      if(it.id){ b.style.backgroundImage = 'url("' + th.src + '")'; b.style.backgroundPosition = (c / (th.cols - 1) * 100) + "% " + (r / (th.rows - 1) * 100) + "%"; b.style.backgroundSize = (th.cols * 100) + "% " + (th.rows * 100) + "%"; }
+      else { b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5 19L19 5"/></svg>'; }
+      b.addEventListener("click", function(){ dressPick(t.key, it.id); }); tray.appendChild(b);
+    });
+    dressTiles();
+  }
+  function dressLayout(){ // the painting as tall as it can be, and the choices beside it in one, two or three columns
+    var f = $("frameFind"), st = f.parentNode, cs = getComputedStyle(st), cfg = dz.cfg, gap = 6, best = null;
+    var W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 10, H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var n = Math.max.apply(null, cfg.tabs.map(function(t){ return t.items.length + (t.none ? 1 : 0); })), full = H * cfg.w / cfg.h;
+    [1, 2, 3].forEach(function(cols){
+      var rows = Math.ceil(n / cols), size = Math.min(88, (H - gap * (rows - 1)) / rows); if(size < 44 && cols < 3) return;
+      size = Math.max(44, Math.min(size, (W - full - gap * (cols - 1)) / cols));
+      var wide = Math.max(cols * size + gap * (cols - 1), Math.min(W - full, cols * 78 + gap * (cols - 1))), pic = Math.min(full, W - wide), score = pic + size * 0.7;
+      if(!best || score > best.score){ best = { cols:cols, wide:wide, pic:pic, H:H, score:score }; }
+    });
+    dz.lay = best; f.style.flex = "0 0 auto"; f.style.width = Math.floor(best.pic) + "px"; dressTiles();
+  }
+  function dressTiles(){ // each set of choices as big as the room beside the painting allows
+    var L = dz.lay, tray = $("dressTray"), n = tray.children.length; if(!L || !n) return;
+    var rows = Math.ceil(n / L.cols), size = Math.floor(Math.max(44, Math.min(88, (L.H - 6 * (rows - 1)) / rows, (L.wide - 6 * (L.cols - 1)) / L.cols)));
+    tray.style.width = Math.floor(L.wide) + "px"; tray.style.gridTemplateColumns = "repeat(" + L.cols + "," + size + "px)"; tray.style.gridAutoRows = size + "px";
+  }
+  function dressPick(key, id){
+    var it = roomItem(dz.cfg, key, id); if(state.findPhase !== "dress") return;
+    dz.pick[key] = id; $("dressStatus").textContent = it ? it.name : roomTab(dz.cfg, key).none;
+    if(dz.cfg.tabs[dz.tab].key === key){ Array.prototype.forEach.call($("dressTray").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.id === id)); }); }
+    paintDress();
+  }
+  function paintDress(){
+    var n = ++dz.n, cfg = dz.cfg, p = JSON.parse(JSON.stringify(dz.pick)); dressReady();
+    var show = function(c){ // the new picture fades in over the last one
+      if(n !== dz.n || act.mode !== "dress") return;   // something else was picked in the meantime
+      dz.from = dz.now; dz.now = c; cancelAnimationFrame(dz.raf); var t0 = performance.now();
+      var step = function(t){ dz.k = reduceMotion ? 1 : Math.min(1, Math.max(0, t - t0) / 260); if(dz.k === 1){ dz.from = null; } redrawActivity(); if(dz.k < 1){ dz.raf = requestAnimationFrame(step); } }; step(t0);
+    };
+    if(!roomChanged(cfg, p)){ show(null); return; }   // nothing changed: that's the real painting underneath
+    drawRoom(cfg, p, function(){ return n !== dz.n ? null : dz.cvs.filter(function(c){ return c !== dz.now && c !== dz.from; })[0]; }).then(function(c){ if(c){ show(c); } });
+  }
+  function drawDressLayer(){
+    var sz = osdImgSize(); if(!sz) return; var ctx = act.ctx, a = toScreen({ x:0, y:0 }), b = toScreen({ x:sz.x, y:sz.y });
+    var put = function(c, k){ if(c && k > 0){ ctx.globalAlpha = k; ctx.drawImage(c, a.x, a.y, b.x - a.x, b.y - a.y); } };
+    ctx.imageSmoothingQuality = "high";
+    if(dz.now){ put(dz.from, 1); put(dz.now, dz.k); } else { put(dz.from, 1 - dz.k); }
+    ctx.globalAlpha = 1;
+  }
+  function roomAt(px, py){ // what was tapped in the painting?
+    var cfg = dz.cfg, x = px * cfg.w, y = py * cfg.h, within = function(r){ return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
+    var solid = function(name, r){ // is there anything of this layer right there?
+      var im = dz.imgs[name]; if(!im || !im.naturalWidth || !within(r)) return false;
+      try{ var c = document.createElement("canvas"), q = c.getContext("2d"); c.width = c.height = 1; q.drawImage(im, (x - r[0]) * im.naturalWidth / r[2], (y - r[1]) * im.naturalHeight / r[3], 1, 1, 0, 0, 1, 1); return q.getImageData(0, 0, 1, 1).data[3] > 90; }catch(_){ return true; }
+    };
+    var d = roomItem(cfg, "dress", dz.pick.dress); if(solid("dress-" + d.id, d.at || roomTab(cfg, "dress").at) || solid("her-light", cfg.fixed["her-light"])) return "dress";
+    if(within([0, 700, 430, 620])) return "flowers";
+    if(within([560, 1000, 484, 760])) return "chair";
+    if(within([0, 0, 412, 1000])) return "curtain";
+    return "wall";
+  }
+  function dressTap(px, py){
+    if(px < 0 || px > 1 || py < 0 || py > 1) return;
+    var key = roomAt(px, py), t = roomTab(dz.cfg, key), ids = t.items.map(function(it){ return it.id; }).concat(t.none ? [""] : []);
+    if(dz.cfg.tabs[dz.tab] !== t){ dressTab(dz.cfg.tabs.indexOf(t)); }
+    dressPick(key, ids[(ids.indexOf(dz.pick[key]) + 1) % ids.length]);
+  }
+  function dressSurprise(){
+    var was = JSON.stringify(dz.pick), p, go = 0; if(state.findPhase !== "dress") return;
+    do { p = {}; dz.cfg.tabs.forEach(function(t){ var all = t.none ? t.items : t.items.slice(1); p[t.key] = all[Math.floor(Math.random() * all.length)].id; }); } while(JSON.stringify(p) === was && ++go < 9);
+    dz.pick = p; dressTab(dz.tab); $("dressStatus").textContent = "Ta-da!"; paintDress();
+  }
+  function finishDress(){
+    var s = STOPS[state.findIndex]; if(state.findPhase !== "dress" || !roomChanged(dz.cfg, dz.pick)) return;
+    state.findPhase = "revealed"; dz.saved = JSON.parse(JSON.stringify(dz.pick)); try{ localStorage.setItem(dz.cfg.save, JSON.stringify(dz.saved)); }catch(_){}
+    leaveDress(); showActivityCaption(s); fitToStop(s, true);
+  }
+  function savedRoom(cfg){ // the picture made last time, if every choice in it still exists
+    var p = dz.saved; if(!p){ try{ p = JSON.parse(localStorage.getItem(cfg.save) || "null"); }catch(_){} }
+    var ok = p && cfg.tabs.every(function(t){ return (t.none && p[t.key] === "") || roomItem(cfg, t.key, p[t.key]); });
+    return ok && roomChanged(cfg, p) ? p : null;
+  }
+  function roomWords(cfg, p){ // "a pink dress, irises and a yellow chair"
+    var w = ["dress", "flowers", "chair", "curtain", "wall"].map(function(k){ var it = roomItem(cfg, k, p[k]); return it && it.words; }).filter(Boolean).slice(0, 3);
+    return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0];
+  }
+  $("dressReset").addEventListener("click", function(){ if(state.findPhase !== "dress") return; dz.pick = roomPlain(dz.cfg); dressTab(dz.tab); $("dressStatus").textContent = "Back to Sargent's."; paintDress(); });
+  $("dressSurprise").addEventListener("click", dressSurprise);
+  $("dressDone").addEventListener("click", finishDress);
+  window.addEventListener("resize", function(){
+    if(act.mode === "dress" && state.findPhase === "dress"){ dressLayout(); }
+    else if(act.mode === "story" && state.findPhase === "story"){ var s = STOPS[state.findIndex], st = s.story.steps[sty.i]; steadyStory(); $("findQ").textContent = st.say; if(sty.fell){ storySay(st.flip, ""); } else { storySay(st.start, st.more); } fitToStop(s, true); }
+  });
+
+  /* ---------- three by one artist (s.trio): three pictures at once and a ladder of questions, like Which one?, on its own
+     screen. Tap (or pinch) a picture and it fills the screen to zoom and drag; the arrows go from one to the next. ---------- */
+  var tr = { cfg:null, i:0, tries:0, done:false, open:-1, keys:[], osd:null, words:"", src:"", to:null, two:null, turned:null };   // two: two rows? turned: which way the screen was held when that was decided
+  function trioCell(k){ return $("trioWall").querySelector('[data-key="' + k + '"]'); }
+  function enterTrio(s){
+    var L = $("trioWall"), W = s.trio.works; exitActivity(); state.findPhase = "trio"; tr.cfg = s.trio; L.innerHTML = "";
+    if(/^blob:/.test(tr.src)){ URL.revokeObjectURL(tr.src); } tr.words = W.yours.words; tr.src = W.yours.src;
+    Object.keys(W).forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.className = "trio-cell"; b.dataset.key = k;
+      b.innerHTML = '<img alt=""><span class="trio-name"></span><span class="trio-lens"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></span>';
+      b.firstChild.onload = fitTrio; b.firstChild.src = W[k].src; b.addEventListener("click", function(){ trioOpen(tr.keys.indexOf(k)); }); L.appendChild(b);
+      if(W[k].tiles){ new Image().src = W[k].tiles; }   // the big one, ready to zoom
+    });
+    var d = STOPS.filter(function(x){ return x.dress; })[0], p = d && savedRoom(d.dress);
+    if(p){ // the picture from the dress-up game
+      tr.words = roomWords(d.dress, p);
+      drawRoom(d.dress, p, function(){ return document.createElement("canvas"); }).then(function(c){ c.toBlob(function(f){ if(!f) return; tr.src = URL.createObjectURL(f); trioCell("yours").firstChild.src = tr.src; c.width = c.height = 0; }, "image/jpeg", 0.9); });
+    }
+    tr.two = null; L.classList.remove("settled"); show("trio"); trioStep(0);
+  }
+  function trioStep(i){
+    var c = tr.cfg, st = c.steps[i], asks = c.steps.filter(function(x){ return (x.say || x.ask) && !x.same; }), n = c.steps.slice(0, i + 1).filter(function(x){ return asks.indexOf(x) >= 0; }).length;
+    tr.i = i; tr.tries = 0; tr.done = !st.say; tr.keys = st.show || ["a", "b", "c"]; trioClose();
+    $("trioProgress").textContent = st.label || "Which one? " + n + " of " + asks.length;
+    $("trioQ").textContent = st.q; $("trioQ").classList.toggle("loud", !!st.loud);
+    Object.keys(c.works).forEach(function(k){
+      var b = trioCell(k), w = c.works[k], nm = b.querySelector(".trio-name"), y; b.classList.toggle("on", tr.keys.indexOf(k) >= 0);
+      nm.textContent = trioName(k); if(st.years){ y = document.createElement("small"); y.textContent = w.year; nm.appendChild(y); }
+      b.setAttribute("aria-label", trioName(k) + ". Look closer."); b.firstChild.alt = w.alt;
+    });
+    Array.prototype.forEach.call($("trioChoices").children, function(b){ b.textContent = c.works[b.dataset.pick].name; });
+    $("trioChoices").classList.toggle("hidden", !st.say); trioMark("");
+    if(st.note){ trioSay(st.note.replace("{words}", tr.words)); } else { trioHint(); }
+    $("trioNext").classList.toggle("hidden", !st.note); $("trioNext").textContent = i === c.steps.length - 1 ? "Finish" : "Next";
+    requestAnimationFrame(fitTrio);
+  }
+  function trioName(k){ var st = tr.cfg.steps[tr.i]; return (st.names && st.names[k]) || tr.cfg.works[k].name; }
+  function trioSay(t, soft){ $("trioNote").textContent = t; $("trioNote").classList.toggle("soft", !!soft); }
+  function trioHint(){ if(!tr.done && !tr.tries){ trioSay(tr.open < 0 ? "Tap a painting to see it up close." : "Zoom in as close as you like. The arrows show you the next one.", true); } }
+  function trioMark(ks){ // light up the picture (or pictures) that answer the question
+    tr.keys.forEach(function(k){ trioCell(k).classList.toggle("picked", ks.indexOf(k) >= 0); trioCell(k).classList.toggle("dim", !!ks && ks.indexOf(k) < 0); });
+    Array.prototype.forEach.call($("trioChoices").children, function(b){ b.setAttribute("aria-pressed", String(ks.indexOf(b.dataset.pick) >= 0)); });
+  }
+  function trioPick(k){
+    var st = tr.cfg.steps[tr.i], n = $("trioNote"), big = "", b; if(tr.done || !st.say) return;
+    if(st.answer && st.answer.indexOf(k) < 0){
+      if(++tr.tries < 2){ trioMark(k); trioSay("Hmm, look again!"); return; }
+      k = st.answer.charAt(0); if(st.say[k].indexOf(trioName(k)) !== 0){ big = trioName(k) + "! "; }   // two misses: say which one it is
+    } else if(st.answer){ big = "Yes! "; }
+    trioSay(""); if(big){ b = document.createElement("b"); b.textContent = big; n.appendChild(b); }
+    n.appendChild(document.createTextNode(st.say[k])); tr.done = true; trioMark(st.answer || k);
+    $("trioNext").classList.remove("hidden"); requestAnimationFrame(fitTrio);
+  }
+  function trioNext(){ if(tr.i + 1 < tr.cfg.steps.length){ trioStep(tr.i + 1); } else { trioClose(); show("done"); } }
+  function fitTrio(){ // all in a row, or two above one: whichever makes the smallest picture bigger
+    var L = $("trioWall"), W = L.clientWidth, H = L.clientHeight, g = 8, els = tr.keys.map(trioCell); if(!W || !H || !tr.cfg) return;
+    var ar = els.map(function(b){ var im = b.firstChild; return im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.51; }), put = [];
+    var h = Math.min(H, (W - g * 2) / (ar[0] + ar[1] + ar[2])), small = h * h * Math.min.apply(null, ar), two = null, t, a, b, m;
+    for(t = 0.35; t < 0.7; t += 0.01){ a = Math.min((H - g) * t, (W - g) / (ar[0] + ar[1])); b = Math.min(H - g - a, W / ar[2]); m = Math.min(ar[0] * a * a, ar[1] * a * a, ar[2] * b * b); if(!two || m > two.m){ two = { m:m, a:a, b:b }; } }
+    var line = function(ids, y, hh){ var x = (W - ids.reduce(function(s, i){ return s + ar[i] * hh; }, g * (ids.length - 1))) / 2; ids.forEach(function(i){ put[i] = [x, y, ar[i] * hh, hh]; x += ar[i] * hh + g; }); };
+    if(els.some(function(b){ return !b.firstChild.naturalWidth; })){ tr.two = null; }
+    if(tr.two === null || tr.turned !== (innerWidth > innerHeight)){ tr.two = two.m > small * 1.1; tr.turned = innerWidth > innerHeight; }   // decided once, so the pictures don't jump around
+    if(tr.two){ var top = (H - two.a - two.b - g) / 2; line([0, 1], top, two.a); line([2], top + two.a + g, two.b); } else { line([0, 1, 2], (H - h) / 2, h); }
+    els.forEach(function(b, i){ b.style.left = put[i][0] + "px"; b.style.top = put[i][1] + "px"; b.style.width = put[i][2] + "px"; b.style.height = put[i][3] + "px"; b.classList.toggle("wee", put[i][2] < 98); });
+    requestAnimationFrame(function(){ L.classList.add("settled"); });
+  }
+  /* one picture, big */
+  function trioOpen(i, at){ // at = where a pinch landed on it (fractions)
+    var k = tr.keys[i], w = tr.cfg.works[k], st = tr.cfg.steps[tr.i], fresh = !tr.osd; if(!w || typeof OpenSeadragon === "undefined") return;
+    tr.open = i; $("trioBig").classList.remove("hidden"); $("trioWall").classList.add("hidden"); $("trioTitle").textContent = trioName(k); trioHint();
+    tr.to = at ? { x:Math.max(0, Math.min(0.6, at.x - 0.2)), y:Math.max(0, Math.min(0.7, at.y - 0.15)), w:0.4, h:0.3 } : (st.view && st.view[k]) || null;
+    if(fresh){
+      tr.osd = OpenSeadragon(osdConfig("osdTrio"));
+      tr.osd.addHandler("update-viewport", function(){ tidyMap(tr.osd); });
+      tr.osd.addHandler("open", function(){ requestAnimationFrame(function(){
+        var v = tr.osd.viewport, it = tr.osd.world.getItemAt(0), b = tr.to; if(!it) return; v.goHome(true);
+        if(b){ setTimeout(function(){ if(tr.open < 0 || tr.to !== b) return; var z = it.getContentSize(); v.fitBounds(v.imageToViewportRectangle(new OpenSeadragon.Rect(b.x * z.x, b.y * z.y, b.w * z.x, b.h * z.y)), reduceMotion); }, 420); }   // the whole picture first, then closer
+      }); });
+    }
+    tr.osd.open({ type:"image", url:k === "yours" ? tr.src : w.tiles });
+  }
+  function trioClose(){ tr.open = -1; $("trioBig").classList.add("hidden"); $("trioWall").classList.remove("hidden"); trioHint(); requestAnimationFrame(fitTrio); }
+  function trioFlip(d){ trioOpen((tr.open + d + tr.keys.length) % tr.keys.length); }
+  function trioZoom(by){ var v = tr.osd && tr.osd.viewport; if(v){ v.zoomBy(by); v.applyConstraints(); } }
+  function trioUnder(x, y){ // which picture is at this spot on the screen, and where on it
+    var hit = null; tr.keys.forEach(function(k, i){ var r = trioCell(k).getBoundingClientRect(); if(x > r.left && x < r.right && y > r.top && y < r.bottom){ hit = { i:i, at:{ x:(x - r.left) / r.width, y:(y - r.top) / r.height } }; } }); return hit;
+  }
+  $("trioWall").addEventListener("touchstart", function(e){ // two fingers on a small picture: they want it bigger
+    if(e.touches.length !== 2) return; e.preventDefault();
+    var u = trioUnder((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); if(u){ trioOpen(u.i, u.at); }
+  }, { passive:false });
+  $("trioWall").addEventListener("wheel", function(e){ var u = trioUnder(e.clientX, e.clientY); if(u && e.deltaY < 0){ e.preventDefault(); trioOpen(u.i, u.at); } }, { passive:false });
+  $("trioAll").addEventListener("click", trioClose);
+  $("trioPrev").addEventListener("click", function(){ trioFlip(-1); });
+  $("trioNextOne").addEventListener("click", function(){ trioFlip(1); });
+  $("trioIn").addEventListener("click", function(){ trioZoom(1.6); });
+  $("trioOut").addEventListener("click", function(){ trioZoom(1 / 1.6); });
+  $("trioNext").addEventListener("click", trioNext);
+  Array.prototype.forEach.call($("trioChoices").children, function(b){ b.addEventListener("click", function(){ trioPick(b.dataset.pick); }); });
+  $("quitTrio").addEventListener("click", function(){ trioClose(); if(state.demo){ show("demo"); } else { showGallery(); } });
+  window.addEventListener("resize", function(){ if(screens.trio.classList.contains("active")){ fitTrio(); } });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && tr.open >= 0){ trioClose(); } });
+
   function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } else if(act.mode === "nest"){ nestDown(e); } else if(act.mode === "count"){ countDown(e); } }
   function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } else if(act.mode === "through"){ throughMove(e); } }
   function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } else if(act.mode === "through"){ throughUp(e); } }
@@ -5619,9 +6399,11 @@
     return v ? (h + ", " + v) : h;
   }
   function onOsdTap(e){
-    if(!e.quick || state.findPhase!=="seeking" || !osd) return;
+    var dressing = act.mode === "dress" && state.findPhase === "dress";
+    if(!e.quick || (state.findPhase!=="seeking" && !dressing) || !osd) return;
     var sz = osdImgSize(); if(!sz) return;
     var ip = osd.viewport.viewportToImageCoordinates(osd.viewport.pointFromPixel(e.position));
+    if(dressing){ dressTap(ip.x/sz.x, ip.y/sz.y); return; }
     handleSeekTap(ip.x/sz.x, ip.y/sz.y, sz);
   }
   function handleSeekTap(px, py, sz){
@@ -5765,8 +6547,10 @@
   $("beginBtn").addEventListener("click", startLooking);
   $("galleryBack").addEventListener("click", function(){ document.title = "A Looking Game"; show("home"); });
   $("startBack").addEventListener("click", showGallery);
-  $("quitLook").addEventListener("click", function(){ cancelAnimationFrame(state.raf); stopBgAudio(); showGallery(); });
-  $("skipLook").addEventListener("click", function(){ cancelAnimationFrame(state.raf); $("promptText").classList.remove("show"); enterFind(); });
+  $("quitLook").addEventListener("click", function(){ cancelAnimationFrame(state.raf); stopBgAudio(); if(state.demo){ show("demo"); } else { showGallery(); } });
+  $("skipLook").addEventListener("click", function(){
+    if(look3d.view && look3d.view.playing()){ look3d.view.skip(); return; }   // the first Skip goes from the opening to the model
+    cancelAnimationFrame(state.raf); $("promptText").classList.remove("show"); enterFind(); });
   $("muteLook").addEventListener("click", toggleMute);
   $("muteFind").addEventListener("click", toggleMute);
   // After looking and before the first clue: meet the artist (work.meet), then "Let's go exploring".
@@ -5875,14 +6659,14 @@
   $("sqDone").addEventListener("click", function(){ if(state.findPhase === "squiggle"){ finishSquiggle(); } });
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); } else if(s.spot){ resumeSpot(s); } else if(s.smooth){ resumeSmooth(false); } else if(s.story){ enterStory(s); } else if(s.dress){ resumeDress(s); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash", story:"Snooty people", dress:"Dress-up", trio:"Three Sargents" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;
@@ -5900,8 +6684,19 @@
   }
   function renderDemo(){
     var list = $("demoList"); list.innerHTML = "";
+    PAINTINGS.filter(function(w){ return w.model3d; }).forEach(function(w){
+      var box = document.createElement("div"); box.className = "demo-work";
+      var h = document.createElement("h2"); h.textContent = w.title + " · in 3D"; box.appendChild(h);
+      var b = document.createElement("button"); b.type = "button"; b.className = "btn btn-primary"; b.textContent = "Photo to 3D";
+      b.addEventListener("click", function(){
+        state.demo = true; currentMuseum = MUSEUMS.filter(function(m){ return m.id === w.museum; })[0] || currentMuseum;
+        selectPainting(w); startLooking();
+      });
+      box.appendChild(b); list.appendChild(box);
+    });
     MUSEUMS.forEach(function(m){
       worksIn(m).forEach(function(painting){
+        if(!painting.stops.length) return;   // its clues aren't written yet
         var box = document.createElement("div"); box.className = "demo-work";
         var h = document.createElement("h2"); h.textContent = painting.title + " · " + m.name; box.appendChild(h);
         var add = function(label, i, primary){
