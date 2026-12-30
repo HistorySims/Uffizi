@@ -1370,7 +1370,7 @@ window.WORKS = [
       "Look at the cowboy. What is he holding on to?",
       "Nothing here is really moving. So why does it feel like it is? What happens next?"
     ],
-    // literal finds first, all on the Met's own photo; then the one with no wrong answer
+    // literal finds first, all on the Met's own photo; then two with no wrong answer: how rough should he be, and where to stand
     stops:[
       {find:"Can you find the horse's tail?", cx:0.18, cy:0.735, box:{x:0.04, y:0.62, w:0.29, h:0.2}, areas:[{poly:[[0.055,0.675],[0.12,0.695],[0.2,0.705],[0.225,0.635],[0.27,0.66],[0.295,0.735],[0.275,0.765],[0.25,0.785],[0.2,0.815],[0.165,0.785],[0.08,0.775],[0.065,0.72]]}],
         title:"A flying tail", body:"There's no wind in a sculpture, but look at that tail go! It's made of hard metal, and Remington still made the hair whip around. What does it tell you about how the horse is moving?"},
@@ -1384,6 +1384,21 @@ window.WORKS = [
         title:"Follow the rope", body:"Start at the loop and follow the rope up with your finger. Where does it go? It's one long, skinny line of metal, running all the way up to his hand."},
       {find:"There are words on this sculpture. Can you find them?", cx:0.49, cy:0.892, box:{x:0.27, y:0.855, w:0.46, h:0.06}, areas:[{x:0.28, y:0.868, w:0.44, h:0.045}], hint:"along the front edge of the base",
         title:"It was a present", body:"They say who it was for: Jacob Ruppert, on November 9, 1910. It came from a group of New York beer makers, because he made beer too. A few years later he became an owner of the New York Yankees!"},
+      {find:"Smooth or splash?", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        smooth:{
+          say:["He's so rough and bumpy! It looks like the bronze is splashing out in every direction. Is that a mistake?",
+               "Let's pretend he's soft wax. Rub him smooth, nice and slow.",
+               "So smooth! He's still cool, but now he looks like a toy. What did he lose?",
+               "The splash! Maybe Remington worked like this: Yah! Bam! Yee-ha! Tap him all over.",
+               "Here's how Remington left him. Try him smoother, then try him wilder. Where would you stop?"],
+          tip:[["Slide to turn him.", "Drag to turn him."], ["Press and rub with one finger.", "Hold the button down and rub."], ["Slide to turn him.", "Drag to turn him."], ["Tap, tap, tap!", "Click, click, click!"], ["", ""]],
+          go:["Let's fix it", "", "Next", "", "I'd stop here"], all:["Smooth the rest", "All at once!"],
+          words:["Yah!", "Bam!", "Yee-ha!"], mark:"Remington",
+          lead:["You'd make him smoother! Remington stopped here.", "You stopped right where Remington did!", "You'd make him wilder! Remington stopped here."],
+          flat:"A computer made him smoother, and it made him wilder too. Slide between them. Where would you stop?",
+          pics:["models/broncho/smooth.jpg", "models/broncho/real.jpg", "models/broncho/wild.jpg"]
+        },
+        title:"It's not a mistake!", body:"He left in all the bumps, so the whole ride still looks like it's splashing. He made this big model in just a few weeks, and he bragged, “It will make your eyes hang out of your shirt!”"},
       {find:"Pick your spot", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         spot:{
           ask:["Walk around the ride. Where does it look the wildest?", "Now find where he looks most likely to fall off."],

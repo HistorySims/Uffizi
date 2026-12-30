@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-29b";
+  window.APP_VERSION = "2026-12-30a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-29b"></script>
-<script src="sculpture3d.js?v=2026-12-29b"></script>
+<script src="works.js?v=2026-12-30a"></script>
+<script src="sculpture3d.js?v=2026-12-30a"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -204,8 +204,22 @@
     .spot-card{display:grid;grid-template-columns:auto minmax(0,380px);grid-template-rows:1fr auto auto 1fr;column-gap:26px;justify-content:center;text-align:left;}
     .spot-card img{grid-row:1 / 5;max-height:calc(100vh - 40px);max-width:100%;align-self:center;} .spot-card h2{grid-row:2;grid-column:2;} .spot-card p{grid-row:3;grid-column:2;} .spot-card .btn{grid-row:4;grid-column:2;align-self:start;justify-self:start;}
     #find.active.spotting{display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr);}   /* the words sit beside the model */
-    #find.spotting .stage{grid-column:1;grid-row:1 / 4;} #find.spotting .topbar{grid-column:2;grid-row:1;} #find.spotting .q-bar:not(.vv-active){grid-column:2;grid-row:2;padding:6px 14px;} #find.spotting .find-bottom{grid-column:2;grid-row:3;overflow-y:auto;padding:6px 14px 10px;} #find.spotting .q-bar p{font-size:1.1rem;} #find.spotting .feedback{display:none;} #find.spotting .caption p{font-size:1.02rem;margin-bottom:10px;}
+    #find.spotting .stage{grid-column:1;grid-row:1 / 4;} #find.spotting .topbar{grid-column:2;grid-row:1;} #find.spotting .q-bar:not(.vv-active){grid-column:2;grid-row:2;padding:14px 14px 6px;} #find.spotting .find-bottom{grid-column:2;grid-row:3;overflow-y:auto;padding:6px 14px 10px;} #find.spotting .q-bar p{font-size:1.1rem;} #find.spotting .feedback{display:none;} #find.spotting .caption-actions{flex-wrap:nowrap;gap:10px;} #find.spotting .caption-actions .btn{min-height:48px;min-width:0;padding:0 20px;} #find.spotting .caption p{font-size:1.02rem;margin-bottom:10px;}
   }
+  /* smooth or splash: rub the bronze smooth, splash it back */
+  .m3-hand .m3-canvas{cursor:pointer;}
+  .sm-word{z-index:3;pointer-events:none;transform:translate(-50%,-50%) rotate(var(--tilt,0deg));font-family:var(--serif);font-weight:800;font-style:italic;font-size:2.3rem;line-height:1;white-space:nowrap;color:#7a3410;--o:#fff6e0;text-shadow:3px 0 var(--o),2.6px 1.5px var(--o),1.5px 2.6px var(--o),0 3px var(--o),-1.5px 2.6px var(--o),-2.6px 1.5px var(--o),-3px 0 var(--o),-2.6px -1.5px var(--o),-1.5px -2.6px var(--o),0 -3px var(--o),1.5px -2.6px var(--o),2.6px -1.5px var(--o),4px 7px 9px rgba(40,20,5,.35);opacity:0;animation:smFade 1s linear;}
+  .sm-word.big{font-size:3.4rem;}
+  .has-motion .sm-word{animation:smPop 1s ease-out;}
+  @keyframes smFade{0%,70%{opacity:1;}100%{opacity:0;}}
+  @keyframes smPop{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.3);}12%{opacity:1;transform:translate(-50%,-55%) rotate(var(--tilt,0deg)) scale(1.18);}24%{transform:translate(-50%,-55%) rotate(var(--tilt,0deg)) scale(1);}65%{opacity:1;}100%{opacity:0;transform:translate(-50%,-110%) rotate(var(--tilt,0deg)) scale(1);}}
+  #smoothPanel .paint-actions{min-height:44px;}
+  .sm-slide{display:grid;grid-template-columns:1fr auto 1fr;width:100%;max-width:420px;margin:0 auto;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--gold);line-height:1.2;}
+  .sm-slide span:last-child{text-align:right;} .sm-slide b{position:relative;color:var(--gold-bright);}
+  .sm-slide input{grid-column:1 / 4;display:block;width:100%;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--gold),var(--gold)) center/100% 5px no-repeat;border-radius:3px;cursor:pointer;}
+  .sm-slide input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;border:3px solid #1a1206;border-radius:50%;background:var(--gold-bright);} .sm-slide input::-moz-range-track{background:transparent;} .sm-slide input::-moz-range-thumb{width:26px;height:26px;border:3px solid #1a1206;border-radius:50%;background:var(--gold-bright);}
+  .sm-slide b::before{content:"";position:absolute;left:50%;bottom:100%;width:2px;height:12px;margin-left:-1px;background:var(--gold-bright);}
+  .spot-layer.fade img{position:absolute;inset:14px;width:calc(100% - 28px);height:calc(100% - 28px);object-fit:contain;}
   .m3-front{right:10px;top:10px;min-height:44px;padding:0 15px;border-radius:999px;background:rgba(20,22,28,.78);color:var(--foam);font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;}
   .m3-away .m3-front{opacity:1;pointer-events:auto;}
   @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the words sit beside the model */
@@ -634,6 +648,15 @@
         <div class="paint-row paint-actions">
           <button class="btn btn-ghost" id="spotRedo">Pick again</button>
           <button class="btn btn-primary" id="spotDone">This is my spot</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="smoothPanel">
+        <div class="light-status" id="smoothStatus" aria-live="polite"></div>
+        <div class="sm-slide hidden" id="smoothSlide"><input type="range" id="smoothRange" min="0" max="100" value="50" aria-label="How smooth or how wild"><span>Smoother</span><b id="smoothMark"></b><span>Wilder</span></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="smoothTurn">Turn him</button>
+          <button class="btn btn-ghost" id="smoothAll"></button>
+          <button class="btn btn-primary" id="smoothGo"></button>
         </div>
       </div>
       <div class="paint-panel hidden" id="playPanel">
@@ -1083,7 +1106,7 @@
     var view = Sculpture3D.make($("model3d"), { dir:m.dir, photo:painting.src, other:m.other, says:m.says, alt:painting.alt, still:reduceMotion, v:window.APP_VERSION });
     if(!view) return;
     look3d.view = view; look3d.id = painting.id; $("note3d").textContent = m.note;
-    var gone = function(){ if(look3d.view !== view) return; drop3d(); if(screens.looking.classList.contains("active")){ flatLook(); } else if(state.findPhase === "spot"){ spotFlat(); } };
+    var gone = function(){ if(look3d.view !== view) return; drop3d(); if(screens.looking.classList.contains("active")){ flatLook(); } else if(state.findPhase === "spot"){ spotFlat(); } else if(act.mode === "smooth"){ smoothFlat(); } };
     view.onlost = gone; view.loaded.catch(gone);
   }
   function drop3d(){ clearTimeout(look3d.wait); if(look3d.view){ look3d.view.close(); look3d.view = null; } }
@@ -1146,7 +1169,7 @@
     spotFit();
   }
   function spotFit(){ // as large as the space allows, one or two side by side
-    var L = $("spotLayer"); if(L.classList.contains("hidden") || !L.children.length) return;
+    var L = $("spotLayer"); if(L.classList.contains("hidden") || L.classList.contains("fade") || !L.children.length) return;
     var n = L.children.length, W = L.clientWidth - 28, H = L.clientHeight - 28, gap = 12 * (n - 1), wide = function(w, h){ return Math.min(w - 12, (h - 20) * 0.84); };
     var stack = n > 1 && wide(W, (H - gap) / n) > wide((W - gap) / n, H), w = (stack ? W : (W - gap) / n) - 12, h = (stack ? (H - gap) / n : H) - 20;   // on an upright phone, one above the other shows them bigger
     L.style.flexDirection = stack ? "column" : "row";
@@ -1179,7 +1202,81 @@
     var s = STOPS[state.findIndex]; state.findPhase = "revealed"; $("spotPanel").classList.add("hidden"); $("spotLayer").classList.add("hidden");
     showActivityCaption(s, ""); $("actAgainBtn").classList.add("hidden"); $("findQ").textContent = ""; $("capTitle").textContent = s.title; $("capBody").textContent = s.spot.flat;
   }
-  function closeSpot(){ $("find").classList.remove("spotting"); $("spotPanel").classList.add("hidden"); $("spotLayer").classList.add("hidden"); $("spotLayer").innerHTML = ""; if(look3d.view){ look3d.view.stop(); } place3d($("looking").querySelector(".stage")); }
+  function close3d(){ // leave "pick your spot" or "smooth or splash"
+    clearInterval(sm.watch); cancelAnimationFrame(sm.raf); $("smoothPanel").classList.add("hidden"); $("spotPanel").classList.add("hidden"); $("find").classList.remove("spotting");
+    var L = $("spotLayer"); L.classList.add("hidden"); L.classList.remove("fade"); L.innerHTML = "";
+    if(look3d.view){ look3d.view.onfeel = null; look3d.view.stop(); } place3d($("looking").querySelector(".stage"));
+  }
+
+  /* ---------- smooth or splash (s.smooth): rub the rough bronze smooth, splash it back, then choose where to stop ----------
+     s.smooth = { say:[is it a mistake?, rub it, now it's a toy, splash it, where would you stop?], tip:[a small line for each: with a finger, with a mouse],
+                  go:[the button for each], all:[finish rubbing, finish splashing], words:[...], mark (under the slider),
+                  lead:[what to say to smoother, the same, wilder], flat (instead of the last question, without 3D), pics:[smooth, real, wild] (without 3D) } */
+  var sm = { step:0, since:0, taps:0, over:0, value:50, watch:0, raf:0 };
+  function enterSmooth(){
+    act.mode = "smooth"; state.findPhase = "smooth"; $("find").classList.add("spotting");
+    if(!look3d.view || look3d.view.lost){ prepare3d(currentPainting); }
+    var view = look3d.view; if(!view){ smoothFlat(); return; }
+    place3d($("frameFind")); resumeSmooth(true); $("smoothGo").disabled = true; $("smoothStatus").textContent = "Warming up the wax...";
+    view.soften().then(function(){ if(look3d.view === view && state.findPhase === "smooth"){ smoothStep(0); } }, function(){ if(look3d.view === view && act.mode === "smooth"){ smoothFlat(); } });
+  }
+  function resumeSmooth(fresh){
+    state.findPhase = "smooth"; $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden"); $("smoothPanel").classList.remove("hidden"); cancelAnimationFrame(sm.raf);
+    if(!look3d.view || $("spotLayer").classList.contains("fade")){ smoothFlat(); return; }
+    look3d.view.free(false); look3d.view.onfeel = smoothFeel; clearInterval(sm.watch); sm.watch = setInterval(smoothWatch, 150); smoothStep(fresh ? 0 : 1);
+  }
+  function smoothStep(n){ // 0: is it a mistake?  1: rub it smooth  2: now it's a toy  3: splash it back  4: where would you stop?
+    var cfg = STOPS[state.findIndex].smooth, busy = n === 1 || n === 3, tip = cfg.tip[n]; sm.step = n; sm.since = performance.now(); sm.taps = 0; sm.over = 0;
+    $("findQ").textContent = cfg.say[n]; $("smoothStatus").textContent = tip[window.matchMedia("(pointer:coarse)").matches ? 0 : 1]; $("smoothStatus").classList.toggle("hidden", n === 4);
+    $("smoothTurn").classList.toggle("hidden", !busy); $("smoothAll").classList.add("hidden"); $("smoothAll").textContent = cfg.all[n === 3 ? 1 : 0];
+    $("smoothGo").classList.toggle("hidden", busy); $("smoothGo").textContent = cfg.go[n]; $("smoothGo").disabled = n === 4;
+    $("smoothSlide").classList.toggle("hidden", n !== 4); $("smoothRange").value = 50; $("smoothMark").textContent = cfg.mark;
+    if(look3d.view){ look3d.view.feel(n === 1 ? "rub" : n === 3 ? "splash" : ""); }
+    updateGuides();
+  }
+  function smoothFeel(kind, e){ // a finger just touched the bronze
+    if(kind !== "splash") return;
+    var box = $("model3d").getBoundingClientRect(), w = STOPS[state.findIndex].smooth.words;
+    smoothWord(w[sm.taps % w.length], e.clientX - box.left, e.clientY - box.top - 46, false); sm.taps++;
+    try{ if(navigator.vibrate){ navigator.vibrate(18); } }catch(_){}
+  }
+  function smoothWord(text, x, y, big){
+    var e = document.createElement("span"), box = $("model3d"); e.className = "sm-word" + (big ? " big" : ""); e.textContent = text; e.setAttribute("aria-hidden", "true"); box.appendChild(e);
+    var half = e.offsetWidth / 2 + 12; e.style.left = Math.max(half, Math.min(box.clientWidth - half, x)) + "px"; e.style.top = Math.max(48, y) + "px"; e.style.setProperty("--tilt", (sm.taps % 2 ? 7 : -8) + "deg");
+    setTimeout(function(){ e.remove(); }, 980);
+  }
+  function smoothWatch(){ // when enough is done, the rest follows by itself
+    var v = look3d.view, now = performance.now(); if(!v || state.findPhase !== "smooth" || (sm.step !== 1 && sm.step !== 3)) return;
+    if(sm.over){ if(sm.step === 1 ? !v.moving() : now - sm.over > 2300){ smoothStep(sm.step + 1); } return; }
+    var left = sm.step === 1 ? 1 - v.smoothness(true) : v.smoothness(false);
+    if(left < 0.86 || now - sm.since > 9000){ $("smoothAll").classList.remove("hidden"); }
+    if(sm.step === 1 ? left < 0.5 : sm.taps > 5 || left < 0.25){ smoothAll(); }
+  }
+  function smoothAll(){
+    var v = look3d.view, box = $("model3d"), w = STOPS[state.findIndex].smooth.words; if(!v || sm.over || state.findPhase !== "smooth") return;
+    sm.over = performance.now(); $("smoothAll").classList.add("hidden"); v.feel("");
+    if(sm.step === 1){ v.smoothRest(); return; }
+    v.splashRest(); smoothWord(w[w.length - 1], box.clientWidth / 2, box.clientHeight * 0.3, true);
+  }
+  function smoothAt(k){ // the slider: 0 smooth, 50 the real one, 100 wild
+    sm.value = k; var L = $("spotLayer"), pic = L.children;
+    if(L.classList.contains("fade")){ pic[1].style.opacity = Math.min(1, k / 50); pic[2].style.opacity = Math.max(0, k / 50 - 1); } else if(look3d.view){ look3d.view.set(1 - k / 50); }
+  }
+  function finishSmooth(){
+    var s = STOPS[state.findIndex], from = sm.value, t0 = performance.now(); state.findPhase = "revealed"; $("smoothPanel").classList.add("hidden");
+    showActivityCaption(s, s.smooth.lead[from < 42 ? 0 : from > 58 ? 2 : 1]);
+    var glide = function(t){ var k = reduceMotion ? 1 : Math.min(1, Math.max(0, t - t0 - 500) / 1100); k = k * k * (3 - 2 * k); smoothAt(from + (50 - from) * k); if(k < 1){ sm.raf = requestAnimationFrame(glide); } }; cancelAnimationFrame(sm.raf); sm.raf = requestAnimationFrame(glide);   // then it goes back to where the artist stopped
+  }
+  function smoothFlat(){ // no 3D here: three pictures that fade into each other, and just the last question
+    var s = STOPS[state.findIndex], L = $("spotLayer"), done = state.findPhase === "revealed"; clearInterval(sm.watch); if(look3d.view){ look3d.view.stop(); }
+    if(!L.classList.contains("fade")){ L.innerHTML = ""; L.classList.add("fade"); L.classList.remove("hidden"); s.smooth.pics.forEach(function(f, i){ var im = document.createElement("img"); im.src = f; im.alt = i ? "" : currentPainting.alt; L.appendChild(im); }); }
+    smoothAt(50); if(done) return;
+    $("smoothPanel").classList.remove("hidden"); smoothStep(4); $("findQ").textContent = s.smooth.flat;
+  }
+  $("smoothTurn").addEventListener("click", function(){ if(look3d.view){ look3d.view.turnBy(90); } });
+  $("smoothAll").addEventListener("click", smoothAll);
+  $("smoothGo").addEventListener("click", function(){ if(state.findPhase !== "smooth") return; if(sm.step === 4){ finishSmooth(); } else { smoothStep(sm.step + 1); } });
+  $("smoothRange").addEventListener("input", function(){ var k = +this.value; smoothAt(Math.abs(k - 50) < 3 ? 50 : k); $("smoothGo").disabled = false; });
   $("spotDone").addEventListener("click", spotNext);
   $("spotRedo").addEventListener("click", function(){ if(sp.step === 1){ sp.shots = []; spotStep(0); } else { resumeSpot(); } });
   $("spotLink").addEventListener("click", function(){ var k = savedSpot(); if(!k) return; $("spotCard").querySelector("img").src = k.jpg; $("spotCardTitle").textContent = k.title; $("spotCard").querySelector("p").textContent = k.text; $("spotCard").classList.remove("hidden"); $("spotCardClose").focus(); });
@@ -1348,7 +1445,8 @@
     $("showMeBtn").classList.add("hidden");
     setFeedback("", "");
     resetReveal();
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    if(STOPS[i + 1] && STOPS[i + 1].smooth && look3d.view){ look3d.view.soften().catch(function(){}); }   // have it ready
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1367,6 +1465,7 @@
     if(s.nest){ enterNest(s); return; }
     if(s.count){ enterCount(s); return; }
     if(s.spot){ enterSpot(s); return; }
+    if(s.smooth){ enterSmooth(); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1390,7 +1489,7 @@
     sizeActCanvas();
   }
   function exitActivity(){
-    if(act.mode === "spot"){ closeSpot(); }
+    if(act.mode === "spot" || act.mode === "smooth"){ close3d(); }
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
@@ -6078,14 +6177,14 @@
   $("sqDone").addEventListener("click", function(){ if(state.findPhase === "squiggle"){ finishSquiggle(); } });
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); } else if(s.spot){ resumeSpot(s); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); } else if(s.spot){ resumeSpot(s); } else if(s.smooth){ resumeSmooth(false); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;
