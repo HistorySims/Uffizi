@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30d";
+  window.APP_VERSION = "2026-12-30e";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30d"></script>
-<script src="sculpture3d.js?v=2026-12-30d"></script>
+<script src="works.js?v=2026-12-30e"></script>
+<script src="sculpture3d.js?v=2026-12-30e"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -143,7 +143,7 @@
     #find.sq-end .caption-actions .btn{flex:1 1 0;min-width:0;max-width:170px;padding:0 8px;}
   }
   #frameTune{width:min(100%,1100px);height:50vh;display:block;background:#04080a;margin:0 auto;}
-  #osd,#osdLook,#osdTune{width:100%;height:100%;touch-action:none;}
+  #osd,#osdLook,#osdTune,#osdTrio{width:100%;height:100%;touch-action:none;}
   .tune-point{width:18px;height:18px;border-radius:50%;background:rgba(224,189,106,.95);
     border:2px solid #1a1206;box-shadow:0 0 0 2px rgba(224,189,106,.55);pointer-events:none;}
   .tune-box{border:2px dashed var(--gold-bright);background:rgba(201,162,75,.10);pointer-events:none;}
@@ -385,6 +385,86 @@
   .sticker-tray.light .sticker-btn[aria-pressed="true"]{background:#f6eedb;}
   .sticker-btn[aria-pressed="true"]{border-color:var(--gold-bright);background:rgba(201,162,75,.16);box-shadow:0 0 0 2px rgba(224,189,106,.35);transform:scale(1.06);}
 
+  /* a little story: cartoon people pop up in the corner and talk about the painting */
+  .story-layer{position:absolute;inset:0;z-index:5;overflow:hidden;pointer-events:none;line-height:1.35;}
+  .story-crowd{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:var(--stage);}
+  .story-crowd.on{display:flex;}
+  .story-crowd img{flex:0 1 auto;min-height:0;max-width:96%;object-fit:contain;border:7px solid #f7f3ea;border-radius:3px;box-shadow:0 18px 50px -12px #000;transform:rotate(-1.2deg);}
+  .story-crowd span{flex:none;font-size:.78rem;line-height:1.35;color:var(--foam-dim);text-align:center;max-width:340px;text-wrap:balance;}
+  .story-snoot{position:absolute;left:6px;bottom:0;display:none;transform-origin:22% 100%;filter:drop-shadow(0 6px 12px rgba(0,0,0,.5));}
+  .story-snoot.on{display:block;}
+  .story-bubble{position:absolute;display:none;padding:11px 15px 12px;border-radius:18px;background:#fbf6ea;color:#1d1a18;font-family:var(--serif);font-weight:700;font-style:italic;font-size:1.22rem;line-height:1.22;box-shadow:0 10px 26px -8px rgba(0,0,0,.7);transform-origin:0 50%;}
+  .story-bubble.on{display:block;}
+  .story-bubble::before{content:"";position:absolute;left:-14px;top:50%;margin-top:-9px;border:9px solid transparent;border-right:16px solid #fbf6ea;border-left:0;}
+  .story-card{position:absolute;display:none;padding:15px 18px 14px;border-radius:3px;background:#fdfcf8;color:#1d1a18;box-shadow:0 14px 34px -10px #000;}
+  .story-card.on{display:block;}
+  .story-card q{display:block;font-family:var(--serif);font-size:1.5rem;font-weight:600;line-height:1.2;quotes:"\201c" "\201d";}
+  .story-card b{display:block;margin-top:9px;font-size:.92rem;} .story-card span{font-size:.82rem;color:#5d564c;}
+  .story-more{width:100%;max-width:520px;margin:0 auto;text-align:center;font-family:var(--serif);font-size:1.12rem;line-height:1.4;text-wrap:pretty;display:flex;flex-direction:column;justify-content:center;}
+  #find.storying .q-bar p{display:flex;align-items:center;justify-content:center;}
+  .story-more b{display:block;font-size:1.42rem;font-weight:600;line-height:1.3;color:var(--gold-bright);}
+  #storyPanel .btn{min-width:112px;}
+  #storyBack[disabled]{visibility:hidden;}
+  #find.tall .feedback{display:block;} #find.storying .feedback,#find.dressing .feedback{display:none;}
+  .has-motion .story-snoot.on{animation:snootIn .5s cubic-bezier(.2,1.3,.5,1);}
+  .has-motion .story-bubble.on{animation:bubbleIn .3s .32s ease-out backwards;}
+  .has-motion .story-card.on{animation:bubbleIn .35s ease-out;}
+  .has-motion .story-snoot.fall{animation:snootFall 1.15s ease-in forwards;}
+  .story-snoot.fall{opacity:0;}
+  @keyframes snootIn{from{transform:translateY(104%);}}
+  @keyframes bubbleIn{from{opacity:0;transform:scale(.6);}}
+  @keyframes snootFall{0%{transform:rotate(0);opacity:1;}14%{transform:rotate(6deg);}28%{transform:rotate(-7deg);}42%{transform:rotate(9deg);}52%{transform:rotate(4deg);}99%{opacity:1;}100%{transform:translate(-70%,75%) rotate(-118deg);opacity:0;}}
+  @media (max-width:420px) and (max-height:700px){ .story-more{font-size:1rem;line-height:1.35;} .story-more b{font-size:1.25rem;} #find.storying .q-bar p{font-size:1.12rem;} .story-bubble{font-size:1.08rem;padding:9px 12px;} }
+  /* dress up the painting: the choices stand beside it */
+  .dress-tray{flex:0 0 auto;align-self:center;display:grid;justify-content:center;align-content:center;gap:6px;margin-left:10px;max-height:100%;overflow-y:auto;}
+  .dress-tile{position:relative;padding:0;border:2px solid var(--foam-faint);border-radius:11px;background:#1a201f no-repeat border-box;color:var(--foam-dim);}
+  .dress-tile[aria-pressed="true"]{border-color:var(--gold-bright);box-shadow:0 0 0 2px rgba(224,189,106,.5);}
+  .dress-tile svg{position:absolute;inset:24%;width:52%;height:52%;fill:none;stroke:currentColor;stroke-width:2;}
+  .dress-tabs{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+  .dress-tab{min-height:42px;padding:0 12px;border-radius:999px;border:1.5px solid var(--foam-faint);font-size:.88rem;font-weight:600;color:var(--foam);}
+  .dress-tab[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,162,75,.18);color:var(--gold-bright);}
+  #dressPanel{gap:8px;} #dressPanel .light-status{font-size:min(1.05rem,4.4vw);min-height:1.35em;line-height:1.35;}
+  #dressPanel .paint-actions{gap:8px;} #dressPanel .paint-actions .btn{white-space:nowrap;}
+  #find.dressing .q-bar p{font-size:clamp(1.05rem,4.4vw,1.4rem);text-wrap:balance;}
+  @media (max-width:400px){ .dress-tab{padding:0 9px;font-size:.8rem;} #dressPanel .paint-actions .btn{padding:0 11px;font-size:.84rem;} }
+  @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: both rows of buttons in the narrow column */
+    #dressPanel .dress-tabs,#dressPanel .paint-actions{flex-wrap:nowrap;gap:4px;} .dress-tab{padding:0 7px;font-size:.76rem;min-height:42px;} #dressPanel .paint-actions .btn{padding:0 9px;font-size:.78rem;}
+    #find.dressing .q-bar p,#find.storying .q-bar p{font-size:1.1rem;} .story-more{font-size:1.02rem;}
+    #find.tall .feedback:empty{display:none;} #find.tall .find-bottom{padding-top:0;} #find.tall .caption{padding-top:0;} #find.tall .caption h2{font-size:1.36rem;margin-bottom:4px;}
+  }
+  /* three by one artist: the wall of three, and one of them big enough to zoom */
+  #trio .topbar{justify-content:space-between;min-height:60px;}
+  .trio-stage{flex:1 1 0;min-height:0;position:relative;margin:0 10px;}
+  .trio-wall{position:absolute;inset:0;touch-action:none;}
+  .trio-cell{position:absolute;display:none;padding:0;border-radius:6px;background:#0c1614;box-shadow:0 12px 34px -16px #000;transition:opacity .25s ease;}
+  .has-motion .trio-wall.settled .trio-cell{transition:opacity .25s ease,left .3s ease,top .3s ease,width .3s ease,height .3s ease;}
+  .trio-cell.on{display:block;}
+  .trio-cell img{display:block;width:100%;height:100%;border-radius:6px;object-fit:cover;}
+  .trio-cell.picked{box-shadow:0 0 0 3px var(--gold-bright);} .trio-cell.dim{opacity:.4;}
+  .trio-name{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:rgba(10,14,16,.8);color:var(--foam);font-size:.76rem;font-weight:600;line-height:1.2;white-space:nowrap;}
+  .trio-name small{display:block;font-size:.72rem;font-weight:500;color:var(--gold-bright);text-align:center;}
+  .trio-cell.wee .trio-name{padding:3px 6px;font-size:.66rem;} .trio-cell.wee .trio-name small{font-size:.64rem;}
+  .trio-lens{position:absolute;right:5px;top:5px;width:30px;height:30px;border-radius:50%;background:rgba(10,14,16,.72);display:flex;align-items:center;justify-content:center;}
+  .trio-lens svg{width:17px;height:17px;fill:none;stroke:var(--foam);stroke-width:2.4;stroke-linecap:round;}
+  .trio-big{position:absolute;inset:0;border-radius:8px;overflow:hidden;background:#04080a;}
+  .trio-big button{position:absolute;z-index:3;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:999px;background:rgba(20,22,28,.8);color:var(--foam);font-weight:600;}
+  @media (hover:hover){.trio-big button:hover{color:var(--gold-bright);}}
+  #trioAll{left:8px;top:8px;padding:0 15px;font-size:.84rem;}
+  .trio-title{position:absolute;z-index:3;right:8px;top:8px;min-height:44px;display:flex;align-items:center;padding:0 14px;border-radius:999px;background:rgba(20,22,28,.8);font-family:var(--serif);font-size:1rem;color:var(--gold-bright);pointer-events:none;}
+  #trioPrev,#trioNextOne{top:50%;margin-top:-24px;width:44px;height:48px;font-size:1.5rem;line-height:1;} #trioPrev{left:8px;} #trioNextOne{right:8px;}
+  #trioIn,#trioOut{bottom:8px;width:44px;font-size:1.4rem;line-height:1;} #trioOut{left:8px;} #trioIn{left:58px;}
+  #trio .pair-choices{grid-template-columns:repeat(3,1fr);} #trio .pair-choices .btn{padding:0 4px;font-size:min(.92rem,3.7vw);white-space:nowrap;}
+  @media (max-width:420px) and (max-height:700px){ #trio .pair-note{font-size:.98rem;line-height:1.38;} }
+  #trio .pair-note{text-wrap:pretty;} #trio .pair-note.soft{color:var(--foam-dim);font-style:italic;}
+  #trio .pair-q{min-height:0;} #trio .pair-q.loud{font-size:min(1.7rem,6.4vw);color:var(--gold-bright);font-weight:600;}
+  @media (orientation:landscape) and (max-height:520px){
+    #trio.active{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);}
+    #trio .topbar{grid-column:2;grid-row:1;} #trio .trio-stage{grid-column:1;grid-row:1 / 4;margin:10px 0 calc(10px + env(safe-area-inset-bottom)) 10px;}
+    #trio .pair-q{grid-column:2;grid-row:2;padding:0 12px 4px;font-size:1.2rem;}
+    #trio .pair-bottom{grid-column:2;grid-row:3;justify-content:flex-start;padding-top:4px;overflow-y:auto;}
+    #trio .pair-note{font-size:.98rem;line-height:1.4;}
+  }
+
   /* ---------- DONE ---------- */
   #done{align-items:center;justify-content:center;text-align:center;padding:36px 28px;overflow-y:auto;}
   .star{width:48px;height:48px;margin-bottom:16px;}
@@ -507,6 +587,38 @@
     </div>
   </section>
 
+  <!-- THREE BY ONE ARTIST (three pictures at once; tap one to zoom in) -->
+  <section class="screen viewer" id="trio">
+    <div class="topbar">
+      <div class="find-progress" id="trioProgress"></div>
+      <button class="quit" id="quitTrio">✕ Quit</button>
+    </div>
+    <div class="pair-q" id="trioQ" aria-live="polite"></div>
+    <div class="trio-stage" id="trioStage">
+      <div class="trio-wall" id="trioWall"></div>
+      <div class="trio-big hidden" id="trioBig">
+        <div id="osdTrio"></div>
+        <button id="trioAll" type="button">‹ All three</button>
+        <div class="trio-title" id="trioTitle"></div>
+        <button id="trioPrev" type="button" aria-label="The painting before">‹</button>
+        <button id="trioNextOne" type="button" aria-label="The next painting">›</button>
+        <button id="trioOut" type="button" aria-label="Smaller">&#8722;</button>
+        <button id="trioIn" type="button" aria-label="Bigger">+</button>
+      </div>
+    </div>
+    <div class="pair-bottom">
+      <div class="pair-choices" id="trioChoices">
+        <button class="btn btn-ghost" data-pick="a" type="button"></button>
+        <button class="btn btn-ghost" data-pick="b" type="button"></button>
+        <button class="btn btn-ghost" data-pick="c" type="button"></button>
+      </div>
+      <div class="pair-note" id="trioNote" aria-live="polite"></div>
+      <div class="caption-actions">
+        <button class="btn btn-primary hidden" id="trioNext">Next</button>
+      </div>
+    </div>
+  </section>
+
   <!-- FIND -->
   <section class="screen viewer" id="find">
     <div class="topbar">
@@ -520,7 +632,9 @@
         <div id="osd"></div>
         <canvas class="paint-canvas hidden" id="actCanvas" tabindex="0" aria-label="Activity on the painting"></canvas>
         <div class="spot-layer hidden" id="spotLayer"></div>
+        <div class="story-layer hidden" id="storyLayer" aria-live="polite"></div>
       </div>
+      <div class="dress-tray hidden" id="dressTray" role="group" aria-label="Choose one"></div>
     </div>
     <div class="find-bottom">
       <div class="feedback" id="feedback"></div>
@@ -668,6 +782,22 @@
           <button class="btn btn-primary" id="playDone">I'm done</button>
         </div>
       </div>
+      <div class="paint-panel hidden" id="storyPanel">
+        <div class="story-more" id="storyMore" aria-live="polite"></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="storyBack">Back</button>
+          <button class="btn btn-primary" id="storyNext">Next</button>
+        </div>
+      </div>
+      <div class="paint-panel hidden" id="dressPanel">
+        <div class="light-status" id="dressStatus" aria-live="polite"></div>
+        <div class="dress-tabs" id="dressTabs" role="group" aria-label="What to change"></div>
+        <div class="paint-row paint-actions">
+          <button class="btn btn-ghost" id="dressReset">Start over</button>
+          <button class="btn btn-ghost" id="dressSurprise">Surprise me</button>
+          <button class="btn btn-primary" id="dressDone" disabled>I'm done</button>
+        </div>
+      </div>
       <div class="caption hidden" id="findCaption">
         <h2 id="capTitle"></h2><p id="capBody"></p>
         <div class="caption-actions">
@@ -733,7 +863,7 @@
   var STOPS = currentPainting.stops;
 
   var $ = function(id){ return document.getElementById(id); };
-  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair") };
+  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair"), trio:$("trio") };
   var prog = $("prog"), R = 27, C = 2*Math.PI*R;
   prog.style.strokeDasharray = C; prog.style.strokeDashoffset = 0;
 
@@ -990,7 +1120,7 @@
   /* ---------- screens ---------- */
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
-    if(name !== "looking" && name !== "find"){ stopBgAudio(); }
+    if(name !== "looking" && name !== "find" && name !== "trio"){ stopBgAudio(); }
     if(name !== "looking"){ leave3d(); }
     if(name !== "find" && act.mode){ exitActivity(); }
   }
@@ -1312,6 +1442,7 @@
     $("showMeBtn").classList.add("hidden");
     $("findQ").textContent="";
     $("findProgress").textContent="Exploring";
+    $("find").classList.toggle("tall", !!currentPainting.tall); $("find").classList.toggle("spotting", !!currentPainting.tall);
     preloadStickers(currentPainting);
     osdLoad();
     resetReveal();
@@ -1422,6 +1553,7 @@
     return el;
   }
   function fitToStop(s, now){
+    if(s.story && state.findPhase === "story"){ fitStory(now); return; }
     // focus: a clue can accept a tap anywhere on a whole group (areas) but zoom in on just one of them
     if(s.nest && nest.cur){ s = { box:nest.cur }; }   // zoomed into one of the frames
     if(s.focus && state.findPhase === "revealed"){ s = { box:s.focus }; }
@@ -1450,7 +1582,7 @@
     setFeedback("", "");
     resetReveal();
     if(STOPS[i + 1] && STOPS[i + 1].smooth && look3d.view){ look3d.view.soften().catch(function(){}); }   // have it ready
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth || s.story || s.dress || s.trio ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1470,6 +1602,9 @@
     if(s.count){ enterCount(s); return; }
     if(s.spot){ enterSpot(s); return; }
     if(s.smooth){ enterSmooth(); return; }
+    if(s.story){ enterStory(s); return; }
+    if(s.dress){ enterDress(s); return; }
+    if(s.trio){ enterTrio(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " Tap it!");
     updateGuides();
@@ -1494,6 +1629,9 @@
   }
   function exitActivity(){
     if(act.mode === "spot" || act.mode === "smooth"){ close3d(); }
+    if(act.mode === "story" || act.mode === "dress"){ $("find").classList.toggle("spotting", !!currentPainting.tall); }
+    if(act.mode === "story"){ leaveStory(); }
+    if(act.mode === "dress"){ leaveDress(); cancelAnimationFrame(dz.raf); dz.n++; dz.now = dz.from = null; dz.cvs.forEach(function(c){ c.width = c.height = 0; }); }
     cancelAnimationFrame(act.raf); act.raf = 0; act.mode = null;
     actCanvas().classList.add("hidden");
     $("paintPanel").classList.add("hidden"); $("lightPanel").classList.add("hidden"); $("stickerPanel").classList.add("hidden"); $("playPanel").classList.add("hidden"); $("nightPanel").classList.add("hidden"); $("simplePanel").classList.add("hidden"); $("facePanel").classList.add("hidden"); $("collagePanel").classList.add("hidden"); $("framesPanel").classList.add("hidden"); $("fillPanel").classList.add("hidden"); $("deerPanel").classList.add("hidden"); $("bloomPanel").classList.add("hidden"); $("squigglePanel").classList.add("hidden"); $("throughPanel").classList.add("hidden");
@@ -1522,7 +1660,7 @@
     if(!act.ctx || !osd || !act.mode || actCanvas().classList.contains("hidden")) return;
     sizeActCanvas();
     act.ctx.clearRect(0,0,actCanvas().width,actCanvas().height);
-    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else if(act.mode === "nest"){ drawNestLayer(); } else if(act.mode === "count"){ drawCountLayer(); } else { drawStickerLayer(); }
+    if(act.mode === "paint"){ drawPaintLayer(); } else if(act.mode === "light"){ drawLightLayer(); } else if(act.mode === "play"){ drawPlayLayer(); } else if(act.mode === "night"){ drawNightLayer(); } else if(act.mode === "beads"){ drawBeadsLayer(); } else if(act.mode === "circle"){ drawCircleLayer(); } else if(act.mode === "face"){ drawFaceLayer(); } else if(act.mode === "collage"){ drawCollageLayer(); } else if(act.mode === "frames"){ drawFramesLayer(); } else if(act.mode === "fill"){ drawFillLayer(); } else if(act.mode === "deer"){ drawDeerLayer(); } else if(act.mode === "bloom"){ drawBloomLayer(); } else if(act.mode === "squiggle"){ drawSquiggleLayer(); } else if(act.mode === "through"){ drawThroughLayer(); } else if(act.mode === "nest"){ drawNestLayer(); } else if(act.mode === "count"){ drawCountLayer(); } else if(act.mode === "dress"){ drawDressLayer(); } else { drawStickerLayer(); }
   }
   function canvasPoint(e){
     var r = actCanvas().getBoundingClientRect();
@@ -1545,6 +1683,7 @@
     $("capTitle").textContent = s.title;
     $("capBody").textContent = (lead ? lead + " " : "") + s.body;
     $("nextFindBtn").textContent = (state.findIndex===STOPS.length-1) ? "Finish" : "Next";
+    $("actAgainBtn").textContent = s.story ? "Hear it again" : s.dress ? "Change it" : "Try again";
     $("actAgainBtn").classList.remove("hidden");
     $("findCaption").classList.remove("hidden");
     $("findProgress").textContent = (state.findIndex+1) + " of " + STOPS.length;
@@ -5910,6 +6049,343 @@
     };
     stk.anim = requestAnimationFrame(step);
   }
+  /* ---------- a little story (s.story): snooty cartoon people make fun of the painting, an expert shows the trick, and
+     then the family turns the teasing into compliments. Only Back and Next: it's all talking. ---------- */
+  var sty = { i:0, fell:false, timer:0 };
+  function enterStory(s){
+    var c = s.story, L = $("storyLayer"), el = function(tag, cls, to){ var x = document.createElement(tag); x.className = cls; to.appendChild(x); return x; };
+    act.mode = "story"; state.findPhase = "story"; L.innerHTML = "";
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    var crowd = el("div", "story-crowd", L), pic = el("img", "", crowd); pic.src = c.crowd.src; pic.alt = "A cartoon of a big crowd in fancy hats squeezing in to see the paintings"; el("span", "", crowd).textContent = c.crowd.say;
+    Object.keys(c.people).forEach(function(k){ var im = el("img", "story-snoot", L); im.src = c.people[k][0]; im.alt = ""; im.dataset.who = k; });
+    el("div", "story-bubble", L); el("div", "story-card", L);
+    $("find").classList.add("spotting", "storying"); $("frameFind").classList.add("no-map");
+    L.classList.remove("hidden"); $("storyPanel").classList.remove("hidden");
+    if(osd){ osd.setMouseNavEnabled(false); }
+    steadyStory(); storyStep(0);
+    STOPS.forEach(function(x){ if(x.dress){ preloadRoom(x.dress); } });   // the dress-up game is next: have it ready
+  }
+  function leaveStory(){
+    clearTimeout(sty.timer); $("storyPanel").classList.add("hidden"); $("storyLayer").classList.add("hidden"); $("storyLayer").innerHTML = "";
+    $("find").classList.remove("storying"); $("findQ").style.minHeight = $("storyMore").style.minHeight = "";
+  }
+  function storySay(start, more){
+    var m = $("storyMore"), b; m.textContent = "";
+    if(start){ b = document.createElement("b"); b.textContent = start; m.appendChild(b); }
+    if(more){ m.appendChild(document.createTextNode(more)); }
+  }
+  function steadyStory(){ // the words keep the same room at every step, so the painting doesn't jump around
+    var q = $("findQ"), m = $("storyMore"), hq = 0, hm = 0; q.style.minHeight = m.style.minHeight = "";
+    if(window.matchMedia("(orientation:landscape) and (max-height:500px)").matches) return;   // there they sit beside it
+    STOPS[state.findIndex].story.steps.forEach(function(st){ q.textContent = st.say; storySay(st.start, st.more); hq = Math.max(hq, q.offsetHeight); hm = Math.max(hm, m.offsetHeight); });
+    q.style.minHeight = hq + "px"; m.style.minHeight = hm + "px";
+  }
+  function storyStep(i){
+    var s = STOPS[state.findIndex], st = s.story.steps[i], L = $("storyLayer"), on = function(sel, yes){ L.querySelector(sel).classList.toggle("on", !!yes); };
+    clearTimeout(sty.timer); sty.i = i; sty.fell = false;
+    $("findQ").textContent = st.say; storySay(st.start, st.more);
+    $("storyBack").disabled = !i; $("storyNext").textContent = st.start ? "We said it!" : "Next";
+    on(".story-crowd", st.crowd); on(".story-card", st.expert);
+    Array.prototype.forEach.call(L.querySelectorAll(".story-snoot"), function(im){ im.classList.remove("on", "fall"); void im.offsetWidth; im.classList.toggle("on", im.dataset.who === st.who); });
+    var b = L.querySelector(".story-bubble"), c = L.querySelector(".story-card"); b.classList.remove("on"); void b.offsetWidth;
+    if(st.quote){ b.textContent = "\u201c" + st.quote + "\u201d"; b.classList.add("on"); }
+    if(st.expert){ c.innerHTML = "<q></q><b></b><span></span>"; c.children[0].textContent = st.expert.quote; c.children[1].textContent = st.expert.who; c.children[2].textContent = st.expert.what; }
+    fitToStop(s, i === 0); updateGuides();
+  }
+  function layStory(){ // put the person and their speech bubble at the bottom (or on the left of a wide frame); returns the room left for the painting
+    var c = STOPS[state.findIndex].story, st = c.steps[sty.i], L = $("storyLayer"), W = L.clientWidth, H = L.clientHeight, wide = W > H * 1.15, room = { x:0, y:0, w:W, h:H };
+    if(st.who){
+      var p = c.people[st.who], ar = p[1] / p[2], im = L.querySelector('[data-who="' + st.who + '"]'), b = L.querySelector(".story-bubble");
+      var h = wide ? Math.min(H * 0.74, W * 0.32 / ar) : Math.min(H * 0.47, W * 0.56 / ar, 380), w = h * ar;
+      im.style.width = w + "px"; im.style.height = h + "px";
+      b.style.left = (w + 20) + "px"; b.style.maxWidth = Math.min(wide ? Math.max(140, W * 0.24) : W - w - 30, 280) + "px";
+      b.style.top = Math.max(8, Math.min(H - b.offsetHeight - 8, H - h * (1 - p[3]) - b.offsetHeight / 2)) + "px";
+      if(wide){ room.x = w + 20 + b.offsetWidth * 0.75; room.w = W - room.x; } else { room.h = H - h; }
+    } else if(st.expert){
+      var d = L.querySelector(".story-card");
+      d.style.width = Math.min(W - 24, 330, wide ? W * 0.36 : W) + "px"; d.style.left = (wide ? 14 : (W - d.offsetWidth) / 2) + "px"; d.style.top = (wide ? (H - d.offsetHeight) / 2 : H - d.offsetHeight - 12) + "px";
+      if(wide){ room.x = d.offsetWidth + 24; room.w = W - room.x; } else { room.h = H - d.offsetHeight - 18; }
+    }
+    return room;
+  }
+  function fitStory(now){ // show the part they're talking about in the room that's left
+    var b = STOPS[state.findIndex].story.steps[sty.i].box, r = layStory(), sz = osdImgSize(), L = $("storyLayer"); if(!sz || !b || !r.w) return;
+    var k = Math.min(r.w / (b.w * sz.x), r.h / (b.h * sz.y)) * 0.97;   // screen pixels per painting pixel
+    osd.viewport.fitBounds(osd.viewport.imageToViewportRectangle(new OpenSeadragon.Rect((b.x + b.w / 2) * sz.x - (r.x + r.w / 2) / k, (b.y + b.h / 2) * sz.y - (r.y + r.h / 2) / k, L.clientWidth / k, L.clientHeight / k)), !!now);
+  }
+  function storyNext(){
+    if(state.findPhase !== "story") return;
+    var s = STOPS[state.findIndex], st = s.story.steps[sty.i], L = $("storyLayer"), b = L.querySelector(".story-bubble");
+    if(st.start && !sty.fell){ // the family said it: the snooty person has nothing left to say, and topples over
+      sty.fell = true; b.textContent = "Hmph!"; layStory(); L.querySelector(".story-snoot.on").classList.add("fall");
+      storySay(st.flip, ""); $("storyNext").textContent = "Next"; sty.timer = setTimeout(function(){ b.classList.remove("on"); }, reduceMotion ? 1400 : 760);
+      return;
+    }
+    if(sty.i + 1 < s.story.steps.length){ storyStep(sty.i + 1); return; }
+    state.findPhase = "revealed"; leaveStory(); showActivityCaption(s); fitToStop(s);
+  }
+  $("storyNext").addEventListener("click", storyNext);
+  $("storyBack").addEventListener("click", function(){ if(state.findPhase === "story" && sty.i){ storyStep(sty.i - 1); } });
+
+  /* ---------- dress up the painting (s.dress): see-through layers stacked on one picture, laid exactly over the painting ---------- */
+  var dz = { cfg:null, tab:0, pick:null, imgs:{}, cvs:[], now:null, from:null, k:1, n:0, raf:0, saved:null };
+  function roomImg(cfg, name){ // one layer, fetched once
+    var im = dz.imgs[name];
+    if(!im){
+      im = dz.imgs[name] = new Image();
+      im.ready = new Promise(function(ok){ im.onload = ok; im.onerror = function(){ delete dz.imgs[name]; ok(); }; });
+      im.src = cfg.dir + name + ".webp";
+    }
+    return im;
+  }
+  function roomTab(cfg, key){ return cfg.tabs.filter(function(t){ return t.key === key; })[0]; }
+  function roomItem(cfg, key, id){ return roomTab(cfg, key).items.filter(function(it){ return it.id === id; })[0]; }
+  function roomPlain(cfg){ var p = {}; cfg.tabs.forEach(function(t){ p[t.key] = t.none ? "" : t.items[0].id; }); return p; }   // the artist's own
+  function roomChanged(cfg, p){ var o = roomPlain(cfg); return Object.keys(o).some(function(k){ return p[k] !== o[k]; }); }
+  function roomLayers(cfg, p){ // back to front: [name, [x, y, w, h], how strong]
+    var F = cfg.fixed, brown = p.wall === roomPlain(cfg).wall, her = brown ? "her-dark" : "her-light";
+    var one = function(key){ var it = roomItem(cfg, key, p[key]); return it && [key + "-" + it.id, it.at || roomTab(cfg, key).at, 1]; };
+    return [one("wall"), one("curtain"), ["shadow", F.shadow, brown && !p.curtain ? 0.55 : 1], one("chair"), ["table", F.table, 1], one("flowers"), [her, F[her], 1], one("dress")].filter(Boolean);
+  }
+  function preloadRoom(cfg){
+    var names = ["shadow", "table", "her-light", "her-dark"]; new Image().src = cfg.thumbs.src;
+    cfg.tabs.forEach(function(t){ t.items.forEach(function(it){ names.push(t.key + "-" + it.id); }); });
+    var next = function(){ if(names.length){ roomImg(cfg, names.shift()).ready.then(next); } }; next(); next(); next();   // three at a time
+  }
+  function drawRoom(cfg, p, pickCanvas){ // stack the layers into one picture
+    var L = roomLayers(cfg, p);
+    return Promise.all(L.map(function(l){ return roomImg(cfg, l[0]).ready; })).then(function(){
+      var c = pickCanvas(), x; if(!c) return null;
+      if(c.width !== cfg.w || c.height !== cfg.h){ c.width = cfg.w; c.height = cfg.h; } x = c.getContext("2d");
+      L.forEach(function(l){ var im = dz.imgs[l[0]]; if(im && im.naturalWidth){ x.globalAlpha = l[2]; x.drawImage(im, l[1][0], l[1][1], l[1][2], l[1][3]); } });
+      x.globalAlpha = 1; return c;
+    });
+  }
+  function enterDress(s){
+    var cfg = s.dress, tabs = $("dressTabs");
+    act.mode = "dress"; dz.cfg = cfg; dz.pick = roomPlain(cfg); dz.now = dz.from = null; dz.k = 1; dz.n++; tabs.innerHTML = "";
+    if(!dz.cvs.length){ dz.cvs = [0, 1, 2].map(function(){ return document.createElement("canvas"); }); }
+    cfg.tabs.forEach(function(t, i){
+      var b = document.createElement("button"); b.type = "button"; b.className = "dress-tab"; b.textContent = t.name;
+      b.addEventListener("click", function(){ dressTab(i); $("dressStatus").textContent = t.hint; }); tabs.appendChild(b);
+    });
+    preloadRoom(cfg); resumeDress(s); dressTab(0); $("dressStatus").textContent = cfg.tabs[0].hint;
+  }
+  function resumeDress(s){
+    state.findPhase = "dress"; $("findQ").textContent = s.find;
+    $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
+    $("find").classList.add("spotting", "dressing"); $("frameFind").classList.add("no-map");
+    $("dressPanel").classList.remove("hidden"); $("dressTray").classList.remove("hidden");
+    showActCanvas("dress"); actCanvas().classList.add("locked");   // touches go through to the painting: pinch to zoom, tap to change things
+    if(osd){ osd.setMouseNavEnabled(true); dressTaps(true); }
+    dressReady(); dressLayout(); fitToStop(s, true); redrawActivity(); updateGuides();
+  }
+  function dressTaps(on){ [osd.gestureSettingsMouse, osd.gestureSettingsTouch, osd.gestureSettingsPen].forEach(function(g){ if(g){ g.dblClickToZoom = !on; } }); }   // two quick taps are two changes, not a zoom
+  function leaveDress(){
+    $("dressPanel").classList.add("hidden"); $("dressTray").classList.add("hidden"); $("find").classList.remove("dressing");
+    $("frameFind").style.width = $("frameFind").style.flex = ""; if(osd){ dressTaps(false); }
+  }
+  function dressReady(){ var on = roomChanged(dz.cfg, dz.pick); $("dressDone").disabled = !on; $("dressReset").disabled = !on; }
+  function dressTab(i){
+    var cfg = dz.cfg, t = cfg.tabs[i], tray = $("dressTray"), th = cfg.thumbs; dz.tab = i; tray.innerHTML = "";
+    Array.prototype.forEach.call($("dressTabs").children, function(b, k){ b.setAttribute("aria-pressed", String(k === i)); });
+    t.items.concat(t.none ? [{ id:"", name:t.none }] : []).forEach(function(it, k){
+      var b = document.createElement("button"), c = (t.tile + k) % th.cols, r = Math.floor((t.tile + k) / th.cols);
+      b.type = "button"; b.className = "dress-tile"; b.dataset.id = it.id; b.setAttribute("aria-label", it.name); b.setAttribute("aria-pressed", String(dz.pick[t.key] === it.id));
+      if(it.id){ b.style.backgroundImage = 'url("' + th.src + '")'; b.style.backgroundPosition = (c / (th.cols - 1) * 100) + "% " + (r / (th.rows - 1) * 100) + "%"; b.style.backgroundSize = (th.cols * 100) + "% " + (th.rows * 100) + "%"; }
+      else { b.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M5 19L19 5"/></svg>'; }
+      b.addEventListener("click", function(){ dressPick(t.key, it.id); }); tray.appendChild(b);
+    });
+    dressTiles();
+  }
+  function dressLayout(){ // the painting as tall as it can be, and the choices beside it in one, two or three columns
+    var f = $("frameFind"), st = f.parentNode, cs = getComputedStyle(st), cfg = dz.cfg, gap = 6, best = null;
+    var W = st.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 10, H = st.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+    var n = Math.max.apply(null, cfg.tabs.map(function(t){ return t.items.length + (t.none ? 1 : 0); })), full = H * cfg.w / cfg.h;
+    [1, 2, 3].forEach(function(cols){
+      var rows = Math.ceil(n / cols), size = Math.min(88, (H - gap * (rows - 1)) / rows); if(size < 44 && cols < 3) return;
+      size = Math.max(44, Math.min(size, (W - full - gap * (cols - 1)) / cols));
+      var wide = Math.max(cols * size + gap * (cols - 1), Math.min(W - full, cols * 78 + gap * (cols - 1))), pic = Math.min(full, W - wide), score = pic + size * 0.7;
+      if(!best || score > best.score){ best = { cols:cols, wide:wide, pic:pic, H:H, score:score }; }
+    });
+    dz.lay = best; f.style.flex = "0 0 auto"; f.style.width = Math.floor(best.pic) + "px"; dressTiles();
+  }
+  function dressTiles(){ // each set of choices as big as the room beside the painting allows
+    var L = dz.lay, tray = $("dressTray"), n = tray.children.length; if(!L || !n) return;
+    var rows = Math.ceil(n / L.cols), size = Math.floor(Math.max(44, Math.min(88, (L.H - 6 * (rows - 1)) / rows, (L.wide - 6 * (L.cols - 1)) / L.cols)));
+    tray.style.width = Math.floor(L.wide) + "px"; tray.style.gridTemplateColumns = "repeat(" + L.cols + "," + size + "px)"; tray.style.gridAutoRows = size + "px";
+  }
+  function dressPick(key, id){
+    var it = roomItem(dz.cfg, key, id); if(state.findPhase !== "dress") return;
+    dz.pick[key] = id; $("dressStatus").textContent = it ? it.name : roomTab(dz.cfg, key).none;
+    if(dz.cfg.tabs[dz.tab].key === key){ Array.prototype.forEach.call($("dressTray").children, function(b){ b.setAttribute("aria-pressed", String(b.dataset.id === id)); }); }
+    paintDress();
+  }
+  function paintDress(){
+    var n = ++dz.n, cfg = dz.cfg, p = JSON.parse(JSON.stringify(dz.pick)); dressReady();
+    var show = function(c){ // the new picture fades in over the last one
+      if(n !== dz.n || act.mode !== "dress") return;   // something else was picked in the meantime
+      dz.from = dz.now; dz.now = c; cancelAnimationFrame(dz.raf); var t0 = performance.now();
+      var step = function(t){ dz.k = reduceMotion ? 1 : Math.min(1, Math.max(0, t - t0) / 260); if(dz.k === 1){ dz.from = null; } redrawActivity(); if(dz.k < 1){ dz.raf = requestAnimationFrame(step); } }; step(t0);
+    };
+    if(!roomChanged(cfg, p)){ show(null); return; }   // nothing changed: that's the real painting underneath
+    drawRoom(cfg, p, function(){ return n !== dz.n ? null : dz.cvs.filter(function(c){ return c !== dz.now && c !== dz.from; })[0]; }).then(function(c){ if(c){ show(c); } });
+  }
+  function drawDressLayer(){
+    var sz = osdImgSize(); if(!sz) return; var ctx = act.ctx, a = toScreen({ x:0, y:0 }), b = toScreen({ x:sz.x, y:sz.y });
+    var put = function(c, k){ if(c && k > 0){ ctx.globalAlpha = k; ctx.drawImage(c, a.x, a.y, b.x - a.x, b.y - a.y); } };
+    ctx.imageSmoothingQuality = "high";
+    if(dz.now){ put(dz.from, 1); put(dz.now, dz.k); } else { put(dz.from, 1 - dz.k); }
+    ctx.globalAlpha = 1;
+  }
+  function roomAt(px, py){ // what was tapped in the painting?
+    var cfg = dz.cfg, x = px * cfg.w, y = py * cfg.h, within = function(r){ return x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3]; };
+    var solid = function(name, r){ // is there anything of this layer right there?
+      var im = dz.imgs[name]; if(!im || !im.naturalWidth || !within(r)) return false;
+      try{ var c = document.createElement("canvas"), q = c.getContext("2d"); c.width = c.height = 1; q.drawImage(im, (x - r[0]) * im.naturalWidth / r[2], (y - r[1]) * im.naturalHeight / r[3], 1, 1, 0, 0, 1, 1); return q.getImageData(0, 0, 1, 1).data[3] > 90; }catch(_){ return true; }
+    };
+    var d = roomItem(cfg, "dress", dz.pick.dress); if(solid("dress-" + d.id, d.at || roomTab(cfg, "dress").at) || solid("her-light", cfg.fixed["her-light"])) return "dress";
+    if(within([0, 700, 430, 620])) return "flowers";
+    if(within([560, 1000, 484, 760])) return "chair";
+    if(within([0, 0, 412, 1000])) return "curtain";
+    return "wall";
+  }
+  function dressTap(px, py){
+    if(px < 0 || px > 1 || py < 0 || py > 1) return;
+    var key = roomAt(px, py), t = roomTab(dz.cfg, key), ids = t.items.map(function(it){ return it.id; }).concat(t.none ? [""] : []);
+    if(dz.cfg.tabs[dz.tab] !== t){ dressTab(dz.cfg.tabs.indexOf(t)); }
+    dressPick(key, ids[(ids.indexOf(dz.pick[key]) + 1) % ids.length]);
+  }
+  function dressSurprise(){
+    var was = JSON.stringify(dz.pick), p, go = 0; if(state.findPhase !== "dress") return;
+    do { p = {}; dz.cfg.tabs.forEach(function(t){ var all = t.none ? t.items : t.items.slice(1); p[t.key] = all[Math.floor(Math.random() * all.length)].id; }); } while(JSON.stringify(p) === was && ++go < 9);
+    dz.pick = p; dressTab(dz.tab); $("dressStatus").textContent = "Ta-da!"; paintDress();
+  }
+  function finishDress(){
+    var s = STOPS[state.findIndex]; if(state.findPhase !== "dress" || !roomChanged(dz.cfg, dz.pick)) return;
+    state.findPhase = "revealed"; dz.saved = JSON.parse(JSON.stringify(dz.pick)); try{ localStorage.setItem(dz.cfg.save, JSON.stringify(dz.saved)); }catch(_){}
+    leaveDress(); showActivityCaption(s); fitToStop(s, true);
+  }
+  function savedRoom(cfg){ // the picture made last time, if every choice in it still exists
+    var p = dz.saved; if(!p){ try{ p = JSON.parse(localStorage.getItem(cfg.save) || "null"); }catch(_){} }
+    var ok = p && cfg.tabs.every(function(t){ return (t.none && p[t.key] === "") || roomItem(cfg, t.key, p[t.key]); });
+    return ok && roomChanged(cfg, p) ? p : null;
+  }
+  function roomWords(cfg, p){ // "a pink dress, irises and a yellow chair"
+    var w = ["dress", "flowers", "chair", "curtain", "wall"].map(function(k){ var it = roomItem(cfg, k, p[k]); return it && it.words; }).filter(Boolean).slice(0, 3);
+    return w.length > 1 ? w.slice(0, -1).join(", ") + " and " + w[w.length - 1] : w[0];
+  }
+  $("dressReset").addEventListener("click", function(){ if(state.findPhase !== "dress") return; dz.pick = roomPlain(dz.cfg); dressTab(dz.tab); $("dressStatus").textContent = "Back to Sargent's."; paintDress(); });
+  $("dressSurprise").addEventListener("click", dressSurprise);
+  $("dressDone").addEventListener("click", finishDress);
+  window.addEventListener("resize", function(){
+    if(act.mode === "dress" && state.findPhase === "dress"){ dressLayout(); }
+    else if(act.mode === "story" && state.findPhase === "story"){ var s = STOPS[state.findIndex], st = s.story.steps[sty.i]; steadyStory(); $("findQ").textContent = st.say; if(sty.fell){ storySay(st.flip, ""); } else { storySay(st.start, st.more); } fitToStop(s, true); }
+  });
+
+  /* ---------- three by one artist (s.trio): three pictures at once and a ladder of questions, like Which one?, on its own
+     screen. Tap (or pinch) a picture and it fills the screen to zoom and drag; the arrows go from one to the next. ---------- */
+  var tr = { cfg:null, i:0, tries:0, done:false, open:-1, keys:[], osd:null, words:"", src:"", to:null, two:null, turned:null };   // two: two rows? turned: which way the screen was held when that was decided
+  function trioCell(k){ return $("trioWall").querySelector('[data-key="' + k + '"]'); }
+  function enterTrio(s){
+    var L = $("trioWall"), W = s.trio.works; exitActivity(); state.findPhase = "trio"; tr.cfg = s.trio; L.innerHTML = "";
+    if(/^blob:/.test(tr.src)){ URL.revokeObjectURL(tr.src); } tr.words = W.yours.words; tr.src = W.yours.src;
+    Object.keys(W).forEach(function(k){
+      var b = document.createElement("button"); b.type = "button"; b.className = "trio-cell"; b.dataset.key = k;
+      b.innerHTML = '<img alt=""><span class="trio-name"></span><span class="trio-lens"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg></span>';
+      b.firstChild.onload = fitTrio; b.firstChild.src = W[k].src; b.addEventListener("click", function(){ trioOpen(tr.keys.indexOf(k)); }); L.appendChild(b);
+      if(W[k].tiles){ new Image().src = W[k].tiles; }   // the big one, ready to zoom
+    });
+    var d = STOPS.filter(function(x){ return x.dress; })[0], p = d && savedRoom(d.dress);
+    if(p){ // the picture from the dress-up game
+      tr.words = roomWords(d.dress, p);
+      drawRoom(d.dress, p, function(){ return document.createElement("canvas"); }).then(function(c){ c.toBlob(function(f){ if(!f) return; tr.src = URL.createObjectURL(f); trioCell("yours").firstChild.src = tr.src; c.width = c.height = 0; }, "image/jpeg", 0.9); });
+    }
+    tr.two = null; L.classList.remove("settled"); show("trio"); trioStep(0);
+  }
+  function trioStep(i){
+    var c = tr.cfg, st = c.steps[i], asks = c.steps.filter(function(x){ return (x.say || x.ask) && !x.same; }), n = c.steps.slice(0, i + 1).filter(function(x){ return asks.indexOf(x) >= 0; }).length;
+    tr.i = i; tr.tries = 0; tr.done = !st.say; tr.keys = st.show || ["a", "b", "c"]; trioClose();
+    $("trioProgress").textContent = st.label || "Which one? " + n + " of " + asks.length;
+    $("trioQ").textContent = st.q; $("trioQ").classList.toggle("loud", !!st.loud);
+    Object.keys(c.works).forEach(function(k){
+      var b = trioCell(k), w = c.works[k], nm = b.querySelector(".trio-name"), y; b.classList.toggle("on", tr.keys.indexOf(k) >= 0);
+      nm.textContent = trioName(k); if(st.years){ y = document.createElement("small"); y.textContent = w.year; nm.appendChild(y); }
+      b.setAttribute("aria-label", trioName(k) + ". Look closer."); b.firstChild.alt = w.alt;
+    });
+    Array.prototype.forEach.call($("trioChoices").children, function(b){ b.textContent = c.works[b.dataset.pick].name; });
+    $("trioChoices").classList.toggle("hidden", !st.say); trioMark("");
+    if(st.note){ trioSay(st.note.replace("{words}", tr.words)); } else { trioHint(); }
+    $("trioNext").classList.toggle("hidden", !st.note); $("trioNext").textContent = i === c.steps.length - 1 ? "Finish" : "Next";
+    requestAnimationFrame(fitTrio);
+  }
+  function trioName(k){ var st = tr.cfg.steps[tr.i]; return (st.names && st.names[k]) || tr.cfg.works[k].name; }
+  function trioSay(t, soft){ $("trioNote").textContent = t; $("trioNote").classList.toggle("soft", !!soft); }
+  function trioHint(){ if(!tr.done && !tr.tries){ trioSay(tr.open < 0 ? "Tap a painting to see it up close." : "Zoom in as close as you like. The arrows show you the next one.", true); } }
+  function trioMark(ks){ // light up the picture (or pictures) that answer the question
+    tr.keys.forEach(function(k){ trioCell(k).classList.toggle("picked", ks.indexOf(k) >= 0); trioCell(k).classList.toggle("dim", !!ks && ks.indexOf(k) < 0); });
+    Array.prototype.forEach.call($("trioChoices").children, function(b){ b.setAttribute("aria-pressed", String(ks.indexOf(b.dataset.pick) >= 0)); });
+  }
+  function trioPick(k){
+    var st = tr.cfg.steps[tr.i], n = $("trioNote"), big = "", b; if(tr.done || !st.say) return;
+    if(st.answer && st.answer.indexOf(k) < 0){
+      if(++tr.tries < 2){ trioMark(k); trioSay("Hmm, look again!"); return; }
+      k = st.answer.charAt(0); if(st.say[k].indexOf(trioName(k)) !== 0){ big = trioName(k) + "! "; }   // two misses: say which one it is
+    } else if(st.answer){ big = "Yes! "; }
+    trioSay(""); if(big){ b = document.createElement("b"); b.textContent = big; n.appendChild(b); }
+    n.appendChild(document.createTextNode(st.say[k])); tr.done = true; trioMark(st.answer || k);
+    $("trioNext").classList.remove("hidden"); requestAnimationFrame(fitTrio);
+  }
+  function trioNext(){ if(tr.i + 1 < tr.cfg.steps.length){ trioStep(tr.i + 1); } else { trioClose(); show("done"); } }
+  function fitTrio(){ // all in a row, or two above one: whichever makes the smallest picture bigger
+    var L = $("trioWall"), W = L.clientWidth, H = L.clientHeight, g = 8, els = tr.keys.map(trioCell); if(!W || !H || !tr.cfg) return;
+    var ar = els.map(function(b){ var im = b.firstChild; return im.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.51; }), put = [];
+    var h = Math.min(H, (W - g * 2) / (ar[0] + ar[1] + ar[2])), small = h * h * Math.min.apply(null, ar), two = null, t, a, b, m;
+    for(t = 0.35; t < 0.7; t += 0.01){ a = Math.min((H - g) * t, (W - g) / (ar[0] + ar[1])); b = Math.min(H - g - a, W / ar[2]); m = Math.min(ar[0] * a * a, ar[1] * a * a, ar[2] * b * b); if(!two || m > two.m){ two = { m:m, a:a, b:b }; } }
+    var line = function(ids, y, hh){ var x = (W - ids.reduce(function(s, i){ return s + ar[i] * hh; }, g * (ids.length - 1))) / 2; ids.forEach(function(i){ put[i] = [x, y, ar[i] * hh, hh]; x += ar[i] * hh + g; }); };
+    if(els.some(function(b){ return !b.firstChild.naturalWidth; })){ tr.two = null; }
+    if(tr.two === null || tr.turned !== (innerWidth > innerHeight)){ tr.two = two.m > small * 1.1; tr.turned = innerWidth > innerHeight; }   // decided once, so the pictures don't jump around
+    if(tr.two){ var top = (H - two.a - two.b - g) / 2; line([0, 1], top, two.a); line([2], top + two.a + g, two.b); } else { line([0, 1, 2], (H - h) / 2, h); }
+    els.forEach(function(b, i){ b.style.left = put[i][0] + "px"; b.style.top = put[i][1] + "px"; b.style.width = put[i][2] + "px"; b.style.height = put[i][3] + "px"; b.classList.toggle("wee", put[i][2] < 98); });
+    requestAnimationFrame(function(){ L.classList.add("settled"); });
+  }
+  /* one picture, big */
+  function trioOpen(i, at){ // at = where a pinch landed on it (fractions)
+    var k = tr.keys[i], w = tr.cfg.works[k], st = tr.cfg.steps[tr.i], fresh = !tr.osd; if(!w || typeof OpenSeadragon === "undefined") return;
+    tr.open = i; $("trioBig").classList.remove("hidden"); $("trioWall").classList.add("hidden"); $("trioTitle").textContent = trioName(k); trioHint();
+    tr.to = at ? { x:Math.max(0, Math.min(0.6, at.x - 0.2)), y:Math.max(0, Math.min(0.7, at.y - 0.15)), w:0.4, h:0.3 } : (st.view && st.view[k]) || null;
+    if(fresh){
+      tr.osd = OpenSeadragon(osdConfig("osdTrio"));
+      tr.osd.addHandler("update-viewport", function(){ tidyMap(tr.osd); });
+      tr.osd.addHandler("open", function(){ requestAnimationFrame(function(){
+        var v = tr.osd.viewport, it = tr.osd.world.getItemAt(0), b = tr.to; if(!it) return; v.goHome(true);
+        if(b){ setTimeout(function(){ if(tr.open < 0 || tr.to !== b) return; var z = it.getContentSize(); v.fitBounds(v.imageToViewportRectangle(new OpenSeadragon.Rect(b.x * z.x, b.y * z.y, b.w * z.x, b.h * z.y)), reduceMotion); }, 420); }   // the whole picture first, then closer
+      }); });
+    }
+    tr.osd.open({ type:"image", url:k === "yours" ? tr.src : w.tiles });
+  }
+  function trioClose(){ tr.open = -1; $("trioBig").classList.add("hidden"); $("trioWall").classList.remove("hidden"); trioHint(); requestAnimationFrame(fitTrio); }
+  function trioFlip(d){ trioOpen((tr.open + d + tr.keys.length) % tr.keys.length); }
+  function trioZoom(by){ var v = tr.osd && tr.osd.viewport; if(v){ v.zoomBy(by); v.applyConstraints(); } }
+  function trioUnder(x, y){ // which picture is at this spot on the screen, and where on it
+    var hit = null; tr.keys.forEach(function(k, i){ var r = trioCell(k).getBoundingClientRect(); if(x > r.left && x < r.right && y > r.top && y < r.bottom){ hit = { i:i, at:{ x:(x - r.left) / r.width, y:(y - r.top) / r.height } }; } }); return hit;
+  }
+  $("trioWall").addEventListener("touchstart", function(e){ // two fingers on a small picture: they want it bigger
+    if(e.touches.length !== 2) return; e.preventDefault();
+    var u = trioUnder((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); if(u){ trioOpen(u.i, u.at); }
+  }, { passive:false });
+  $("trioWall").addEventListener("wheel", function(e){ var u = trioUnder(e.clientX, e.clientY); if(u && e.deltaY < 0){ e.preventDefault(); trioOpen(u.i, u.at); } }, { passive:false });
+  $("trioAll").addEventListener("click", trioClose);
+  $("trioPrev").addEventListener("click", function(){ trioFlip(-1); });
+  $("trioNextOne").addEventListener("click", function(){ trioFlip(1); });
+  $("trioIn").addEventListener("click", function(){ trioZoom(1.6); });
+  $("trioOut").addEventListener("click", function(){ trioZoom(1 / 1.6); });
+  $("trioNext").addEventListener("click", trioNext);
+  Array.prototype.forEach.call($("trioChoices").children, function(b){ b.addEventListener("click", function(){ trioPick(b.dataset.pick); }); });
+  $("quitTrio").addEventListener("click", function(){ trioClose(); if(state.demo){ show("demo"); } else { showGallery(); } });
+  window.addEventListener("resize", function(){ if(screens.trio.classList.contains("active")){ fitTrio(); } });
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && tr.open >= 0){ trioClose(); } });
+
   function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } else if(act.mode === "nest"){ nestDown(e); } else if(act.mode === "count"){ countDown(e); } }
   function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } else if(act.mode === "through"){ throughMove(e); } }
   function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } else if(act.mode === "through"){ throughUp(e); } }
@@ -5923,9 +6399,11 @@
     return v ? (h + ", " + v) : h;
   }
   function onOsdTap(e){
-    if(!e.quick || state.findPhase!=="seeking" || !osd) return;
+    var dressing = act.mode === "dress" && state.findPhase === "dress";
+    if(!e.quick || (state.findPhase!=="seeking" && !dressing) || !osd) return;
     var sz = osdImgSize(); if(!sz) return;
     var ip = osd.viewport.viewportToImageCoordinates(osd.viewport.pointFromPixel(e.position));
+    if(dressing){ dressTap(ip.x/sz.x, ip.y/sz.y); return; }
     handleSeekTap(ip.x/sz.x, ip.y/sz.y, sz);
   }
   function handleSeekTap(px, py, sz){
@@ -6181,14 +6659,14 @@
   $("sqDone").addEventListener("click", function(){ if(state.findPhase === "squiggle"){ finishSquiggle(); } });
   $("actAgainBtn").addEventListener("click", function(){
     var s = STOPS[state.findIndex];
-    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); } else if(s.spot){ resumeSpot(s); } else if(s.smooth){ resumeSmooth(false); }
+    if(s.paint){ resumePaint(s); } else if(s.light){ resumeLight(s); } else if(s.stickers){ resumeStickers(s); } else if(s.play){ resumePlay(s); } else if(s.night){ resumeNight(s); } else if(s.beads){ resumeBeads(s); } else if(s.circle){ resumeCircle(s); } else if(s.face){ resumeFace(s); } else if(s.collage){ resumeCollage(s, true); } else if(s.frames){ resumeFrames(s); } else if(s.fill){ resumeFill(s, true); } else if(s.deer){ resumeDeer(s); } else if(s.bloom){ resumeBloom(s); } else if(s.squiggle){ resumeSquiggle(s); } else if(s.through){ resumeThrough(s); } else if(s.nest){ resumeNest(s); } else if(s.count){ resumeCount(s); } else if(s.spot){ resumeSpot(s); } else if(s.smooth){ resumeSmooth(false); } else if(s.story){ enterStory(s); } else if(s.dress){ resumeDress(s); }
   });
   $("quitFind").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
   $("againBtn").addEventListener("click", startLooking);
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash", story:"Snooty people", dress:"Dress-up", trio:"Three Sargents" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;

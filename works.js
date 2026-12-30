@@ -88,10 +88,23 @@ window.MUSEUMS = [
 //     middle and outer end, as fractions of the cut-out's height); erase = bare skin laid where they were painted;
 //     up, down = how far a point may go (fractions of the painting's height); presets = shapes to try, per part
 //     [inner, middle, outer], 1 = all the way up, -1 = all the way down; ask = questions shown in turn after a change.
+//   story:{crowd, people, steps} = a little story told a step at a time, just talking, no answers. people = {name:[cut-out
+//     picture, width, height, how far down the mouth is]}, they pop up in the corner with a speech bubble. steps = [{say (big, on top), more (below),
+//     box (the part of the painting to look at), who + quote, expert:{quote, who, what} (a museum label instead of a cartoon),
+//     crowd:true (show the crowd picture), start (words to get the family going), flip (they turn the quote into a compliment,
+//     and the person topples over)}].
+//   dress:{dir, w, h, fixed, thumbs, tabs, save} = dress up the painting. Every choice is a see-through layer, dir + key-id.webp,
+//     placed at [x, y, w, h] on a w by h picture. tabs = [{key, name, tile (its first square in thumbs), none, hint, at,
+//     items:[{id, name (said when picked), words (for "You gave her ..."), at}]}]; without none, the first item is the artist's own.
+//   trio:{works, steps} = three pictures at once, on their own screen. Tap one to zoom in. works = {a, b, c, yours}; yours is the
+//     picture made in the dress-up game. steps = [{q, answer ("b" or "bc", leave out when any answer is fine), say:{a, b, c},
+//     view:{a:box...} (where a tapped picture zooms to), note (nothing to answer, just talk), loud (a big gold headline),
+//     show (which pictures), names, years, ask (counts as a question), label}].
 // meet = two or three sentences introducing the artist, shown after the looking time and before the first clue.
 // Optional: role = its part in the visit (shown on the card), kind = "sculpture" etc. (default "painting"),
 // onView:false = not on display right now (card is darkened; still playable),
 // tiles = what the zoomable viewer opens: the image itself, or a .dzi zoom pyramid for a very detailed painting,
+// tall = a tall painting: on a phone held sideways its clues sit beside it instead of underneath,
 // thumbPos = which part of a tall picture a wide thumbnail shows (CSS object-position; coverPos for a museum's cover).
 window.WORKS = [
   {
@@ -1443,7 +1456,7 @@ window.WORKS = [
     alt:"Madame X by John Singer Sargent: a pale woman in a long black dress with sparkling straps stands with her face turned to the side, one hand leaning on a small round table and the other holding a closed fan, in front of a plain brown background",
     meet:"John Singer Sargent was an American who grew up traveling all over Europe with his family. He was still in his twenties when he showed this portrait in Paris, and people made fun of it. He kept it in his own studio for years. When he finally sold it to the Met, he wrote, \"I suppose it is the best thing I have done.\"",
     intro:"You've met Madame X. Now let's look closely, from her head to the hem of her dress.",
-    src:"images/madame-x.jpg", tiles:"images/madame-x-large.jpg", thumbPos:"50% 11%",
+    src:"images/madame-x.jpg", tiles:"images/madame-x-large.jpg", thumbPos:"50% 11%", tall:true,
     prompts:[
       "Just look. She isn't looking at you. What do you think she's looking at?",
       "Follow the edge of her with your eyes, from her nose all the way down to the floor.",
@@ -1451,8 +1464,103 @@ window.WORKS = [
       "What else is in the room? Why do you think the painter left it so empty?",
       "If you could ask her one question, what would it be?"
     ],
-    stops:[],
-    done:[]
+    stops:[
+      {find:"Find the tiny moon sparkling in her hair.", cx:0.498, cy:0.1205, r:0.075, hit:0.08, z:4.6, hint:"right on top of her head",
+        title:"A moon made of diamonds", body:"A little moon like this was the sign of Diana, the Roman goddess of the moon and of hunting."},
+      {find:"Find her bright pink ear.", cx:0.467, cy:0.184, r:0.1, hit:0.075, z:3.2, hint:"just behind her cheek",
+        title:"One pink ear", body:"She wore so much powder that her skin looks pale, almost lavender. But not her ear! Remember that ear. It comes up again soon."},
+      {find:"Find the sparkly straps holding up her dress.", cx:0.48, cy:0.29, box:{x:0.27, y:0.215, w:0.44, h:0.15},
+        areas:[{poly:[[0.318,0.262],[0.374,0.262],[0.372,0.3],[0.368,0.345],[0.306,0.345],[0.316,0.3]]}, {poly:[[0.534,0.248],[0.586,0.248],[0.612,0.275],[0.638,0.318],[0.598,0.326],[0.572,0.3]]}],
+        hint:"on her shoulders",
+        title:"Two sparkly straps", body:"They look like chains made of jewels. One of them caused a giant fuss. You'll hear why in a minute!"},
+      {find:"Find the hand that's bent backward.", cx:0.25, cy:0.535, box:{x:0.04, y:0.36, w:0.46, h:0.24},
+        areas:[{poly:[[0.188,0.5],[0.245,0.494],[0.268,0.514],[0.302,0.534],[0.313,0.557],[0.285,0.571],[0.245,0.574],[0.222,0.556],[0.198,0.538]]}],
+        hint:"on the little table",
+        title:"Now you try it", body:"Lean on a table and turn your whole arm around, the way she does. Comfy? Sargent made about thirty practice drawings of her before he picked this pose."},
+      {find:"The snooty people", cx:0.5, cy:0.3, box:{x:0, y:0, w:1, h:1},
+        story:{
+          // everything in quotation marks was really said or printed (… = words left out). The people are from cartoons that Honoré Daumier
+          // drew at the same yearly art show in Paris (1852 to 1865), in the Met's own collection.
+          crowd:{src:"images/madame-x/crowd.webp", say:"Honoré Daumier drew this crowd at the very same show, 32 years earlier."},
+          people:{ critic:["images/madame-x/snoot-critic.webp", 446, 648, 0.35], couple:["images/madame-x/snoot-couple.webp", 772, 553, 0.36], tall:["images/madame-x/snoot-tall.webp", 332, 656, 0.46], stout:["images/madame-x/snoot-stout.webp", 422, 654, 0.48] },
+          steps:[
+            {say:"Paris, 1884. Everybody came to a giant art show.", crowd:true, more:"When they got to Madame X, they laughed! They were so snooty. (Snooty means you think you're better than everyone else.) Show me your snootiest face."},
+            {say:"They made fun of her skin.", who:"critic", quote:"The bluish coloring\u2026 atrocious!", box:{x:0.2, y:0.095, w:0.56, h:0.25}, more:"Atrocious means really, really awful. Read it in your snootiest voice."},
+            {say:"They made fun of her ears.", who:"couple", quote:"She paints her ears rose!", box:{x:0.4, y:0.14, w:0.15, h:0.082}, more:"Rose is a fancy word for pink. Snooty voice!"},
+            {say:"They made fun of how she was standing.", who:"tall", quote:"The pose\u2026 is absurd!", box:{x:0.12, y:0.085, w:0.66, h:0.5}, more:"Absurd means very, very silly."},
+            {say:"And they made a giant fuss about her dress.", who:"stout", quote:"Her dress\u2026 looks like it is about to fall off!", box:{x:0.29, y:0.235, w:0.4, h:0.17}, more:"One strap was slipping off her shoulder. Sargent painted it back up later."},
+            {say:"Here's an art expert from today, looking at the very same skin.", expert:{quote:"as smooth as alabaster", who:"Elizabeth L. Block", what:"Art historian, 2018"}, box:{x:0.2, y:0.095, w:0.56, h:0.25}, more:"Alabaster is a smooth, pale stone for carving statues. Atrocious? Alabaster? Same skin, new words. That's the trick!"},
+            {say:"Your turn! Say the same thing, but make it a compliment.", who:"couple", quote:"She paints her ears rose!", box:{x:0.4, y:0.14, w:0.15, h:0.082}, start:"Her ears are as pink as\u2026", flip:"Same ears, new words!"},
+            {say:"Flip this one, too.", who:"tall", quote:"The pose\u2026 is absurd!", box:{x:0.12, y:0.085, w:0.66, h:0.5}, start:"She stands like\u2026", flip:"Same pose, new words!"},
+            {say:"One more. Make it a compliment!", who:"stout", quote:"Her dress\u2026 looks like it is about to fall off!", box:{x:0.29, y:0.235, w:0.4, h:0.17}, start:"\u201cIt's on purpose!\u201d", more:"That's her answer in a real cartoon from 1884. Say it as cool as you can, or make up your own.", flip:"Now that's how you do it."},
+            {say:"Here's what really happened.", box:{x:0, y:0, w:1, h:1}, more:"The teasing hurt. Madame X cried, and she and her mother asked Sargent to take the painting down. But seven years later she turned her head to the side again for another painter, with one strap down. On purpose!"}
+          ]
+        },
+        title:"Try it for real", body:"If somebody teases you, say the same thing in new words. \u201cYep, my hair IS big. Like a lion's!\u201d And if they keep being mean, tell a grown-up you trust."},
+      {find:"What if Sargent had tried to please the snooty people? Make her as soft and sweet as you like.", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
+        // The bouquets are cut from paintings at the Met: Van Gogh's Irises and Roses, Redon's Vase of Flowers (Pink Background),
+        // Manet's Peonies, Renoir's Bouquet of Chrysanthemums and Fantin-Latour's Summer Flowers. The chairs are at the Met, too.
+        dress:{
+          dir:"images/madame-x/", w:1044, h:2048, save:"madamex-room",
+          fixed:{ shadow:[0,213,1044,1781], table:[0,1109,428,939], "her-light":[206,225,539,1002], "her-dark":[206,225,539,1002] },
+          thumbs:{src:"images/madame-x/choices.webp", cols:6, rows:5},
+          tabs:[
+            {key:"dress", name:"Dress", tile:6, at:[335,621,688,1335], hint:"Pick a dress, or tap the one she's wearing.", items:[
+              {id:"black", name:"Sargent's black dress", at:[333,621,690,1335]},
+              {id:"pink", name:"Pink satin!", words:"a pink dress"}, {id:"sky", name:"Sky blue!", words:"a sky blue dress"}, {id:"butter", name:"Butter yellow!", words:"a yellow dress"},
+              {id:"lavender", name:"Lavender!", words:"a lavender dress"}, {id:"mint", name:"Mint green!", words:"a mint green dress"}, {id:"roses", name:"Roses all over!", words:"a dress covered in roses"},
+              {id:"dots", name:"Polka dots!", words:"a polka dot dress"}, {id:"stripes", name:"Stripes!", words:"a striped dress"}, {id:"rainbow", name:"A rainbow dress!", words:"a rainbow dress"}]},
+            {key:"flowers", name:"Flowers", tile:16, none:"No flowers", hint:"These all come from paintings at the Met.", items:[
+              {id:"irises", name:"Vincent van Gogh painted these irises.", words:"irises", at:[0,862,310,396]}, {id:"roses", name:"Vincent van Gogh painted these roses.", words:"roses", at:[0,762,273,496]},
+              {id:"wildflowers", name:"Odilon Redon painted these flowers.", words:"flowers", at:[0,722,255,536]}, {id:"peonies", name:"\u00c9douard Manet painted these peonies.", words:"peonies", at:[0,792,264,466]},
+              {id:"chrysanthemums", name:"Auguste Renoir painted this bouquet.", words:"flowers", at:[0,802,277,456]}, {id:"summer", name:"Henri Fantin-Latour painted these.", words:"flowers", at:[0,862,279,396]}]},
+            {key:"curtain", name:"Curtain", tile:26, none:"No curtain", hint:"Pick a curtain.", at:[0,0,412,1260], items:[
+              {id:"rose", name:"A rosy curtain.", words:"a pink curtain"}, {id:"gold", name:"A gold curtain.", words:"a gold curtain"}, {id:"blue", name:"A blue curtain.", words:"a blue curtain"}, {id:"white", name:"A white curtain.", words:"a white curtain"}]},
+            {key:"chair", name:"Chair", tile:22, none:"No chair", hint:"These are real chairs at the Met.", items:[
+              {id:"pink", name:"A soft pink armchair from France.", words:"a pink chair", at:[574,1013,470,725]}, {id:"yellow", name:"This came from a French king's game room!", words:"a yellow chair", at:[526,1012,518,726]},
+              {id:"flowers", name:"The flowers are woven into the cloth.", words:"a flowery chair", at:[536,1014,508,724]}, {id:"mint", name:"A mint green chair.", words:"a green chair", at:[552,1014,492,724]}]},
+            {key:"wall", name:"Wall", tile:0, at:[0,0,1044,2048], hint:"Pick a wall.", items:[
+              {id:"sargent", name:"Sargent's plain brown wall"}, {id:"rose", name:"Sargent tried pink, then changed his mind!", words:"a pink wall"}, {id:"sky", name:"Sky blue.", words:"a blue wall"},
+              {id:"butter", name:"Butter yellow.", words:"a yellow wall"}, {id:"sage", name:"Soft green.", words:"a green wall"}, {id:"paper", name:"Flowery wallpaper!", words:"flowery wallpaper"}]}
+          ]
+        },
+        title:"Your Madame X", body:"You made all those choices, just like a painter does. Does she feel like the same person? We saved your picture. You'll see it again in a minute."},
+      {find:"Three by Sargent", cx:0.5, cy:0.5, title:"Three by Sargent", body:"",
+        // All three hang in the same room. The Met has no free photos of the other two, but both paintings are long out of copyright:
+        // The Wyndham Sisters is the public-domain copy at standardebooks.org; Mr. and Mrs. I. N. Phelps Stokes was put together from
+        // the whole picture and three close-ups at victorianweb.org.
+        trio:{
+          works:{
+            a:{name:"Madame X", year:1884, src:"images/madame-x.jpg", tiles:"images/madame-x-large.jpg", alt:"Madame X in her black dress, with her face turned away"},
+            b:{name:"Mrs. Stokes", year:1897, src:"images/stokes.jpg", tiles:"images/stokes-large.jpg", alt:"Mr. and Mrs. I. N. Phelps Stokes by John Singer Sargent: a smiling woman in a dark jacket and a long white skirt, a straw hat in one hand and the other hand on her hip, with her husband in the shadows behind her"},
+            c:{name:"The sisters", year:1899, src:"images/wyndham.jpg", tiles:"images/wyndham-large.jpg", alt:"The Wyndham Sisters by John Singer Sargent: three women in white dresses sit together on a big sofa in a dark room, with white flowers beside them"},
+            yours:{name:"Yours", src:"images/madame-x/softened.webp", alt:"Your Madame X", words:"a pink dress, peonies and a yellow chair"}
+          },
+          steps:[
+            {q:"Which one is looking right at you?", answer:"bc", view:{ a:{x:0.34, y:0.09, w:0.32, h:0.16}, b:{x:0.32, y:0.07, w:0.46, h:0.17}, c:{x:0.24, y:0.31, w:0.6, h:0.32} },
+              say:{ b:"Mrs. Stokes is, with a smile. One of the sisters is looking at you, too. Can you find her?", c:"One of the sisters is. Can you find her? Mrs. Stokes is looking at you, too." }},
+            {q:"Which one is dressed for a walk?", answer:"b",
+              say:{ b:"A jacket, a long plain skirt, and a straw hat in her hand. Sargent planned to paint her in a fancy dress. Then she walked in like this, and he liked it better!" }},
+            {q:"Which one would the snooty people laugh at?",
+              say:{ a:"They sure did! What would you say back?", b:"Maybe! Her hand is on her hip and her husband is way back in the shadows. What would they say? What would you say back?", c:"Maybe! People loved this one when it was new. But what could a snooty person say? What would you say back?" }},
+            {q:"Which one doesn't care what you think?",
+              say:{ a:"She won't even look at you! What else tells you?", b:"What tells you? That smile? That hand on her hip?", c:"One sister is looking far away. What do you think she's thinking about?" }},
+            {q:"Now look at yours next to Sargent's.", show:["yours", "a", "c"], names:{a:"Sargent's"}, label:"Yours and Sargent's",
+              note:"You gave her {words}. Sargent could paint all of that, too. Look at the sisters: white dresses, a sofa, flowers!"},
+            {q:"Sargent made a bold choice.", loud:true, show:["yours", "a", "c"], names:{a:"Sargent's"}, label:"Yours and Sargent's",
+              note:"For Madame X he left all that out. A plain wall, a black dress, a turned head. It was his idea to paint her, and she said yes. Why do you think he chose that? Why did she?"},
+            {q:"Did he change after everyone laughed?", years:true, ask:true, label:"Last question",
+              note:"He painted Mrs. Stokes 13 years later, and the sisters 2 years after that. What got softer? What's still bold?"},
+            {q:"Did he change after everyone laughed?", years:true, ask:true, same:true, label:"Last question",
+              note:"Maybe he got softer: white dresses, flowers, a smile. Or maybe he kept right on painting bold women, when not many people cheered for them. Look who's out in front, with her hand on her hip! What do you think?"}
+          ]
+        }}
+    ],
+    done:[
+      "In 1884 people laughed at Madame X. Today she's one of the most famous paintings in the whole museum.",
+      "Her pale skin, her pink ear, her turned head, her sparkly straps: what they teased her about is what people remember.",
+      "At the Met, find her and stand the way she stands. Mrs. Stokes and the sisters are in the very same room! And if you hear somebody say something snooty, you know what to do. Same thing, new words."
+    ]
   },
   {
     // the Met has no free photo of this one: the picture is the public-domain copy at arthistoryproject.com
