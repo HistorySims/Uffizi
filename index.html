@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30a";
+  window.APP_VERSION = "2026-12-30b";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30a"></script>
-<script src="sculpture3d.js?v=2026-12-30a"></script>
+<script src="works.js?v=2026-12-30b"></script>
+<script src="sculpture3d.js?v=2026-12-30b"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -213,7 +213,7 @@
   .has-motion .sm-word{animation:smPop 1s ease-out;}
   @keyframes smFade{0%,70%{opacity:1;}100%{opacity:0;}}
   @keyframes smPop{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--tilt,0deg)) scale(.3);}12%{opacity:1;transform:translate(-50%,-55%) rotate(var(--tilt,0deg)) scale(1.18);}24%{transform:translate(-50%,-55%) rotate(var(--tilt,0deg)) scale(1);}65%{opacity:1;}100%{opacity:0;transform:translate(-50%,-110%) rotate(var(--tilt,0deg)) scale(1);}}
-  #smoothPanel .paint-actions{min-height:44px;}
+  #smoothPanel .paint-actions{min-height:44px;} #smoothYes,#smoothNo{min-width:120px;}
   .sm-slide{display:grid;grid-template-columns:1fr auto 1fr;width:100%;max-width:420px;margin:0 auto;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600;color:var(--gold);line-height:1.2;}
   .sm-slide span:last-child{text-align:right;} .sm-slide b{position:relative;color:var(--gold-bright);}
   .sm-slide input{grid-column:1 / 4;display:block;width:100%;height:36px;margin:0;-webkit-appearance:none;appearance:none;background:linear-gradient(var(--gold),var(--gold)) center/100% 5px no-repeat;border-radius:3px;cursor:pointer;}
@@ -652,10 +652,12 @@
       </div>
       <div class="paint-panel hidden" id="smoothPanel">
         <div class="light-status" id="smoothStatus" aria-live="polite"></div>
-        <div class="sm-slide hidden" id="smoothSlide"><input type="range" id="smoothRange" min="0" max="100" value="50" aria-label="How smooth or how wild"><span>Smoother</span><b id="smoothMark"></b><span>Wilder</span></div>
+        <div class="sm-slide hidden" id="smoothSlide"><input type="range" id="smoothRange" min="0" max="100" value="50" aria-label="How smooth or how wild"><span id="smoothLeft"></span><b id="smoothMark"></b><span id="smoothRight"></span></div>
         <div class="paint-row paint-actions">
           <button class="btn btn-ghost" id="smoothTurn">Turn him</button>
           <button class="btn btn-ghost" id="smoothAll"></button>
+          <button class="btn btn-ghost" id="smoothYes"></button>
+          <button class="btn btn-ghost" id="smoothNo"></button>
           <button class="btn btn-primary" id="smoothGo"></button>
         </div>
       </div>
@@ -1208,16 +1210,16 @@
     if(look3d.view){ look3d.view.onfeel = null; look3d.view.stop(); } place3d($("looking").querySelector(".stage"));
   }
 
-  /* ---------- smooth or splash (s.smooth): rub the rough bronze smooth, splash it back, then choose where to stop ----------
-     s.smooth = { say:[is it a mistake?, rub it, now it's a toy, splash it, where would you stop?], tip:[a small line for each: with a finger, with a mouse],
-                  go:[the button for each], all:[finish rubbing, finish splashing], words:[...], mark (under the slider),
+  /* ---------- smooth or splash (s.smooth): rub the rough bronze and a computer's smooth sculpture comes out; splash the rough one back; choose where to stop ----------
+     s.smooth = { say:[is it a mistake?, rub it, a computer made this: is it better?, splash it, where would you stop?], tip:[a small line for each: with a finger, with a mouse],
+                  better:[[yes, what to say then], [no, what to say then]], go:[the button for each], all:[finish rubbing, finish splashing], words:[...], mark, ends:[left, right] (under the slider),
                   lead:[what to say to smoother, the same, wilder], flat (instead of the last question, without 3D), pics:[smooth, real, wild] (without 3D) } */
-  var sm = { step:0, since:0, taps:0, over:0, value:50, watch:0, raf:0 };
+  var sm = { step:0, since:0, taps:0, over:0, value:50, pick:0, watch:0, raf:0 };
   function enterSmooth(){
     act.mode = "smooth"; state.findPhase = "smooth"; $("find").classList.add("spotting");
     if(!look3d.view || look3d.view.lost){ prepare3d(currentPainting); }
     var view = look3d.view; if(!view){ smoothFlat(); return; }
-    place3d($("frameFind")); resumeSmooth(true); $("smoothGo").disabled = true; $("smoothStatus").textContent = "Warming up the wax...";
+    place3d($("frameFind")); resumeSmooth(true); $("smoothGo").disabled = true; $("smoothStatus").textContent = "Warming up the computer...";
     view.soften().then(function(){ if(look3d.view === view && state.findPhase === "smooth"){ smoothStep(0); } }, function(){ if(look3d.view === view && act.mode === "smooth"){ smoothFlat(); } });
   }
   function resumeSmooth(fresh){
@@ -1225,12 +1227,13 @@
     if(!look3d.view || $("spotLayer").classList.contains("fade")){ smoothFlat(); return; }
     look3d.view.free(false); look3d.view.onfeel = smoothFeel; clearInterval(sm.watch); sm.watch = setInterval(smoothWatch, 150); smoothStep(fresh ? 0 : 1);
   }
-  function smoothStep(n){ // 0: is it a mistake?  1: rub it smooth  2: now it's a toy  3: splash it back  4: where would you stop?
-    var cfg = STOPS[state.findIndex].smooth, busy = n === 1 || n === 3, tip = cfg.tip[n]; sm.step = n; sm.since = performance.now(); sm.taps = 0; sm.over = 0;
-    $("findQ").textContent = cfg.say[n]; $("smoothStatus").textContent = tip[window.matchMedia("(pointer:coarse)").matches ? 0 : 1]; $("smoothStatus").classList.toggle("hidden", n === 4);
+  function smoothStep(n){ // 0: is it a mistake?  1: rub it smooth  2: a computer made this, is it better?  3: splash it back  4: where would you stop?
+    var cfg = STOPS[state.findIndex].smooth, busy = n === 1 || n === 3, asks = n === 2, tip = cfg.tip[n]; sm.step = n; sm.since = performance.now(); sm.taps = 0; sm.over = 0;
+    $("findQ").textContent = (n === 3 ? cfg.better[sm.pick][1] + " " : "") + cfg.say[n]; $("smoothStatus").textContent = tip[window.matchMedia("(pointer:coarse)").matches ? 0 : 1]; $("smoothStatus").classList.toggle("hidden", n === 4);
     $("smoothTurn").classList.toggle("hidden", !busy); $("smoothAll").classList.add("hidden"); $("smoothAll").textContent = cfg.all[n === 3 ? 1 : 0];
-    $("smoothGo").classList.toggle("hidden", busy); $("smoothGo").textContent = cfg.go[n]; $("smoothGo").disabled = n === 4;
-    $("smoothSlide").classList.toggle("hidden", n !== 4); $("smoothRange").value = 50; $("smoothMark").textContent = cfg.mark;
+    $("smoothGo").classList.toggle("hidden", busy || asks); $("smoothGo").textContent = cfg.go[n]; $("smoothGo").disabled = n === 4;
+    ["smoothYes", "smoothNo"].forEach(function(id, i){ $(id).classList.toggle("hidden", !asks); $(id).textContent = cfg.better[i][0]; });
+    $("smoothSlide").classList.toggle("hidden", n !== 4); $("smoothRange").value = 50; $("smoothLeft").textContent = cfg.ends[0]; $("smoothMark").textContent = cfg.mark; $("smoothRight").textContent = cfg.ends[1];
     if(look3d.view){ look3d.view.feel(n === 1 ? "rub" : n === 3 ? "splash" : ""); }
     updateGuides();
   }
@@ -1276,6 +1279,7 @@
   $("smoothTurn").addEventListener("click", function(){ if(look3d.view){ look3d.view.turnBy(90); } });
   $("smoothAll").addEventListener("click", smoothAll);
   $("smoothGo").addEventListener("click", function(){ if(state.findPhase !== "smooth") return; if(sm.step === 4){ finishSmooth(); } else { smoothStep(sm.step + 1); } });
+  ["smoothYes", "smoothNo"].forEach(function(id, i){ $(id).addEventListener("click", function(){ if(state.findPhase === "smooth" && sm.step === 2){ sm.pick = i; smoothStep(3); } }); });
   $("smoothRange").addEventListener("input", function(){ var k = +this.value; smoothAt(Math.abs(k - 50) < 3 ? 50 : k); $("smoothGo").disabled = false; });
   $("spotDone").addEventListener("click", spotNext);
   $("spotRedo").addEventListener("click", function(){ if(sp.step === 1){ sp.shots = []; spotStep(0); } else { resumeSpot(); } });

@@ -6,8 +6,9 @@
      photo.jpg     the museum's photo, trimmed;  cords.jpg: the same for the thin reins and rope
      far-side.jpg  pieces of the photos that color the side the museum's photo can't see
      light.png     how bright the bronze is facing each way;  marks.jpg: its small tool marks
-     soft.bin      the same sculpture rubbed smooth, for the game that softens it (only fetched when that starts):
-                   where each point goes, which way it then faces, and a few pieces only the smooth one has (tail, ears, eyes)
+     soft.bin      a second sculpture for the game that rubs the bronze smooth (only fetched when that starts): the same
+                   horse and rider in the same pose, but sculpted by a computer, as smooth as it could make them. It says
+                   where each point of the real one lands on the smooth one, and which real point each smooth one follows
    Sculpture3D.make(host, cfg) gives back an object, or null where 3D can't be shown (the app then uses the flat photo). */
 (function(){
 "use strict";
@@ -19,29 +20,33 @@ function ease(t, a, b){ var k = clamp((t - a) / (b - a), 0, 1); return k * k * (
 function mix(a, b, k){ return a + (b - a) * k; }
 
 var SHAPE_V = `layout(location=0) in vec3 p; layout(location=1) in vec4 n; layout(location=2) in vec4 a; layout(location=3) in vec4 c; layout(location=4) in vec4 f;
-layout(location=5) in vec3 p2; layout(location=6) in vec3 n2; layout(location=7) in float open; layout(location=8) in vec2 s;
-uniform mat4 V; uniform vec3 mn, mn2; uniform float sc, sc2; out vec4 X; out vec3 N; out vec4 A; out vec4 C; out vec4 E; out float J; out vec4 N2; out vec2 G;
-void main(){ E = f; J = n.w; X = vec4(p * sc + mn, 1.); N = n.xyz; A = a; C = c; N2 = vec4(n2, open); G = s * 2.; vec3 Z = p2 * sc2 + mn2, at = mix(X.xyz, Z, max(G.x, 0.));
-  if (G.x < 0.) { vec3 d = X.xyz - Z; d *= min(1., 46. / max(length(d), .01)); float wave = sin(X.x * .061 + 1.7) * sin(X.y * .053) * sin(X.z * .07 + .6); at -= G.x * (1. - step(.5, a.w)) * smoothstep(-566., -500., X.y) * (d + n.xyz * (6. + 40. * max(wave, -.1))); }
+layout(location=5) in vec3 p2; layout(location=6) in vec3 n2; layout(location=7) in float open; layout(location=8) in vec2 s; layout(location=9) in vec4 w;
+uniform mat4 V; uniform vec3 mn, mn2; uniform float sc, sc2, extra; out vec4 X; out vec3 N; out vec4 A; out vec4 C; out vec4 E; out float J; out vec4 N2; out vec2 G; out float cord;
+void main(){ E = f; J = n.w; X = vec4(p * sc + mn, 1.); N = n.xyz; A = a; C = c; N2 = vec4(n2, open); G = s * 2.; cord = w.w;
+  vec3 at = mix(X.xyz, p2 * sc2 + mn2, extra > .5 ? smoothstep(.5, .68, G.x) : clamp(G.x * 1.75, 0., 1.));
+  if (G.x < 0.) { float wave = sin(X.x * .061 + 1.7) * sin(X.y * .053) * sin(X.z * .07 + .6); at -= G.x * (1. - step(.5, w.w)) * smoothstep(-566., -500., X.y) * (w.xyz * 46. + n.xyz * (6. + 40. * max(wave, -.1))); }
   gl_Position = V * vec4(at, 1.); }`;
+// Two sculptures share the stage. As a spot of the real one gets smoother (G.x) it slides onto the smooth one, and just past
+// halfway it hands over to it (extra: the smooth one is being drawn). Below 0 the bumps swing out farther than they really do (w).
 // Smooth bronze in a quiet room: a dark floor, pale walls and one big soft window. v: which way the spot faces, seen from here.
 var POLISH = `const vec3 KEY = vec3(-.52, .58, .63);
 vec3 room(vec3 v, float blur){ vec3 r = vec3(2. * v.z * v.xy, 2. * v.z * v.z - 1.), W = normalize(cross(vec3(0., 1., 0.), KEY)), T = cross(KEY, W); float a = abs(dot(r, W)), b = abs(dot(r, T));
   vec3 e = mix(vec3(.1, .1, .1), vec3(.46, .47, .5), smoothstep(-.75, .9, r.y)); e += step(0., dot(r, KEY)) * (1. - smoothstep(.3 - blur, .3 + blur, a)) * (1. - smoothstep(.4 - blur, .4 + blur, b)) * vec3(1.25, 1.22, 1.15);
   return e + (1. - smoothstep(0., .34, abs(r.x - .92))) * vec3(.26, .29, .34); }
-vec3 polish(vec3 v, float open){ float rim = pow(1. - max(v.z, 0.), 3.), d = max(dot(v, KEY), 0.), up = .5 + .5 * v.y;
-  vec3 c = vec3(.235, .196, .152) * (.2 + .34 * up + .8 * d * d) + room(v, .24) * mix(vec3(.4, .33, .255), vec3(.7), rim * .5) * .42 + vec3(.5, .47, .41) * pow(max(dot(v, normalize(KEY + vec3(0., 0., 1.))), 0.), 90.) * .55;
+vec3 polish(vec3 v, float open){ v.z = abs(v.z); float rim = pow(1. - v.z, 3.), w = .5 + .5 * dot(v, KEY), up = .5 + .5 * v.y;
+  vec3 c = vec3(.5, .378, .26) * (.05 + .20 * up + .95 * w * w * w) + room(v, .3) * mix(vec3(.46, .37, .275), vec3(.8), rim * .6) * .5 + vec3(.6, .55, .47) * pow(max(dot(v, normalize(KEY + vec3(0., 0., 1.))), 0.), 60.) * .6;
   return c * mix(.34, 1., open); }
 `;
 // Where the photo can see, use the photo, gently relit as you turn. The far side uses the other cast's photos.
 // Everywhere else: bronze with small tool marks, lit the way the photo is lit.
 // While the model is being built it rises from the base: plain clay up to edge.x, colored up to edge.y.
-var SHAPE_F = POLISH + `precision highp sampler3D; in vec4 X; in vec3 N; in vec4 A; in vec4 C; in vec4 E; in float J; in vec4 N2; in vec2 G; uniform float extra;
+var SHAPE_F = POLISH + `precision highp sampler3D; in vec4 X; in vec3 N; in vec4 A; in vec4 C; in vec4 E; in float J; in vec4 N2; in vec2 G; in float cord; uniform float extra;
 uniform sampler2D S, K, T, D, O; uniform sampler3D Q; uniform vec4 R[3]; uniform mat3 now, then; uniform float same; uniform vec3 mean; uniform vec2 edge, span; out vec4 o; float per, kl;
 vec3 look(vec3 n){ return textureLod(K, vec2(n.x, -n.y) * .485 + .5, kl).rgb; }
 vec3 q3(float s, float k, float l){ vec3 d = vec3(.53, .84, .1), p = X.xyz; p -= d * dot(d, p) * (1. - 1. / l); return textureLod(Q, p / (32. * s) + k, max(0., log2(per / s) - .3)).rgb - .5; }
 float marks(vec3 p, vec3 w, float s){ float l = max(0., log2(per / s * float(textureSize(D, 0).x)) - .3); return dot(w, vec3(textureLod(D, p.zy / s, l).r, textureLod(D, p.xz / s, l).r, textureLod(D, p.xy / s, l).r)) - .5; }
-void main(){
+void main(){ if (extra > .5 ? G.x < .5 : G.x > .6 && cord < .5) discard;
+  if (extra > .5) { o = vec4(polish(now * normalize(N2.xyz), N2.w), 1.); return; }
   vec3 n = normalize(N), nx = dFdx(n), ny = dFdy(n), px = dFdx(X.xyz), py = dFdy(X.xyz); per = sqrt(max(dot(px, px), dot(py, py))); kl = clamp(log2(sqrt(max(dot(nx, nx), dot(ny, ny))) * .485 * float(textureSize(K, 0).x) + 1e-4), 0., 4.);
   vec2 q = vec2(dot(R[0], X), dot(R[1], X)) / dot(R[2], X); vec3 pic = A.w > .5 ? texture(T, q).rgb : texture(S, q).rgb, chi = texture(O, E.xy).rgb, chb = texture(O, E.zw).rgb, c = vec3(0.), v0 = now * n, l0 = look(v0);
   float high = (X.y - span.x) / (span.y - span.x); if (high > edge.x) discard;
@@ -56,8 +61,8 @@ void main(){
     if (wg > .002) { float big = q3(75., .19, 1.).r, h = pow(max(dot(v, normalize(vec3(-.5, .62, .6))), 0.), 20.); vec3 L = mean * .84 * pow(look(v) / mean, vec3(1.5));
       vec3 guess = (L * (1. + .22 * big) * mix(vec3(1.09, .99, .9), vec3(.97, 1.01, 1.), smoothstep(-.2, .2, big)) * ao + (vec3(.17, .167, .155) * g + vec3(.09, .093, .09) * h) * ao * ao) * C.rgb * 2.;
       c += wg * guess * exp2(clamp(m1 * 1.7 + m2 * 2.1, -1.5, 1.25)); } }
-  // rubbed smooth (G.x) or just splashed (G.y, still wet and shiny); the extra pieces are always smooth
-  float even = smoothstep(.1, .85, G.x); if (extra > .5) c = polish(now * normalize(N2.xyz), N2.w) * mix(1., .22, C.r); else if (even > .002) c = mix(c, polish(now * normalize(N2.xyz), N2.w), even);
+  // rubbed smooth (G.x) or just splashed (G.y, still wet and shiny)
+  float even = smoothstep(.05, .5, G.x); if (even > .002) c = mix(c, polish(now * normalize(N2.xyz), N2.w), even);
   float wet = max(G.y, max(0., -G.x) * .5); if (wet > .002) c += wet * room(v0, .1) * vec3(.42, .33, .25);
   float clay = smoothstep(edge.y - .02, edge.y + .02, high);
   if (clay > 0.) { float d = .3 + .5 * max(0., dot(v0, normalize(vec3(-.4, .6, .7)))) + .12 * v0.z; c = mix(c, vec3(.82, .76, .66) * d * (.45 + .55 * min(A.y * 1.2, 1.)), clay); }
@@ -71,7 +76,7 @@ void main(){ vec4 X = vec4(p * sc + mn, 1.); vec2 q = vec2(dot(R[0], X), dot(R[1
 var DOTS_F = `in vec3 c; out vec4 o; void main(){ vec2 d = gl_PointCoord - .5; if (dot(d, d) > .25) discard; o = vec4(c, 1.); }`;
 // Drops of bronze that fly off a splash: each one a little ball.
 var DROP_V = `layout(location=0) in vec4 p; uniform mat4 V; uniform float big; void main(){ gl_Position = V * vec4(p.xyz, 1.); gl_PointSize = p.w * big; }`;
-var DROP_F = POLISH + `out vec4 o; void main(){ vec2 d = gl_PointCoord * 2. - 1.; float r = dot(d, d); if (r > 1.) discard; o = vec4(polish(vec3(d.x, -d.y, sqrt(1. - r)), 1.) * 1.5, 1.); }`;
+var DROP_F = POLISH + `out vec4 o; void main(){ vec2 d = gl_PointCoord * 2. - 1.; float r = dot(d, d); if (r > 1.) discard; o = vec4(polish(vec3(d.x, -d.y, sqrt(1. - r)), 1.) * vec3(.62, .66, .7), 1.); }`;
 var SHADE_V = `uniform mat4 V; uniform float y; uniform vec4 B; uniform vec2 t; out vec2 g;
 void main(){ vec2 h = (vec2(gl_VertexID & 1, gl_VertexID >> 1) - .5) * 2. * (B.zw + 330.); vec2 w = B.xy + vec2(t.x * h.x + t.y * h.y, -t.y * h.x + t.x * h.y); g = h; gl_Position = V * vec4(w.x, y, w.y, 1.); }`;
 var SHADE_F = `in vec2 g; uniform sampler2D O; uniform vec4 B; uniform float k; out vec4 o; void main(){ float a = texture(O, (g / (B.zw + 330.)) * .5 + .5).r * .66 * k; o = vec4(vec3(.06, .06, .075) * a, a); }`;
@@ -211,7 +216,7 @@ function make(host, cfg){
       gl.uniform2f(u.edge, now.edge >= 1 ? 9 : now.edge, now.color >= 1 ? 9 : now.color); gl.uniform2fv(u.span, span);
       gl.uniform1f(u.extra, 0); if(wax) sendWax(u);
       gl.drawElements(gl.TRIANGLES, M.t * 3, gl.UNSIGNED_SHORT, 0);
-      if(wax && wax.any){ // the smooth one's own tail, ears and eyes
+      if(wax && wax.any){ // the smooth one, where the real one has handed over to it
         gl.uniform1f(u.extra, 1); gl.uniform3fv(u.mn, M.soft.min); gl.uniform1f(u.sc, M.soft.scale); gl.bindVertexArray(wax.more);
         gl.drawElements(gl.TRIANGLES, M.soft.t * 3, gl.UNSIGNED_SHORT, 0); gl.bindVertexArray(null);
       }
@@ -261,35 +266,39 @@ function make(host, cfg){
   }
 
   /* ---------- soft wax: rub the bronze smooth, or splash it back ----------
-     Every point knows two places: the real one and the smooth one. s says how smooth it is: 1 smooth, 0 real,
-     and below 0 for a moment while a splash swings past the real shape and settles. */
+     Every point knows two places: its real one, and where it lands on the smooth sculpture. s says how smooth it is:
+     1 smooth, 0 real, and below 0 for a moment while a splash swings past the real shape and settles. */
   var RUB = 135, SPLASH = 270;   // how far a finger reaches, on the sculpture's own scale (it is 1330 tall)
   function getWax(){
     return waxing || (waxing = loaded.then(function(){ return get("soft.bin", "arrayBuffer"); }).then(function(b){
       if(dead) throw new Error("closed");
-      var n = M.n, m = M.soft.m, e = n * 10, p2 = new Uint16Array(b, 0, n * 3), dir = new Uint8Array(b, n * 6, n * 4), z = new ArrayBuffer(n * 12), zp = new Uint16Array(z), zb = new Uint8Array(z), old = new Uint16Array(raw, 0, n * 14);
+      var S = M.soft, n = M.n, m = S.own, e = n * 2, near = new Uint16Array(b, 0, n), place = new Uint16Array(b, e, S.points * 3), link = new Uint16Array(b, e += S.points * 6, m), seat = new Uint16Array(b, e += m * 2, S.cords - m), tris = e += (S.cords - m) * 2, dir = new Uint8Array(b, e += S.t * 6, S.points * 4), swing = new Int8Array(b, e + S.points * 4, n * 3);
+      var z = new ArrayBuffer(n * 16), zp = new Uint16Array(z), zb = new Uint8Array(z), old = new Uint16Array(raw, 0, n * 14), fold = new Uint16Array(m * 3), i, k, a;
       var w = { n:n, m:m, from:new Float32Array(n * 3), by:new Float32Array(n * 3), s:new Float32Array(n), v:new Float32Array(n), wet:new Float32Array(n), kick:new Float32Array(n), when:new Float32Array(n), doing:new Uint8Array(n),
-        out:new Int16Array(n * 2), outMore:new Int16Array(m * 2), link:new Uint16Array(b, e + m * 16, m), clock:0, live:false, any:false, fresh:true, drops:[], spray:[], wild:0, last:null, face:new Int8Array(b, n * 6, n * 4) };
-      for(var i = 0; i < n; i++) for(var k = 0; k < 4; k++){
-        zb[i * 12 + 8 + k] = dir[i * 4 + k]; if(k > 2) continue;
-        zp[i * 6 + k] = p2[i * 3 + k]; w.from[i * 3 + k] = old[i * 14 + k] * M.scale + M.min[k]; w.by[i * 3 + k] = p2[i * 3 + k] * M.soft.scale + M.soft.min[k] - w.from[i * 3 + k];
+        out:new Int16Array(n * 2), outMore:new Int16Array(m * 2), link:link, under:new Uint16Array(n), clock:0, live:false, any:false, fresh:true, drops:[], spray:[], wild:0, last:null, face:new Int8Array(n * 4) };
+      for(i = 0; i < n; i++) for(k = 0, a = near[i]; k < 4; k++){
+        zb[i * 16 + 8 + k] = dir[a * 4 + k]; w.face[i * 4 + k] = dir[a * 4 + k]; zb[i * 16 + 12 + k] = k < 3 ? swing[i * 3 + k] : a >= S.cords ? 127 : 0; if(k > 2) continue;
+        zp[i * 8 + k] = place[a * 3 + k]; w.under[i] = link[a < m ? a : a < S.cords ? seat[a - m] : 0]; w.from[i * 3 + k] = old[i * 14 + k] * M.scale + M.min[k]; w.by[i * 3 + k] = place[a * 3 + k] * S.scale + S.min[k] - w.from[i * 3 + k];
+      }
+      for(i = 0; i < m; i++){ // what no real point reaches (the tips of the ears, say) grows out of the nearest spot that one does
+        a = near[link[i]] * 3; k = i * 3; var gap = clamp((Math.hypot(place[a] - place[k], place[a + 1] - place[k + 1], place[a + 2] - place[k + 2]) * S.scale - 8) / 12, 0, 1);
+        for(var c = 0; c < 3; c++) fold[k + c] = place[k + c] + (place[a + c] - place[k + c]) * gap;
       }
       for(var seed = 11, j, r = function(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; w.spray.length < 150;){
-        j = Math.floor(r() * n); k = j * 3; var far = Math.hypot(w.by[k], w.by[k + 1], w.by[k + 2]); if(w.from[k + 1] < M.base.y + 150 || far < 8 + 30 * r()) continue;
+        j = Math.floor(r() * n); k = j * 3; var far = Math.hypot(swing[k], swing[k + 1], swing[k + 2]) * .362; if(w.from[k + 1] < M.base.y + 150 || far < 8 + 30 * r()) continue;
         var q = [w.from[k] - M.center[0], (w.from[k + 1] - M.center[1]) * .8 + 90, w.from[k + 2] - M.center[2]], l = Math.hypot(q[0], q[1], q[2]) || 1, go = 70 + 200 * r(), big = 6 + 11 * r();
         q = q.map(function(v, a){ return go * (v / l * .75 + w.face[j * 4 + a] / 127 * .5 + (r() - .5) * .5); });
         for(var t = 0; t < 5; t++) w.spray.push({ at:[w.from[k], w.from[k + 1], w.from[k + 2]], go:q.map(function(v){ return v * (1 - t * .19) + (r() - .5) * 9; }), fall:70 * Math.pow(1 - t * .19, 2), r:big * [1, .5, .62, .36, .28][t] });   // a big drop, and smaller ones trailing back to where it came from
       }
       var buf = function(d, how){ var o = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, o); gl.bufferData(gl.ARRAY_BUFFER, d, how || gl.STATIC_DRAW); return o; };
       var at = function(a, size, type, norm, stride, off){ gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, size, type, norm, stride, off); };
-      buf(zb); at(5, 3, gl.UNSIGNED_SHORT, false, 12, 0); at(6, 3, gl.BYTE, true, 12, 8); at(7, 1, gl.UNSIGNED_BYTE, true, 12, 11);
+      buf(zb); at(5, 3, gl.UNSIGNED_SHORT, false, 16, 0); at(6, 3, gl.BYTE, true, 16, 8); at(7, 1, gl.UNSIGNED_BYTE, true, 16, 11); at(9, 4, gl.BYTE, true, 16, 12);
       w.sent = buf(w.out, gl.DYNAMIC_DRAW); at(8, 2, gl.SHORT, true, 4, 0);
       w.more = gl.createVertexArray(); gl.bindVertexArray(w.more);
-      buf(new Uint8Array(b, e, m * 6)); at(5, 3, gl.UNSIGNED_SHORT, false, 6, 0); buf(new Uint8Array(b, e + m * 6, m * 6)); at(0, 3, gl.UNSIGNED_SHORT, false, 6, 0);
-      buf(new Uint8Array(b, e + m * 12, m * 4)); at(6, 3, gl.BYTE, true, 4, 0); at(1, 4, gl.BYTE, true, 4, 0); at(7, 1, gl.UNSIGNED_BYTE, true, 4, 3);
-      buf(new Uint8Array(b, e + m * 18, m).map(function(k){ return k * 255; })); at(3, 1, gl.UNSIGNED_BYTE, true, 1, 0);
+      buf(place.subarray(0, m * 3)); at(5, 3, gl.UNSIGNED_SHORT, false, 6, 0); buf(fold); at(0, 3, gl.UNSIGNED_SHORT, false, 6, 0);
+      buf(dir.subarray(0, m * 4)); at(6, 3, gl.BYTE, true, 4, 0); at(7, 1, gl.UNSIGNED_BYTE, true, 4, 3);
       w.sentMore = buf(w.outMore, gl.DYNAMIC_DRAW); at(8, 2, gl.SHORT, true, 4, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(b, e + m * 19 + m % 2, M.soft.t * 6), gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint8Array(b, tris, S.t * 6), gl.STATIC_DRAW);
       w.dropBox = gl.createVertexArray(); gl.bindVertexArray(w.dropBox); w.sentDrops = buf(new Float32Array(4 * 300), gl.DYNAMIC_DRAW); at(0, 4, gl.FLOAT, false, 16, 0); gl.bindVertexArray(null);
       drops = program(DROP_V, DROP_F, "V big"); wax = w; raw = null; dirty = true;
     }).catch(function(e){ waxing = null; throw e; }));
@@ -297,8 +306,8 @@ function make(host, cfg){
   function sendWax(u){
     gl.uniform3fv(u.mn2, M.soft.min); gl.uniform1f(u.sc2, M.soft.scale); if(!wax.fresh) return; wax.fresh = false;
     var w = wax, o = w.out, q = w.outMore, i, k; w.any = false;
-    for(i = 0; i < w.n; i++){ o[i * 2] = clamp(w.s[i], -1.9, 1.9) * 16383; o[i * 2 + 1] = w.wet[i] * 16383; }
-    for(i = 0; i < w.m; i++){ k = clamp(w.s[w.link[i]], 0, 1); if(k > .01) w.any = true; q[i * 2] = k * 16383; }
+    for(i = 0; i < w.n; i++){ k = w.s[i]; if(k > .58 && w.s[w.under[i]] < .52) k = .58; o[i * 2] = clamp(k, -1.9, 1.9) * 16383; o[i * 2 + 1] = w.wet[i] * 16383; }   // (the real one stays, already smooth, until the smooth one has arrived there)
+    for(i = 0; i < w.m; i++){ k = clamp(w.s[w.link[i]], 0, 1); if(k >= .5) w.any = true; q[i * 2] = k * 16383; }
     gl.bindBuffer(gl.ARRAY_BUFFER, w.sent); gl.bufferSubData(gl.ARRAY_BUFFER, 0, o); gl.bindBuffer(gl.ARRAY_BUFFER, w.sentMore); gl.bufferSubData(gl.ARRAY_BUFFER, 0, q);
   }
   function drawDrops(V){
@@ -307,11 +316,12 @@ function make(host, cfg){
     gl.useProgram(drops.p); gl.uniformMatrix4fv(drops.u.V, false, V); gl.uniform1f(drops.u.big, 2 * unit * zoom * sharp);
     gl.bindVertexArray(wax.dropBox); gl.bindBuffer(gl.ARRAY_BUFFER, wax.sentDrops); gl.bufferSubData(gl.ARRAY_BUFFER, 0, a); gl.drawArrays(gl.POINTS, 0, a.length / 4); gl.bindVertexArray(null);
   }
-  function placeOf(i){ var w = wax, k = i * 3, s = Math.max(0, w.s[i]); return [w.from[k] + w.by[k] * s, w.from[k + 1] + w.by[k + 1] * s, w.from[k + 2] + w.by[k + 2] * s]; }
+  function there(s){ return s > 0 ? Math.min(1, s * 1.75) : 0; }   // how far a point has slid toward its smooth place (the same rule as in SHAPE_V)
+  function placeOf(i){ var w = wax, k = i * 3, s = there(w.s[i]); return [w.from[k] + w.by[k] * s, w.from[k + 1] + w.by[k + 1] * s, w.from[k + 2] + w.by[k + 2] * s]; }
   function under(e){ // the point of the sculpture under a finger, or -1
     var b = cv.getBoundingClientRect(), fx = e.clientX - b.left, fy = e.clientY - b.top, m = rows(), A = m[0], B = m[1], C = m[2], w = wax, f = w.from, g = w.by, s = w.s, reach = Math.pow(Math.max(9, 8 * unit * zoom), 2), far2 = 28 * 28, best = -1, deep = 1e9, near = -1;
     for(var i = 0, k = 0; i < w.n; i++, k += 3){
-      var h = s[i] > 0 ? s[i] : 0, x = f[k] + g[k] * h, y = f[k + 1] + g[k + 1] * h, z = f[k + 2] + g[k + 2] * h, d = C[0] * x + C[1] * y + C[2] * z + C[3], dx = (A[0] * x + A[1] * y + A[2] * z + A[3]) / d - fx, dy = (B[0] * x + B[1] * y + B[2] * z + B[3]) / d - fy, q = dx * dx + dy * dy;
+      var h = there(s[i]), x = f[k] + g[k] * h, y = f[k + 1] + g[k + 1] * h, z = f[k + 2] + g[k + 2] * h, d = C[0] * x + C[1] * y + C[2] * z + C[3], dx = (A[0] * x + A[1] * y + A[2] * z + A[3]) / d - fx, dy = (B[0] * x + B[1] * y + B[2] * z + B[3]) / d - fy, q = dx * dx + dy * dy;
       if(q < reach){ if(d < deep){ deep = d; best = i; } } else if(q < far2){ far2 = q; near = i; }
     }
     return best >= 0 ? best : near;
@@ -319,7 +329,7 @@ function make(host, cfg){
   function press(dt){ // a finger rubbing: the longer it stays, the smoother it gets
     var w = wax, c = placeOf(rub.i), R = RUB * RUB / Math.max(1, zoom), f = w.from, g = w.by, s = w.s;
     for(var i = 0, k = 0; i < w.n; i++, k += 3){
-      var x = f[k] + g[k] * s[i] - c[0], y = f[k + 1] + g[k + 1] * s[i] - c[1], z = f[k + 2] + g[k + 2] * s[i] - c[2], q = 1 - (x * x + y * y + z * z) / R;
+      var h = there(s[i]), x = f[k] + g[k] * h - c[0], y = f[k + 1] + g[k + 1] * h - c[1], z = f[k + 2] + g[k + 2] * h - c[2], q = 1 - (x * x + y * y + z * z) / R;
       if(q > 0){ s[i] = Math.min(1, Math.max(0, s[i]) + dt * 4.5 * q); w.v[i] = 0; w.wet[i] = 0; w.doing[i] = 0; w.when[i] = 0; }
     }
     w.last = c; w.fresh = true; dirty = true;
