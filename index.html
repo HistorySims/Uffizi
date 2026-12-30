@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30f";
+  window.APP_VERSION = "2026-12-30g";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30f"></script>
-<script src="sculpture3d.js?v=2026-12-30f"></script>
+<script src="works.js?v=2026-12-30g"></script>
+<script src="sculpture3d.js?v=2026-12-30g"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -82,7 +82,7 @@
   .painting-card .btn{width:100%;min-height:46px;font-size:.95rem;margin-top:auto;}
 
   /* ---------- START ---------- */
-  #start{align-items:center;justify-content:center;text-align:center;padding:30px 26px;overflow-y:auto;}
+  #start{align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:30px 26px;overflow-y:auto;}
   .eyebrow{font-size:.74rem;letter-spacing:.36em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
   .hero-frame{width:min(74vw,300px);aspect-ratio:1.59/1;margin:0 auto 24px;border:1px solid rgba(201,162,75,.45);
     padding:8px;border-radius:3px;background:#0c1614;box-shadow:0 20px 60px -28px rgba(0,0,0,.9);
@@ -167,6 +167,10 @@
   .has-motion .prompt p{transition:opacity .9s ease, transform .9s ease;}
   .prompt p.show{opacity:1;transform:translateY(0);}
 
+  /* a look that moves (work.ride): the words get their own strip below the picture, so they never cover it */
+  #looking.riding #frameLook{height:100%;}
+  #looking.riding .prompt:not(.vv-active){position:static;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:4px 22px max(14px,env(safe-area-inset-bottom));}
+  #looking.riding .prompt p{text-wrap:balance;text-shadow:none;}
   /* a sculpture in 3D (work.model3d): the model fills the space, and the words get their own strip below it, off the pale backdrop */
   #model3d,#note3d{display:none;}
   #frameFind #model3d{display:block;position:absolute;inset:0;z-index:4;}   /* borrowed by an activity */
@@ -223,11 +227,11 @@
   .m3-front{right:10px;top:10px;min-height:44px;padding:0 15px;border-radius:999px;background:rgba(20,22,28,.78);color:var(--foam);font-size:.8rem;font-weight:600;opacity:0;pointer-events:none;transition:opacity .3s;}
   .m3-away .m3-front{opacity:1;pointer-events:auto;}
   @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the words sit beside the model */
-    #looking.in3d.active{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr) auto;}
-    #looking.in3d .topbar{grid-column:2;grid-row:1;padding:58px 0 0;}
-    #looking.in3d .stage{grid-column:1;grid-row:1 / 4;}
-    #looking.in3d .prompt:not(.vv-active){grid-column:2;grid-row:2;min-height:0;padding:4px 16px;}
-    #looking.in3d .prompt p{font-size:1.15rem;}
+    #looking.in3d.active,#looking.riding.active{display:grid;grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:auto minmax(0,1fr) auto;}
+    #looking.in3d .topbar,#looking.riding .topbar{grid-column:2;grid-row:1;padding:58px 0 0;}
+    #looking.in3d .stage,#looking.riding .stage{grid-column:1;grid-row:1 / 4;}
+    #looking.in3d .prompt:not(.vv-active),#looking.riding .prompt:not(.vv-active){grid-column:2;grid-row:2;min-height:0 !important;padding:4px 16px;}
+    #looking.in3d .prompt p,#looking.riding .prompt p{font-size:1.15rem;}
     #looking.in3d #note3d{grid-column:2;grid-row:3;padding:0 14px 8px;font-size:.62rem;}
   }
 
@@ -472,7 +476,7 @@
   }
 
   /* ---------- DONE ---------- */
-  #done{align-items:center;justify-content:center;text-align:center;padding:36px 28px;overflow-y:auto;}
+  #done{align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:36px 28px;overflow-y:auto;}
   .star{width:48px;height:48px;margin-bottom:16px;}
   #done h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,6vw,2.2rem);margin:0 0 20px;}
   .ctx{font-family:var(--serif);font-size:1.14rem;line-height:1.55;max-width:500px;margin:0 0 15px;color:var(--foam);}
@@ -1224,15 +1228,45 @@
   function startLooking(){
     if(!state.imgReady) return;
     prepare3d(currentPainting);
-    $("looking").classList.toggle("in3d", !!look3d.view);
-    show("looking"); $("promptText").classList.remove("show"); $("promptText").textContent="";
+    $("looking").classList.toggle("in3d", !!look3d.view); $("looking").classList.toggle("riding", !look3d.view && !!currentPainting.ride);
+    show("looking"); $("promptText").classList.remove("show"); $("promptText").textContent=""; steadyPrompts();
     cancelAnimationFrame(state.raf);
     startBgAudio();
     if(look3d.view){ open3d(); return; }
     requestAnimationFrame(osdLookLoad);
     startTimer();
   }
-  function startTimer(){ state.lastPrompt=-2; state.startT=performance.now(); cancelAnimationFrame(state.raf); tickLook(); }
+  function startTimer(){ state.lastPrompt=-2; state.startT=performance.now(); ride.box=ride.to=null; ride.hand=-1e9; cancelAnimationFrame(state.raf); tickLook(); }
+
+  /* ---------- a look that moves (work.ride): a view for each prompt, and the painting glides there slowly while the words are up ----------
+     A touch stops it at once. It picks up again at a later prompt, once nobody has touched the painting for a while. */
+  var ride = { box:null, from:null, to:null, t0:0, secs:0, hand:-1e9, fit:0 };
+  function rideView(box){ // the view that shows this whole box without slipping past the painting's edges: its middle and its width, in the viewer's units
+    var it = osdLook && osdLook.world.getItemAt(0); if(!it) return null;
+    var c = osdLook.viewport.getContainerSize(), sz = it.getContentSize(), tall = sz.y / sz.x, shape = c.y / c.x, w = Math.max(box.w, box.h * tall / shape);
+    var mid = function(m, half, all){ return half * 2 >= all ? all / 2 : Math.max(half, Math.min(all - half, m)); };
+    return { x:mid(box.x + box.w / 2, w / 2, 1), y:mid((box.y + box.h / 2) * tall, w * shape / 2, tall), w:w };
+  }
+  function rideSet(v){ osdLook.viewport.zoomTo(1 / v.w, null, true); osdLook.viewport.panTo(new OpenSeadragon.Point(v.x, v.y), true); }
+  function rideTo(i, secs){
+    var box = currentPainting.ride && currentPainting.ride[i], now = performance.now(), to = box && now - ride.hand > 8000 && rideView(box); if(!to) return;
+    var b = osdLook.viewport.getBounds(true);
+    ride.box = box; ride.from = { x:b.x + b.width / 2, y:b.y + b.height / 2, w:b.width }; ride.to = to; ride.t0 = now; ride.secs = reduceMotion ? 0 : secs;
+  }
+  function rideOn(){
+    if(!ride.to) return;
+    var k = ride.secs ? Math.min(1, (performance.now() - ride.t0) / 1000 / ride.secs) : 1, e = k * k * k * (k * (6 * k - 15) + 10), a = ride.from, b = ride.to;
+    var w = a.w * Math.pow(b.w / a.w, e), m = Math.abs(b.w - a.w) > a.w * 0.05 ? (w - a.w) / (b.w - a.w) : e;   // straight toward one spot, the way a camera moves in
+    rideSet({ x:a.x + (b.x - a.x) * m, y:a.y + (b.y - a.y) * m, w:w });
+    if(k === 1){ ride.to = null; }
+  }
+  function rideHand(){ ride.hand = performance.now(); ride.box = ride.to = null; }
+  function steadyPrompts(){ // the strip for the words is always as tall as the longest ones need, so the picture never changes size
+    var p = $("promptText"), box = p.parentNode, now = p.textContent, h = 0; box.style.minHeight = "";
+    if(!$("looking").classList.contains("riding")) return;
+    PROMPTS.forEach(function(t){ p.textContent = t; h = Math.max(h, box.offsetHeight); }); p.textContent = now; box.style.minHeight = h + "px";
+  }
+  window.addEventListener("resize", function(){ if($("looking").classList.contains("active")){ steadyPrompts(); } });
 
   /* ---------- a sculpture in 3D (sculpture3d.js): the photo turns into a model, then the looking starts ----------
      Its files start loading on the start screen. Without 3D, or if they don't arrive, looking uses the flat photo as usual. */
@@ -1431,9 +1465,10 @@
       if(idx!==state.lastPrompt && vis){
         $("promptText").textContent=PROMPTS[idx]; state.lastPrompt=idx;
         $("promptText").classList.remove("show"); void $("promptText").offsetWidth; $("promptText").classList.add("show");
-        updateGuides();
+        updateGuides(); rideTo(idx, Math.min(16, seg*0.55));
       } else if(!vis && state.lastPrompt===idx){ $("promptText").classList.remove("show"); state.lastPrompt=-2; }
     }
+    rideOn();
     if(rem<=0){ $("promptText").classList.remove("show"); enterFind(); return; }
     state.raf=requestAnimationFrame(tickLook);
   }
@@ -1476,6 +1511,7 @@
       var r = v.element.getBoundingClientRect(), n = nav.getBoundingClientRect();
       off = r.left + br.x > n.left + 2 && r.top + br.y > n.top + 2; // the picture's bottom right corner reaches under the map
     }
+    if(v === osdLook && ride.box){ off = true; }   // nobody is lost: the picture is moving by itself
     v.element.classList.toggle("map-off", off);
     // (the invisible boxes OpenSeadragon keeps a control in would still catch taps meant for the painting)
     for(var el = nav && nav.parentElement; el && !el.classList.contains("openseadragon-container"); el = el.parentElement){ el.style.pointerEvents = off ? "none" : ""; }
@@ -1486,7 +1522,7 @@
     osd.addHandler("canvas-click", onOsdTap);
     osd.addHandler("update-viewport", redrawActivity);
     osd.addHandler("update-viewport", function(){ tidyMap(osd); });
-    osd.addHandler("open", function(){ try{ osd.viewport.goHome(true); }catch(_){} });
+    osd.addHandler("open", function(){ capZoom(osd); try{ osd.viewport.goHome(true); }catch(_){} });
     // The view fills the space between the question and the controls, and that space changes
     // (a hint, a caption, an activity's tools). Re-fit so the right thing stays fully in view.
     // (OpenSeadragon adjusts the zoom itself right after this event, so re-fit just after that.)
@@ -1503,12 +1539,17 @@
   }
   // a painting's tiles: one image, or (.dzi) a zoom pyramid, so a very detailed painting loads only the parts in view
   function tileSource(p){ return /\.dzi$/.test(p.tiles) ? p.tiles : { type:"image", url:p.tiles }; }
+  function capZoom(v){ v.viewport.maxZoomPixelRatio = currentPainting.maxZoom || 20; }
   function osdLoad(){ if(ensureOSD()){ osd.open(tileSource(currentPainting)); } }
   function ensureOSDLook(){
     if(osdLook || typeof OpenSeadragon === "undefined") return osdLook;
     osdLook = OpenSeadragon(osdConfig("osdLook"));
     osdLook.addHandler("update-viewport", function(){ tidyMap(osdLook); });
-    osdLook.addHandler("open", function(){ requestAnimationFrame(function(){ try{ osdLook.viewport.goHome(true); }catch(_){} }); });
+    osdLook.addHandler("open", function(){ capZoom(osdLook); requestAnimationFrame(function(){ try{ osdLook.viewport.goHome(true); }catch(_){} }); });
+    ["canvas-press", "canvas-drag", "canvas-pinch", "canvas-scroll", "canvas-release", "canvas-key"].forEach(function(n){ osdLook.addHandler(n, rideHand); });
+    osdLook.addHandler("resize", function(){ // a phone turned on its side in the middle of a ride (OpenSeadragon moves the view itself right after this event)
+      clearTimeout(ride.fit); ride.fit = setTimeout(function(){ var v = ride.box && rideView(ride.box); if(v){ if(ride.to){ ride.to = v; } else { rideSet(v); } } }, 0);
+    });
     return osdLook;
   }
   function osdLookLoad(){ if(ensureOSDLook()){ osdLook.open(tileSource(currentPainting)); } }
@@ -1541,8 +1582,8 @@
   // Outline the exact tap area (areas minus anything covering them) instead of a circle.
   function addAreaOverlay(s, cls){
     var sz = osdImgSize(); if(!sz) return null;
-    var all = s.areas.concat(s.exclude || []);
-    var pts = [].concat.apply([], s.areas.map(areaPoints));
+    var drawn = s.areas.filter(function(r){ return !r.quiet; }), all = drawn.concat(s.exclude || []);   // a quiet area counts, but isn't pointed out
+    var pts = [].concat.apply([], drawn.map(areaPoints));
     var x0 = Math.min.apply(null, pts.map(function(p){ return p[0]; })), y0 = Math.min.apply(null, pts.map(function(p){ return p[1]; }));
     var x1 = Math.max.apply(null, pts.map(function(p){ return p[0]; })), y1 = Math.max.apply(null, pts.map(function(p){ return p[1]; }));
     var bw = x1 - x0, bh = y1 - y0;
@@ -6055,17 +6096,19 @@
     };
     stk.anim = requestAnimationFrame(step);
   }
-  /* ---------- a little story (s.story): snooty cartoon people make fun of the painting, an expert shows the trick, and
-     then the family turns the teasing into compliments. Only Back and Next: it's all talking. ---------- */
+  /* ---------- a little story (s.story), told a page at a time. Only Back and Next: it's all talking. In Madame X, snooty cartoon people
+     make fun of the painting, an expert shows the trick, and the family turns the teasing into compliments. In The Gulf Stream,
+     one man's pose tells four different stories, with a line to say out loud for each. ---------- */
   var sty = { i:0, fell:false, timer:0 };
   function enterStory(s){
     var c = s.story, L = $("storyLayer"), el = function(tag, cls, to){ var x = document.createElement(tag); x.className = cls; to.appendChild(x); return x; };
     act.mode = "story"; state.findPhase = "story"; L.innerHTML = "";
     $("findCaption").classList.add("hidden"); $("actAgainBtn").classList.add("hidden");
-    var crowd = el("div", "story-crowd", L), pic = el("img", "", crowd); pic.src = c.crowd.src; pic.alt = "A cartoon of a big crowd in fancy hats squeezing in to see the paintings"; el("span", "", crowd).textContent = c.crowd.say;
+    var crowd = el("div", "story-crowd", L), people = c.people || {};
+    if(c.crowd){ var pic = el("img", "", crowd); pic.src = c.crowd.src; pic.alt = "A cartoon of a big crowd in fancy hats squeezing in to see the paintings"; el("span", "", crowd).textContent = c.crowd.say; }
     var two = el("div", "story-two", L);
     c.steps.forEach(function(st){ (st.two || []).forEach(function(w){ var f = el("figure", "", two), im = el("img", "", f); im.src = w.src; im.alt = w.alt; el("figcaption", "", f).textContent = w.name; }); });
-    Object.keys(c.people).forEach(function(k){ var im = el("img", "story-snoot", L); im.src = c.people[k][0]; im.alt = ""; im.dataset.who = k; });
+    Object.keys(people).forEach(function(k){ var im = el("img", "story-snoot", L); im.src = people[k][0]; im.alt = ""; im.dataset.who = k; });
     el("div", "story-bubble", L); el("div", "story-card", L);
     $("find").classList.add("spotting", "storying"); $("frameFind").classList.add("no-map");
     L.classList.remove("hidden"); $("storyPanel").classList.remove("hidden");
@@ -6077,21 +6120,22 @@
     clearTimeout(sty.timer); $("storyPanel").classList.add("hidden"); $("storyLayer").classList.add("hidden"); $("storyLayer").innerHTML = "";
     $("find").classList.remove("storying"); $("findQ").style.minHeight = $("storyMore").style.minHeight = "";
   }
-  function storySay(start, more){
-    var m = $("storyMore"), b; m.textContent = "";
-    if(start){ b = document.createElement("b"); b.textContent = start; m.appendChild(b); }
+  function storySay(start, more, line){
+    var m = $("storyMore"), big = function(t){ var b = document.createElement("b"); b.textContent = t; m.appendChild(b); }; m.textContent = "";
+    if(start){ big(start); }
     if(more){ m.appendChild(document.createTextNode(more)); }
+    if(line){ big("\u201c" + line + "\u201d"); }
   }
   function steadyStory(){ // the words keep the same room at every step, so the painting doesn't jump around
     var q = $("findQ"), m = $("storyMore"), hq = 0, hm = 0; q.style.minHeight = m.style.minHeight = "";
     if(window.matchMedia("(orientation:landscape) and (max-height:500px)").matches) return;   // there they sit beside it
-    STOPS[state.findIndex].story.steps.forEach(function(st){ q.textContent = st.say; storySay(st.start, st.more); hq = Math.max(hq, q.offsetHeight); hm = Math.max(hm, m.offsetHeight); });
+    STOPS[state.findIndex].story.steps.forEach(function(st){ q.textContent = st.say; storySay(st.start, st.more, st.line); hq = Math.max(hq, q.offsetHeight); hm = Math.max(hm, m.offsetHeight); });
     q.style.minHeight = hq + "px"; m.style.minHeight = hm + "px";
   }
   function storyStep(i){
     var s = STOPS[state.findIndex], st = s.story.steps[i], L = $("storyLayer"), on = function(sel, yes){ L.querySelector(sel).classList.toggle("on", !!yes); };
     clearTimeout(sty.timer); sty.i = i; sty.fell = false;
-    $("findQ").textContent = st.say; storySay(st.start, st.more);
+    $("findQ").textContent = st.say; storySay(st.start, st.more, st.line);
     $("storyBack").disabled = !i; $("storyNext").textContent = st.start ? "We said it!" : "Next";
     on(".story-crowd", st.crowd); on(".story-two", st.two); on(".story-card", st.expert);
     Array.prototype.forEach.call(L.querySelectorAll(".story-snoot"), function(im){ im.classList.remove("on", "fall"); void im.offsetWidth; im.classList.toggle("on", im.dataset.who === st.who); });
@@ -6714,8 +6758,12 @@
         add("Clues", 0, false);
         painting.stops.forEach(function(s, i){
           var kind = Object.keys(DEMO_KINDS).filter(function(k){ return s[k]; })[0];
-          if(kind){ add(DEMO_KINDS[kind] + " (stop " + (i + 1) + ")", i, true); }
+          if(kind){ add((s.story && s.story.name || DEMO_KINDS[kind]) + " (stop " + (i + 1) + ")", i, true); }
         });
+        if(painting.ride){ // the looking time, where the picture moves
+          var go = document.createElement("button"); go.type = "button"; go.className = "btn btn-primary"; go.textContent = "Go aboard";
+          go.addEventListener("click", function(){ state.demo = true; currentMuseum = m; selectPainting(painting); startLooking(); }); box.insertBefore(go, box.children[1]);
+        }
         list.appendChild(box);
       });
     });

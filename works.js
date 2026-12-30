@@ -32,6 +32,7 @@ window.MUSEUMS = [
 // stops: cx/cy = point (0-1). box{x,y,w,h} = reveal+tap rectangle (0-1). Tune via the grown-ups tool.
 //   spot:{ask, see, compare, places, card, flat} = pick your spot: turn the 3D model (model3d) to the best place to stand.
 // Optional per stop: areas/exclude = exact tap region (tap anywhere inside areas, outside exclude), hint = custom hint wording.
+//   An area with quiet:true counts when it is tapped, but the hint and the gold outline leave it out.
 // Activity stops (instead of tap-to-find), zoomed to box:
 //   paint:{look, check, brushes, brush, colors, say, mirror?, wobble?} = paint along. (palette:{tubes} instead of colors:
 //     tap a tube, tap the palette where the paint goes, smear to mix, tap the mix to pick it.) look = how strokes look
@@ -92,7 +93,7 @@ window.MUSEUMS = [
 //     picture, width, height, how far down the mouth is]}, they pop up in the corner with a speech bubble. steps = [{say (big, on top), more (below),
 //     box (the part of the painting to look at), who + quote, expert:{quote, who, what} (a museum label instead of a cartoon),
 //     crowd:true (show the crowd picture), two:[{src, name, alt} x 2] (two paintings side by side), start (words to get the family going), flip (they turn the quote into a compliment,
-//     and the person topples over)}].
+//     and the person topples over), line (something to say out loud, big and gold, after more)}]. crowd and people can be left out; name = what the test page calls it.
 //   dress:{dir, w, h, fixed, thumbs, tabs, save} = dress up the painting. Every choice is a see-through layer, dir + key-id.webp,
 //     placed at [x, y, w, h] on a w by h picture. tabs = [{key, name, tile (its first square in thumbs), none, hint, at,
 //     items:[{id, name (said when picked), words (for "You gave her ..."), at}]}]; without none, the first item is the artist's own.
@@ -104,7 +105,10 @@ window.MUSEUMS = [
 // Optional: role = its part in the visit (shown on the card), kind = "sculpture" etc. (default "painting"),
 // onView:false = not on display right now (card is darkened; still playable),
 // tiles = what the zoomable viewer opens: the image itself, or a .dzi zoom pyramid for a very detailed painting,
-// tall = a tall painting: on a phone held sideways its clues sit beside it instead of underneath,
+// maxZoom = how far past full size the zoom can go (default 20; less for a very big pyramid),
+// tall = on a phone held sideways, its clues sit beside it instead of underneath (for a tall painting, or one that needs the room),
+// ride = a look that moves: one view {x,y,w,h} for each prompt, and the picture glides there slowly while the words are up.
+//   A touch stops it. It picks up again at a later prompt, once nobody has touched it for a while,
 // thumbPos = which part of a tall picture a wide thumbnail shows (CSS object-position; coverPos for a museum's cover).
 window.WORKS = [
   {
@@ -1313,18 +1317,63 @@ window.WORKS = [
     card:"One man, one broken boat, and sharks all around.",
     subtitle:"A small boat on a very big sea.",
     alt:"The Gulf Stream by Winslow Homer: a Black sailor leans back on the deck of a small boat with a broken mast, looking off to the side, while sharks circle in dark blue waves, a twisting waterspout rises on the horizon, and a ship sails far away in the mist",
-    meet:"Winslow Homer started out drawing pictures for magazines. Later he lived beside the ocean in Maine and painted the sea in all kinds of weather. He knew this part of the ocean, too. \"I have crossed the Gulf Stream ten times,\" he wrote, \"and I should know something about it.\"",
-    intro:"You've been out on the waves for a while. Now let's look closer.",
-    src:"images/gulf-stream.jpg", tiles:"images/gulf-stream-large.jpg",
+    meet:"Winslow Homer started out drawing pictures for magazines. Later he lived by the ocean in Maine and painted the sea in all kinds of weather. He knew this sea, too. \"I have crossed the Gulf Stream ten times,\" he wrote, \"and I should know something about it.\"",
+    intro:"You've sat with him for a while. Now let's look for clues.",
+    src:"images/gulf-stream.jpg", tiles:"images/gulf-stream.dzi", maxZoom:5, tall:true,
     prompts:[
       "Just look. One small boat, and a very big sea.",
-      "Let your eyes ride up and down the waves. How does your tummy feel?",
-      "Look at the boat. What do you think happened to it?",
-      "Look at the man. Where is he looking? What might he be thinking about?",
-      "Look far away, all along the edge of the sea. What do you see? What do you think happens next?"
+      "Climb aboard. The deck is tipping. What do you hear? What do you smell?",
+      "Sit down next to him for a while. He's leaning back. Try leaning back just the way he does.",
+      "Look at his face. What do you think he's thinking about?",
+      "Now look out over the water, the way he's looking. What do you think he sees?",
+      "Float back out, slowly. What's all around him? What do you think happens next?"
     ],
-    stops:[],
-    done:[]
+    ride:[ {x:0, y:0, w:1, h:1}, {x:0.265, y:0.355, w:0.43, h:0.39}, {x:0.455, y:0.365, w:0.19, h:0.27}, {x:0.565, y:0.365, w:0.095, h:0.12}, {x:0.69, y:0.2, w:0.31, h:0.42}, {x:0, y:0, w:1, h:1} ],
+    stops:[
+      {find:"Find the biggest shark.", box:{x:0.27, y:0.36, w:0.47, h:0.58},
+        areas:[{poly:[[0.396,0.745],[0.412,0.728],[0.44,0.729],[0.475,0.734],[0.5,0.746],[0.54,0.762],[0.578,0.768],[0.6,0.775],[0.618,0.742],[0.634,0.706],[0.65,0.68],[0.652,0.72],[0.656,0.76],[0.666,0.787],[0.69,0.797],[0.65,0.808],[0.6,0.811],[0.56,0.816],[0.53,0.842],[0.5,0.856],[0.46,0.853],[0.43,0.849],[0.418,0.812],[0.4,0.777]]}],
+        hint:"near the bottom, right in the middle",
+        title:"As long as a car", body:"Homer said this shark is fifteen feet long! Now look up at the man. He isn't even looking at it. Is he brave? Is he too tired to care? Or is he used to sharks by now?"},
+      {find:"The sail used to hang on a tall pole. Find where the pole snapped off.", box:{x:0.255, y:0.41, w:0.25, h:0.26},
+        areas:[{poly:[[0.342,0.428],[0.354,0.436],[0.366,0.462],[0.378,0.482],[0.388,0.492],[0.384,0.508],[0.364,0.514],[0.35,0.5],[0.34,0.468]]}, {poly:[[0.268,0.456],[0.302,0.464],[0.322,0.472],[0.336,0.48],[0.343,0.502],[0.331,0.514],[0.316,0.502],[0.3,0.494],[0.27,0.478]]}],
+        hint:"at the left end of the boat",
+        title:"Snap!", body:"That pole is called a mast. The sail is lying in a heap behind it, and the part that steers the boat is gone, too. Homer said a hurricane blew him out to sea. So is the worst part over?"},
+      {find:"Uh-oh. Look far away, and find a tornado.", box:{x:0.64, y:0, w:0.36, h:0.3},
+        areas:[{poly:[[0.69,0],[0.905,0],[0.9,0.022],[0.878,0.034],[0.866,0.055],[0.862,0.08],[0.87,0.11],[0.866,0.15],[0.86,0.19],[0.868,0.24],[0.82,0.24],[0.834,0.215],[0.837,0.18],[0.835,0.15],[0.826,0.125],[0.808,0.1],[0.78,0.085],[0.74,0.07],[0.716,0.045]]}],
+        hint:"up at the top, on the right side",
+        title:"A tornado at sea", body:"It's called a waterspout. Is it coming to get him? Or did it already go by? Look as long as you like. There's no way to tell."},
+      {find:"Find something red floating in the water.", box:{x:0.828, y:0.46, w:0.09, h:0.075}, focus:{x:0.828, y:0.46, w:0.09, h:0.075},
+        areas:[{poly:[[0.83,0.5],[0.845,0.484],[0.885,0.486],[0.92,0.474],[0.955,0.5],[0.958,0.522],[0.94,0.534],[0.91,0.516],[0.88,0.524],[0.84,0.522],[0.822,0.512]]},
+          {poly:[[0.19,0.862],[0.24,0.852],[0.3,0.842],[0.348,0.852],[0.35,0.895],[0.4,0.905],[0.405,0.945],[0.385,0.99],[0.335,0.992],[0.31,0.965],[0.265,0.945],[0.262,0.905],[0.2,0.888]], quiet:true},
+          {x:0.795, y:0.29, w:0.08, h:0.075, quiet:true}, {x:0.93, y:0.31, w:0.055, h:0.055, quiet:true}, {x:0.73, y:0.465, w:0.085, h:0.04, quiet:true}, {x:0.955, y:0.45, w:0.045, h:0.03, quiet:true}, {x:0.74, y:0.955, w:0.07, h:0.04, quiet:true}, {x:0.955, y:0.84, w:0.045, h:0.045, quiet:true},
+          {x:0.115, y:0.41, w:0.045, h:0.05, quiet:true}, {x:0.095, y:0.5, w:0.035, h:0.04, quiet:true}, {x:0.03, y:0.735, w:0.08, h:0.045, quiet:true}, {x:0.045, y:0.665, w:0.045, h:0.03, quiet:true}, {x:0.85, y:0.63, w:0.115, h:0.12, quiet:true}, {x:0.49, y:0.39, w:0.085, h:0.035, quiet:true}, {x:0.43, y:0.94, w:0.09, h:0.05, quiet:true}],
+        hint:"on the right side, near the little flying fish",
+        title:"Is that blood?", body:"Lots of people think so! But look closer. See the tiny yellow dots, like berries? It's probably a kind of seaweed that floats all over the Gulf Stream. From far away, though... what would you think?"},
+      {find:"Find something sweet to eat.", box:{x:0.375, y:0.465, w:0.185, h:0.205},
+        areas:[{poly:[[0.448,0.58],[0.455,0.55],[0.458,0.53],[0.472,0.512],[0.484,0.498],[0.506,0.51],[0.51,0.54],[0.503,0.572],[0.52,0.57],[0.522,0.596],[0.503,0.616],[0.486,0.628],[0.494,0.662],[0.476,0.664],[0.468,0.65],[0.44,0.664],[0.405,0.664],[0.412,0.642],[0.383,0.652],[0.377,0.634],[0.42,0.618],[0.447,0.608],[0.46,0.594],[0.449,0.59]]}, {x:0.523, y:0.48, w:0.018, h:0.036, quiet:true}],
+        hint:"by his feet",
+        title:"Sugarcane", body:"It's sweet and juicy, and it may be all the food he has. Sugarcane has a sad story, too. Long ago, people were stolen from Africa, carried across this ocean, and forced to grow it. Some people think Homer wanted us to remember that."},
+      {find:"Look far, far away. Can you find another ship?", cx:0.239, cy:0.203, r:0.085, hit:0.055, z:4.6, hint:"way up on the left, where the sea meets the sky",
+        title:"Is help coming?", body:"At first this ship wasn't here. Homer added it later. Maybe it means hope! But it's so far away, and the man is facing the other way. Does he know it's there? Does anybody on it know he's here?"},
+      {find:"Now look at the man's face. Can you find his eyes?", box:{x:0.565, y:0.355, w:0.09, h:0.11}, focus:{x:0.565, y:0.355, w:0.09, h:0.11},
+        areas:[{poly:[[0.594,0.4],[0.599,0.38],[0.612,0.373],[0.625,0.38],[0.63,0.4],[0.628,0.425],[0.612,0.435],[0.598,0.425]]}],
+        hint:"in the shadow under his eyebrows",
+        title:"You can't see them!", body:"Homer painted them in deep, dark shadow. So we can't tell what he's looking at. Something coming closer? Something going away? Or nothing at all?"},
+      {find:"What's his story?", cx:0.55, cy:0.5, box:{x:0.455, y:0.365, w:0.19, h:0.27},
+        // the same pose, four ways: each reading looks at a different part of him, and has a line to say out loud
+        story:{ name:"Four stories", steps:[
+          {say:"Maybe he's given up.", box:{x:0.455, y:0.365, w:0.19, h:0.27}, more:"He's lying back. He isn't steering, and he isn't calling for help. Say it for him, in a tired voice:", line:"It's over."},
+          {say:"Or maybe he just won!", box:{x:0.535, y:0.365, w:0.115, h:0.16}, more:"Look again. His head is up, and his shoulders are strong. He's a champion, resting after the fight of his life. Say it like a winner:", line:"It's over!"},
+          {say:"Or maybe he lost.", box:{x:0.265, y:0.365, w:0.43, h:0.33}, more:"Look at the broken mast, the sail in a heap, and all those sharks. Say it in a small, sad voice:", line:"It's over\u2026"},
+          {say:"Or maybe it's only starting.", box:{x:0.575, y:0.355, w:0.13, h:0.15}, more:"He's saving his strength. He's watching something we can't see. Say it like you mean it:", line:"It's not over."}
+        ] },
+        title:"One man, four stories", body:"He never moved. Which story is it for you? What do you see that makes you say that?"}
+    ],
+    done:[
+      "So what happens to him? People kept asking Homer, and he got tired of it. Fine, he wrote: the man will be rescued, go home to his friends, \"& ever after live happily.\"",
+      "He was joking! He wasn't going to tell. But you know all the clues now, so your guess is as good as anybody's.",
+      "At the Met, look in the bottom left corner. Under Homer's name there's a faint little note: \"At 12 feet from this picture you can see it.\" He meant it! \"Do not smell of this,\" he wrote, \"but stand off!\" So get up close, then take five big grown-up steps back. What can you see now?"
+    ]
   },
   {
     id:"oxbow", museum:"met", title:"The Oxbow", artist:"Thomas Cole",
