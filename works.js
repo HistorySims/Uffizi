@@ -1399,7 +1399,7 @@ window.WORKS = [
           flat:"A computer can make Remington's horse smoother, or even wilder. Slide to see, then you choose! Where would you stop?",
           pics:["models/broncho/smooth.jpg", "models/broncho/real.jpg", "models/broncho/wild.jpg"]
         },
-        title:"It's not a mistake. It's a choice!", body:"A computer can make him smooth, or wild, or anything in between. But somebody has to choose! Remington left in all the bumps, because he wanted the cowboy's ride to look wild and brave. That choice is the art."},
+        title:"Not a mistake. A choice!", body:"A computer can make him smooth or wild. But somebody has to choose! Remington loved the idea of wild, brave cowboys, so he left in the bumps. That choice is the art. He made this big model in just a few weeks. He must have felt pretty wild and brave himself!"},
       {find:"Pick your spot", cx:0.5, cy:0.5, box:{x:0, y:0, w:1, h:1},
         spot:{
           ask:["Walk around the ride. Where does it look the wildest?", "Now find where he looks most likely to fall off."],
