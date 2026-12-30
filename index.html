@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30g";
+  window.APP_VERSION = "2026-12-30h";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,8 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30g"></script>
-<script src="sculpture3d.js?v=2026-12-30g"></script>
+<script src="works.js?v=2026-12-30h"></script>
+<script src="sculpture3d.js?v=2026-12-30h"></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -1604,6 +1604,7 @@
     // focus: a clue can accept a tap anywhere on a whole group (areas) but zoom in on just one of them
     if(s.nest && nest.cur){ s = { box:nest.cur }; }   // zoomed into one of the frames
     if(s.focus && state.findPhase === "revealed"){ s = { box:s.focus }; }
+    if(s.then && state.then && performance.now() - state.then > 100){ s = { box:s.then.box }; }   // the second page about it
     if(s.circle && lasso.zoom && state.findPhase === "revealed"){ s = { box:lasso.zoom }; }
     if(s.stickers && s.stickers.scene && stk.phase === "build"){ s = { box:s.stickers.scene.buildBox }; }
     if(s.face && face.compare && s.face.whole){ s = { box:{ x:0, y:0, w:1, h:1 } }; } // compare a face in the whole painting
@@ -1621,7 +1622,7 @@
     $("frameFind").classList.remove("seeking");
   }
   function beginSeeking(i){
-    state.findIndex=i; state.findPhase="seeking"; state.misses=0;
+    state.findIndex=i; state.findPhase="seeking"; state.misses=0; state.then=0;
     var s=STOPS[i];
     $("findIntro").classList.add("hidden");
     $("findCaption").classList.add("hidden");
@@ -6497,7 +6498,13 @@
     setTimeout(function(){ setFeedback("",""); $("findCaption").classList.remove("hidden"); }, celebrate?550:0);
     $("findProgress").textContent = (i+1) + " of " + STOPS.length;
   }
+  function thenPage(s){ // one more page about what was just found: first the words, then the picture glides over (the new words change the picture's size, and that would cut the glide short)
+    var t = state.then = performance.now(); clearOverlays(); $("capTitle").textContent = s.then.title; $("capBody").textContent = s.then.body;
+    setTimeout(function(){ if(state.then === t){ fitToStop(s); } }, 120);
+  }
   function nextFind(){
+    var s = STOPS[state.findIndex]; if(s.then && !state.then){ thenPage(s); return; }
+    if(s.then && performance.now() - state.then < 500) return;   // the second tap of a double tap would skip that page
     if(state.findIndex>=STOPS.length-1){ show("done"); return; }
     beginSeeking(state.findIndex+1);
   }

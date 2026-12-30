@@ -33,6 +33,7 @@ window.MUSEUMS = [
 //   spot:{ask, see, compare, places, card, flat} = pick your spot: turn the 3D model (model3d) to the best place to stand.
 // Optional per stop: areas/exclude = exact tap region (tap anywhere inside areas, outside exclude), hint = custom hint wording.
 //   An area with quiet:true counts when it is tapped, but the hint and the gold outline leave it out.
+//   then:{title, body, box} = one more page about it after it is found; the picture glides over to box.
 // Activity stops (instead of tap-to-find), zoomed to box:
 //   paint:{look, check, brushes, brush, colors, say, mirror?, wobble?} = paint along. (palette:{tubes} instead of colors:
 //     tap a tube, tap the palette where the paint goes, smear to mix, tap the mix to pick it.) look = how strokes look
@@ -1352,7 +1353,9 @@ window.WORKS = [
       {find:"Find something sweet to eat.", box:{x:0.375, y:0.465, w:0.185, h:0.205},
         areas:[{poly:[[0.448,0.58],[0.455,0.55],[0.458,0.53],[0.472,0.512],[0.484,0.498],[0.506,0.51],[0.51,0.54],[0.503,0.572],[0.52,0.57],[0.522,0.596],[0.503,0.616],[0.486,0.628],[0.494,0.662],[0.476,0.664],[0.468,0.65],[0.44,0.664],[0.405,0.664],[0.412,0.642],[0.383,0.652],[0.377,0.634],[0.42,0.618],[0.447,0.608],[0.46,0.594],[0.449,0.59]]}, {x:0.523, y:0.48, w:0.018, h:0.036, quiet:true}],
         hint:"by his feet",
-        title:"Sugarcane", body:"It's sweet and juicy, and it may be all the food he has. Sugarcane has a sad story, too. Long ago, people were stolen from Africa, carried across this ocean, and forced to grow it. Some people think Homer wanted us to remember that."},
+        title:"Sugarcane", body:"It's sweet and juicy, and it may be all the food he has. But sugarcane has a sad story, too. For hundreds of years, people were stolen from their homes in Africa, carried across this ocean, and forced to grow it. That was called slavery.",
+        // (nothing here points ahead to the four stories; anyone who hears the echo gets to find it on their own)
+        then:{title:"When Homer painted this", box:{x:0.265, y:0.355, w:0.43, h:0.39}, body:"By then, after a long fight, slavery had ended in the Americas. But freed people and their children faced a long list of new challenges, like unfair laws and unfair pay. Some people think Homer put the sugarcane here so we'd remember. What do you think?"}},
       {find:"Look far, far away. Can you find another ship?", cx:0.239, cy:0.203, r:0.085, hit:0.055, z:4.6, hint:"way up on the left, where the sea meets the sky",
         title:"Is help coming?", body:"At first this ship wasn't here. Homer added it later. Maybe it means hope! But it's so far away, and the man is facing the other way. Does he know it's there? Does anybody on it know he's here?"},
       {find:"Now look at the man's face. Can you find his eyes?", box:{x:0.565, y:0.355, w:0.09, h:0.11}, focus:{x:0.565, y:0.355, w:0.09, h:0.11},
@@ -1367,7 +1370,7 @@ window.WORKS = [
           {say:"Or maybe he lost.", box:{x:0.265, y:0.365, w:0.43, h:0.33}, more:"Look at the broken mast, the sail in a heap, and all those sharks. Say it in a small, sad voice:", line:"It's over\u2026"},
           {say:"Or maybe it's only starting.", box:{x:0.575, y:0.355, w:0.13, h:0.15}, more:"He's saving his strength. He's watching something we can't see. Say it like you mean it:", line:"It's not over."}
         ] },
-        title:"One man, four stories", body:"He never moved. Which story is it for you? What do you see that makes you say that?"}
+        title:"One man, four stories", body:"He never moved. Which story is it for you? Which clues make you think so?"}
     ],
     done:[
       "So what happens to him? People kept asking Homer, and he got tired of it. Fine, he wrote: the man will be rescued, go home to his friends, \"& ever after live happily.\"",
