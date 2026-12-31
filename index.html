@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30j";
+  window.APP_VERSION = "2026-12-31a";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,9 +19,9 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30j"></script>
-<script src="sculpture3d.js?v=2026-12-30j"></script>
-<script src="valley.js?v=2026-12-30j" defer></script>
+<script src="works.js?v=2026-12-31a"></script>
+<script src="sculpture3d.js?v=2026-12-31a"></script>
+<script src="valley.js?v=2026-12-31a" defer></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -161,8 +161,8 @@
     box-shadow:0 24px 70px -30px rgba(0,0,0,.95);}
   .frame.seeking{cursor:crosshair;}
   /* a painting to explore (work.explore): big zoom buttons on the picture, and the minimap up in the sky, away from the small things to find */
-  .zoom-keys{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:8px;line-height:1;}
-  .zoom-keys button{display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:50%;background:rgba(20,22,28,.84);color:var(--foam);box-shadow:0 2px 12px rgba(0,0,0,.55);touch-action:manipulation;}
+  .zoom-keys{position:absolute;right:8px;top:8px;z-index:3;display:flex;flex-direction:column;gap:8px;line-height:1;pointer-events:none;}   /* a finger between or below the buttons reaches the painting */
+  .zoom-keys button{pointer-events:auto;display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:50%;background:rgba(20,22,28,.84);color:var(--foam);box-shadow:0 2px 12px rgba(0,0,0,.55);touch-action:manipulation;}
   .zoom-keys svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;}
   .zoom-keys button[disabled]{opacity:.4;cursor:default;}
   @media (hover:hover){.zoom-keys button:not([disabled]):hover{color:var(--gold-bright);}}
@@ -484,12 +484,18 @@
   }
 
   /* ---------- DONE ---------- */
-  #done{align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:36px 28px;overflow-y:auto;}
+  #done{align-items:center;justify-content:center;justify-content:safe center;text-align:center;padding:36px 28px 0;overflow-y:auto;}
   .star{width:48px;height:48px;margin-bottom:16px;}
   #done h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.6rem,6vw,2.2rem);margin:0 0 20px;}
   .ctx{font-family:var(--serif);font-size:1.14rem;line-height:1.55;max-width:500px;margin:0 0 15px;color:var(--foam);}
   .ctx.trip{color:var(--gold-bright);}
-  .done-actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:16px;}
+  .done-actions{position:sticky;bottom:0;align-self:stretch;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:0 -28px;padding:22px 28px max(24px,env(safe-area-inset-bottom));
+    background:linear-gradient(0deg,var(--sea) calc(100% - 20px),transparent);}   /* always in sight on a small phone: longer words slide under them */
+  @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: wider lines, so most of it fits */
+    #done{padding-top:16px;} #done .star{display:none;} #done h2{font-size:1.5rem;margin-bottom:9px;}
+    .ctx{max-width:min(660px,88vw);font-size:1.08rem;line-height:1.45;margin-bottom:9px;}
+    .done-actions{padding-top:18px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--sea) calc(100% - 16px),transparent);}
+  }
 
   /* ---------- TUNE ---------- */
   #tune{background:var(--stage);}
@@ -1142,6 +1148,7 @@
   /* ---------- screens ---------- */
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
+    if(name === "done"){ $("done").scrollTop = 0; }
     if(name !== "looking" && name !== "find" && name !== "trio" && name !== "valley"){ stopBgAudio(); }
     if(name !== "looking"){ leave3d(); }
     if(name !== "find" && act.mode){ exitActivity(); }
