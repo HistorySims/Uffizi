@@ -32,8 +32,11 @@ window.MUSEUMS = [
 // stops: cx/cy = point (0-1). box{x,y,w,h} = reveal+tap rectangle (0-1). Tune via the grown-ups tool.
 //   spot:{ask, see, compare, places, card, flat} = pick your spot: turn the 3D model (model3d) to the best place to stand.
 // Optional per stop: areas/exclude = exact tap region (tap anywhere inside areas, outside exclude), hint = custom hint wording.
+//   tap = instead of "Tap it!" after the question.
 //   An area with quiet:true counts when it is tapped, but the hint and the gold outline leave it out.
 //   then:{title, body, box} = one more page about it after it is found; the picture glides over to box.
+//   anywhere:true = no wrong answer: any tap counts, and the picture zooms in there (near = how much of it to show, as a fraction).
+//     places = [{title, body, areas}, ...]: what to say about each part (the first one that fits); title and body = anywhere else.
 // Activity stops (instead of tap-to-find), zoomed to box:
 //   paint:{look, check, brushes, brush, colors, say, mirror?, wobble?} = paint along. (palette:{tubes} instead of colors:
 //     tap a tube, tap the palette where the paint goes, smear to mix, tap the mix to pick it.) look = how strokes look
@@ -102,12 +105,16 @@ window.MUSEUMS = [
 //     picture made in the dress-up game. steps = [{q, answer ("b" or "bc", leave out when any answer is fine), say:{a, b, c},
 //     view:{a:box...} (where a tapped picture zooms to), note (nothing to answer, just talk), loud (a big gold headline),
 //     show (which pictures), names, years, ask (counts as a question), label}].
+//   valley:{save} = cut pieces out of the artist's own sketches and paste them into one valley, on its own screen. Its words, pages and
+//     pieces are all in valley.js, and its pictures in images/valley/. save = the name it's remembered by.
 // meet = two or three sentences introducing the artist, shown after the looking time and before the first clue.
 // Optional: role = its part in the visit (shown on the card), kind = "sculpture" etc. (default "painting"),
 // onView:false = not on display right now (card is darkened; still playable),
 // tiles = what the zoomable viewer opens: the image itself, or a .dzi zoom pyramid for a very detailed painting,
 // maxZoom = how far past full size the zoom can go (default 20; less for a very big pyramid),
 // tall = on a phone held sideways, its clues sit beside it instead of underneath (for a tall painting, or one that needs the room),
+// explore = a huge painting full of tiny things: big + and - buttons on the picture, a tap within a finger's width of the thing counts
+//   however far in you've zoomed, and the hint is a ring around the right spot (outline:true on a clue draws its exact shape instead),
 // ride = a look that moves: one view {x,y,w,h} for each prompt, and the picture glides there slowly while the words are up.
 //   A touch stops it. It picks up again at a later prompt, once nobody has touched it for a while,
 // thumbPos = which part of a tall picture a wide thumbnail shows (CSS object-position; coverPos for a museum's cover).
@@ -1401,18 +1408,87 @@ window.WORKS = [
     card:"A snowy mountain, a rushing waterfall, and every single leaf.",
     subtitle:"A whole world in one painting, from warm forest to cold snow.",
     alt:"Heart of the Andes by Frederic Edwin Church: a wide view in South America, with a snow-covered mountain far away on the left, brown hills, a green valley with a tiny village, a waterfall spilling into a pool, and trees, vines and flowers painted in tiny detail close up",
-    meet:"When Frederic Church was eighteen, he went to live and learn with Thomas Cole, who painted The Oxbow. Later he went to South America twice to sketch its mountains and plants. When he showed this painting in New York, thousands of people bought tickets and looked at it through opera glasses, like little binoculars.",
-    intro:"You've seen the whole view. Now let's look the way those visitors did: up close.",
-    src:"images/heart-of-the-andes.jpg", tiles:"images/heart-of-the-andes-large.jpg",
+    meet:"At eighteen, Church went to live and learn with Thomas Cole, who painted The Oxbow. Later he took two long trips to South America, sketching all the way. Thousands of people bought tickets to see this painting, and looked at it through little binoculars.",
+    intro:"You've seen the whole view. Now let's look the way those visitors did: up close. It's full of tiny things, so zoom way in!",
+    src:"images/heart-of-the-andes.jpg", tiles:"images/heart-of-the-andes.dzi", maxZoom:1.5, tall:true, explore:true,
     prompts:[
       "Just look. The real painting is ten feet wide, so pretend it fills a whole wall.",
       "Pretend your eyes are walking. Start on the path at the bottom, and see how far you can go.",
-      "Find the coldest spot in the painting. Now find the warmest.",
+      "Where in this painting would you need a winter coat? Where could you go barefoot?",
       "Pick one plant and look at its leaves. Then find a plant that's completely different.",
       "If you sat down by the waterfall, what would you hear? What would you smell?"
     ],
-    stops:[],
-    done:[]
+    // big and easy first, then smaller and smaller, then one with no wrong answer
+    stops:[
+      {find:"Can you find the mountain covered in snow?", box:{x:0, y:0.13, w:0.36, h:0.27}, outline:true,
+        areas:[{poly:[[0.03,0.33],[0.055,0.275],[0.1,0.252],[0.125,0.235],[0.14,0.205],[0.16,0.183],[0.18,0.177],[0.205,0.19],[0.225,0.21],[0.245,0.235],[0.27,0.265],[0.3,0.29],[0.285,0.32],[0.245,0.325],[0.22,0.35],[0.18,0.372],[0.14,0.36],[0.11,0.335],[0.07,0.33]]}, {x:0.28, y:0.222, w:0.06, h:0.06, quiet:true}],
+        hint:"far away, on the left",
+        title:"Chimborazo", body:"Say it: chim-bo-RAH-so! It's a sleeping volcano in Ecuador. For a long time, people thought it was the tallest mountain in the world. It isn't, but its top really does stick out farther into space than any other spot on Earth."},
+      {find:"Can you find the big waterfall?", box:{x:0.535, y:0.69, w:0.17, h:0.21}, outline:true,
+        areas:[{poly:[[0.572,0.762],[0.6,0.758],[0.635,0.757],[0.645,0.735],[0.66,0.76],[0.672,0.768],[0.67,0.83],[0.66,0.852],[0.62,0.86],[0.565,0.862],[0.572,0.81]]}],
+        hint:"near the bottom, a little to the right",
+        title:"What color is water?", body:"Zoom in and look. Church used yellow, pink, gray, and just a little blue. The sun shines on one part of the falls and misses the rest. Now close your eyes. Can you hear it?"},
+      {find:"Can you find a bush full of blue flowers?", box:{x:0.89, y:0.645, w:0.11, h:0.19}, outline:true,
+        areas:[{poly:[[0.906,0.772],[0.912,0.752],[0.92,0.735],[0.921,0.712],[0.933,0.688],[0.95,0.68],[0.966,0.694],[0.984,0.698],[0.987,0.72],[0.979,0.735],[0.983,0.757],[0.975,0.786],[0.957,0.8],[0.948,0.815],[0.925,0.806],[0.91,0.792]]},
+          {x:0.98, y:0.61, w:0.02, h:0.1, quiet:true}, {x:0.963, y:0.825, w:0.037, h:0.03, quiet:true}],
+        hint:"all the way over on the right",
+        title:"Count the leaves!", body:"The writer Mark Twain went to see this painting again and again. He said you could \"count the very leaves on the trees,\" and that by the third visit your brain would be \"gasping.\" Zoom in on any plant you like. How close can you get?"},
+      {find:"Far away, there's a tiny village by the water. Can you find it?", box:{x:0.362, y:0.61, w:0.105, h:0.09}, focus:{x:0.362, y:0.61, w:0.105, h:0.09},
+        areas:[{x:0.3684, y:0.632, w:0.09, h:0.032}, {x:0.375, y:0.66, w:0.075, h:0.03, quiet:true}],
+        hint:"in the middle, just past the trees",
+        title:"Red doors and all", body:"There's a church with a bell tower, and houses with straw roofs. Look at the water, too. The church is in there, upside down! On the real painting, the whole church is about as big as a ping-pong ball."},
+      {find:"Two people stopped to rest. Can you find them?", tap:"Tap them!", box:{x:0.278, y:0.778, w:0.05, h:0.072}, focus:{x:0.278, y:0.778, w:0.05, h:0.072},
+        areas:[{x:0.289, y:0.8142, w:0.0112, h:0.0284}, {x:0.303, y:0.788, w:0.014, h:0.054, quiet:true}],
+        hint:"near the bottom, on the path",
+        title:"The only two", body:"Look as long as you like. There's nobody else in sight! On the real painting, they're only about as tall as your thumb. Somebody hung flowers on the cross next to them. Why do you think they stopped here?"},
+      {find:"Church hid his name in here. Can you find it?", box:{x:0.052, y:0.815, w:0.034, h:0.06}, focus:{x:0.052, y:0.815, w:0.034, h:0.06},
+        areas:[{x:0.061, y:0.8437, w:0.0155, h:0.0188}, {poly:[[0.058,0.79],[0.076,0.79],[0.078,0.9],[0.058,0.9]], quiet:true}],
+        hint:"on a tree, down in the left corner",
+        title:"Carved in the bark", body:"He didn't sign on top of his painting. He signed inside it, as if he'd walked right up to this tree and carved his name with a knife. He even made the sun shine on it, like a spotlight!"},
+      {find:"Little waterfalls are hiding, too. Can you find one?", box:{x:0.405, y:0.785, w:0.075, h:0.095}, focus:{x:0.405, y:0.785, w:0.075, h:0.095},
+        areas:[{x:0.4377, y:0.8027, w:0.0174, h:0.0367}, {x:0.4605, y:0.8555, w:0.0079, h:0.0167, quiet:true}, {x:0.4184, y:0.8537, w:0.0047, h:0.0117, quiet:true}, {x:0.1362, y:0.9184, w:0.0072, h:0.0457, quiet:true}],
+        hint:"in the rocks, to the left of the big waterfall",
+        title:"Follow the water", body:"Did you find this one, or another? The snow melts up on the mountain. The water runs down the rocks and into the pool, and the plants drink it. Church loved the books of a scientist named Humboldt, who said that everything in nature is connected."},
+      {find:"Can you find a bird with a very, very long tail?", box:{x:0.1, y:0.913, w:0.05, h:0.08}, focus:{x:0.1, y:0.913, w:0.05, h:0.08},
+        areas:[{x:0.1201, y:0.9264, w:0.0128, h:0.0535}],
+        hint:"in the dark, down in the left corner",
+        title:"The quetzal", body:"Say it: ket-SAHL! Here's something funny. Quetzals with tails this long live in Mexico and Central America, hundreds of miles away from these mountains. So how did one get here?"},
+      {find:"Can you find two yellow butterflies?", tap:"Tap them!", box:{x:0.081, y:0.932, w:0.031, h:0.044}, focus:{x:0.081, y:0.932, w:0.031, h:0.044},
+        areas:[{x:0.092, y:0.9477, w:0.0088, h:0.0122}],
+        hint:"very close to the bird you just found",
+        title:"As small as your fingernail", body:"That's how big each one is on the real painting! No wonder people brought those little binoculars. They hunted for tiny things in here, just like you're doing now."},
+      {find:"Can you find a little red bird flying?", box:{x:0.907, y:0.645, w:0.036, h:0.058}, focus:{x:0.907, y:0.645, w:0.036, h:0.058},
+        areas:[{x:0.9205, y:0.6583, w:0.008, h:0.0074}, {x:0.922, y:0.68, w:0.004, h:0.014, quiet:true}, {x:0.8594, y:0.7972, w:0.0065, h:0.0152, quiet:true}],
+        hint:"in the shadows, just above the blue flowers",
+        title:"Flap, flap, tweet!", body:"Now look right below it. A gray bird has its beak up in the air. It must be singing! What do you think it's singing about?"},
+      {find:"There's a bird's nest up in the trees, but it doesn't look like a nest at all. Can you find it?", box:{x:0.885, y:0.383, w:0.04, h:0.068}, focus:{x:0.885, y:0.383, w:0.04, h:0.068},
+        areas:[{x:0.9012, y:0.4087, w:0.0068, h:0.0209}],
+        hint:"on the right, hanging from a branch",
+        title:"A nest like a sock", body:"Some birds in South America weave nests that hang from the ends of branches, like long socks. It's hard for snakes and monkeys to get in! In the real painting, this one is shorter than your pinky."},
+      {find:"Now look far, far away. Can you find a puff of smoke?", box:{x:0.32, y:0.295, w:0.08, h:0.1}, focus:{x:0.32, y:0.295, w:0.08, h:0.1},
+        areas:[{x:0.3504, y:0.3349, w:0.019, h:0.0255}],
+        hint:"on the side of the brown mountain, just right of the snow",
+        title:"Somebody's up there!", body:"It looks like smoke from a campfire, so far away that the whole fire is just a speck. Who do you think is up there? What are they cooking?"},
+      {find:"You have one whole day here. Where will you go first?", tap:"Tap the spot!", cx:0.5, cy:0.5, anywhere:true, near:0.24, r:0.05,
+        title:"Good choice!", body:"What would you do when you got there? What would you bring home to remember it?",
+        places:[
+          {title:"Up in the snow", body:"Brr! Bring your warmest coat and a lot of snacks. It's a long, long climb. What could you see from the top?",
+            areas:[{poly:[[0.02,0.335],[0.05,0.27],[0.125,0.23],[0.14,0.2],[0.178,0.172],[0.225,0.205],[0.27,0.25],[0.302,0.218],[0.35,0.245],[0.3,0.31],[0.22,0.355],[0.18,0.38],[0.11,0.345]]}]},
+          {title:"Down in the village", body:"Somebody there might share their lunch. What do you hope they're cooking? What would you like to ask them?", areas:[{x:0.36, y:0.62, w:0.115, h:0.075}]},
+          {title:"By the waterfall", body:"ROAR! You'd have to shout to hear each other. Would you put your toes in? How cold do you think it is?", areas:[{poly:[[0.55,0.71],[0.6,0.68],[0.66,0.7],[0.69,0.78],[0.69,0.87],[0.79,0.88],[0.75,1],[0.5,1],[0.51,0.9],[0.55,0.86]]}]},
+          {title:"On the path", body:"You'd meet the two travelers first. What would you say to them? And then which way would you walk?", areas:[{poly:[[0.24,0.8],[0.3,0.76],[0.345,0.8],[0.35,0.9],[0.31,1],[0.18,1],[0.22,0.93]]}]},
+          {title:"Up in the clouds", body:"You'd need wings for that! What kind of bird would you be? What would look tiny from up there?",
+            areas:[{poly:[[0,0],[1,0],[1,0.085],[0.93,0.12],[0.89,0.17],[0.8,0.2],[0.75,0.18],[0.7,0.155],[0.63,0.135],[0.55,0.165],[0.46,0.19],[0.4,0.215],[0.35,0.25],[0.27,0.255],[0.178,0.17],[0.12,0.23],[0,0.29]]}]},
+          {title:"Over the mountain", body:"That's a long, steep hike. What would you pack? And what do you think is on the other side?", areas:[{poly:[[0.3,0.31],[0.46,0.18],[0.63,0.13],[0.77,0.19],[0.72,0.25],[0.63,0.42],[0.7,0.48],[0.55,0.6],[0.13,0.6],[0.13,0.5],[0,0.4],[0,0.28],[0.1,0.35],[0.2,0.38]]}]},
+          {title:"Into the trees", body:"Walk slowly, and listen. Something is rustling in the leaves! What do you think it is? What do you smell?", areas:[{x:0, y:0, w:1, h:1}]}
+        ]},
+      {cx:.5, cy:.5, title:"A valley of your own", valley:{save:"valley"}}
+    ],
+    done:[
+      "Church could have painted one real view, exactly the way it was. He decided to build a whole world instead, out of his favorite parts of many places.",
+      "Why do you think he did that? What would go in a painting of your favorite parts of everywhere you've ever been?",
+      "The real painting is ten feet wide! At the Met, bring binoculars, the way people did in 1859. Stand back and take in the whole view first. Then walk up close, and see if you can find the butterflies again."
+    ]
   },
   {
     id:"broncho", museum:"met", title:"The Broncho Buster", artist:"Frederic Remington", kind:"sculpture",
