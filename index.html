@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-31a";
+  window.APP_VERSION = "2026-12-31b";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,9 +19,10 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-31a"></script>
-<script src="sculpture3d.js?v=2026-12-31a"></script>
-<script src="valley.js?v=2026-12-31a" defer></script>
+<script src="works.js?v=2026-12-31b"></script>
+<script src="sculpture3d.js?v=2026-12-31b"></script>
+<script src="valley.js?v=2026-12-31b" defer></script>
+<script src="crossing.js?v=2026-12-31b" defer></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -104,6 +105,11 @@
   .start-back{position:absolute;left:16px;top:10px;margin:0;}
   .tune-entry{margin-top:24px;}
   .tune-entry .link{font-size:.82rem;color:rgba(242,235,221,.42);}
+  @media (orientation:landscape) and (max-height:500px){   /* a phone on its side: the picture on the left, the words beside it */
+    #start.active{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-auto-rows:min-content;align-content:center;align-content:safe center;justify-items:center;column-gap:24px;padding:14px 24px;}
+    #start>:not(.start-back):not(.spot-card){grid-column:2;} #start>.hero-frame.hero-frame{grid-column:1;grid-row:1 / span 8;align-self:center;max-width:100%;margin:26px 0 0;}
+    #start h1{font-size:clamp(1.5rem,4vw,2.1rem);margin-bottom:6px;} #start .eyebrow{margin-bottom:9px;} #start .subtitle{margin-bottom:14px;} #start .ask{margin-bottom:9px;} #start .pills{margin-bottom:15px;flex-wrap:nowrap;} #start .tune-entry{margin-top:4px;}
+  }
 
   /* ---------- shared viewer ---------- */
   .viewer{background:var(--stage);}
@@ -646,6 +652,9 @@
   <!-- A VALLEY OF YOUR OWN (cut pieces out of Church's sketches and paste them into one valley; everything inside is made by valley.js) -->
   <section class="screen viewer" id="valley"></section>
 
+  <!-- THE STORY BEHIND WASHINGTON CROSSING THE DELAWARE (a map, a pop-up storybook, and a painting to fix; everything inside is made by crossing.js) -->
+  <section class="screen viewer" id="crossing"></section>
+
   <!-- FIND -->
   <section class="screen viewer" id="find">
     <div class="topbar">
@@ -891,7 +900,7 @@
   var STOPS = currentPainting.stops;
 
   var $ = function(id){ return document.getElementById(id); };
-  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair"), trio:$("trio"), valley:$("valley") };
+  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair"), trio:$("trio"), valley:$("valley"), crossing:$("crossing") };
   var prog = $("prog"), R = 27, C = 2*Math.PI*R;
   prog.style.strokeDasharray = C; prog.style.strokeDashoffset = 0;
 
@@ -1149,7 +1158,7 @@
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
     if(name === "done"){ $("done").scrollTop = 0; }
-    if(name !== "looking" && name !== "find" && name !== "trio" && name !== "valley"){ stopBgAudio(); }
+    if(name !== "looking" && name !== "find" && name !== "trio" && name !== "valley" && name !== "crossing"){ stopBgAudio(); }
     if(name !== "looking"){ leave3d(); }
     if(name !== "find" && act.mode){ exitActivity(); }
   }
@@ -1572,7 +1581,8 @@
   function trackPress(v){
     v.addHandler("canvas-press", function(e){
       press.t = performance.now(); press.at = new OpenSeadragon.Point(e.position.x, e.position.y); press.far = 0; press.many = false; press.touch = e.pointerType === "touch";
-      press.ip = v.world.getItemAt(0) ? v.viewport.viewportToImageCoordinates(v.viewport.pointFromPixel(press.at, true)) : null;
+      var it = v.world.getItemAt(0), at = it && v.viewport.pointFromPixel(press.at, true);
+      press.ip = it ? it.viewportToImageCoordinates(at.x, at.y, true) : null;   // (asks the picture itself: with a second one laid over it, the viewer's own answer is off)
     });
     v.element.addEventListener("pointerdown", function(e){ if(!e.isPrimary){ press.many = true; } }, true);
     v.addHandler("canvas-drag", function(e){ // the picture stays still under a wobbly finger, and slides once it really moves
@@ -1704,7 +1714,7 @@
     setFeedback("", "");
     resetReveal();
     if(STOPS[i + 1] && STOPS[i + 1].smooth && look3d.view){ look3d.view.soften().catch(function(){}); }   // have it ready
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth || s.story || s.dress || s.trio || s.valley ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth || s.story || s.dress || s.trio || s.valley || s.crossing ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1728,6 +1738,7 @@
     if(s.dress){ enterDress(s); return; }
     if(s.trio){ enterTrio(s); return; }
     if(s.valley){ enterValley(s); return; }
+    if(s.crossing){ enterCrossing(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " " + (s.tap || "Tap it!"));
     if(currentPainting.explore && i === 0){ setFeedback(window.matchMedia("(pointer:coarse)").matches ? "Pinch or press + to zoom in. Slide to move." : "Scroll or press + to zoom in. Drag to move.", ""); }
@@ -6524,6 +6535,21 @@
     window.Valley.open({ root:$("valley"), his:currentPainting.src, save:s.valley.save, calm:reduceMotion, label:$("findProgress").textContent, finish:after, quit:function(){ if(state.demo){ show("demo"); } else { showGallery(); } } });
   }
 
+  /* ---------- the story behind Washington Crossing the Delaware (s.crossing): its own screen, in crossing.js ---------- */
+  function enterCrossing(s){
+    exitActivity(); state.findPhase = "crossing"; show("crossing");
+    var after = function(){ if(state.findIndex + 1 < STOPS.length){ show("find"); beginSeeking(state.findIndex + 1); } else { show("done"); } };
+    if(!window.Crossing){ after(); return; }
+    window.Crossing.open({ root:$("crossing"), his:currentPainting.src, tiles:currentPainting.tiles, calm:reduceMotion, label:$("findProgress").textContent, config:osdConfig, taps:tapsOn, finish:after, quit:function(){ if(state.demo){ show("demo"); } else { showGallery(); } } });
+  }
+  function tapsOn(v, fn){ // taps on another zoomable picture, told apart from pinches and drags: where (fractions of the picture), and how wide a finger is there
+    trackPress(v);
+    v.addHandler("canvas-click", function(){
+      var it = v.world.getItemAt(0); if(!isTap() || !it) return; var z = it.getContentSize();
+      fn(press.ip.x / z.x, press.ip.y / z.y, (press.touch ? 34 : 14) / it.viewportToImageZoom(v.viewport.getZoom(true)) / z.x);
+    });
+  }
+
   function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } else if(act.mode === "nest"){ nestDown(e); } else if(act.mode === "count"){ countDown(e); } }
   function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } else if(act.mode === "through"){ throughMove(e); } }
   function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } else if(act.mode === "through"){ throughUp(e); } }
@@ -6839,7 +6865,7 @@
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash", story:"Snooty people", dress:"Dress-up", trio:"Three Sargents", valley:"Make a valley" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash", story:"Snooty people", dress:"Dress-up", trio:"Three Sargents", valley:"Make a valley", crossing:"Leutze's story" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;
