@@ -105,6 +105,8 @@ window.MUSEUMS = [
 //     picture made in the dress-up game. steps = [{q, answer ("b" or "bc", leave out when any answer is fine), say:{a, b, c},
 //     view:{a:box...} (where a tapped picture zooms to), note (nothing to answer, just talk), loud (a big gold headline),
 //     show (which pictures), names, years, ask (counts as a question), label}].
+//   valley:{save} = cut pieces out of the artist's own sketches and paste them into one valley, on its own screen. Its words, pages and
+//     pieces are all in valley.js, and its pictures in images/valley/. save = the name it's remembered by.
 // meet = two or three sentences introducing the artist, shown after the looking time and before the first clue.
 // Optional: role = its part in the visit (shown on the card), kind = "sculpture" etc. (default "painting"),
 // onView:false = not on display right now (card is darkened; still playable),
@@ -1406,7 +1408,7 @@ window.WORKS = [
     card:"A snowy mountain, a rushing waterfall, and every single leaf.",
     subtitle:"A whole world in one painting, from warm forest to cold snow.",
     alt:"Heart of the Andes by Frederic Edwin Church: a wide view in South America, with a snow-covered mountain far away on the left, brown hills, a green valley with a tiny village, a waterfall spilling into a pool, and trees, vines and flowers painted in tiny detail close up",
-    meet:"At eighteen, Frederic Church went to live and learn with Thomas Cole, who painted The Oxbow. Later he took two long trips to South America, and sketched all the way. Thousands of people bought tickets to see this painting, and looked at it through opera glasses, like little binoculars.",
+    meet:"At eighteen, Church went to live and learn with Thomas Cole, who painted The Oxbow. Later he took two long trips to South America, sketching all the way. Thousands of people bought tickets to see this painting, and looked at it through little binoculars.",
     intro:"You've seen the whole view. Now let's look the way those visitors did: up close. It's full of tiny things, so zoom way in!",
     src:"images/heart-of-the-andes.jpg", tiles:"images/heart-of-the-andes.dzi", maxZoom:1.5, tall:true, explore:true,
     prompts:[
@@ -1479,11 +1481,12 @@ window.WORKS = [
             areas:[{poly:[[0,0],[1,0],[1,0.085],[0.93,0.12],[0.89,0.17],[0.8,0.2],[0.75,0.18],[0.7,0.155],[0.63,0.135],[0.55,0.165],[0.46,0.19],[0.4,0.215],[0.35,0.25],[0.27,0.255],[0.178,0.17],[0.12,0.23],[0,0.29]]}]},
           {title:"Over the mountain", body:"That's a long, steep hike. What would you pack? And what do you think is on the other side?", areas:[{poly:[[0.3,0.31],[0.46,0.18],[0.63,0.13],[0.77,0.19],[0.72,0.25],[0.63,0.42],[0.7,0.48],[0.55,0.6],[0.13,0.6],[0.13,0.5],[0,0.4],[0,0.28],[0.1,0.35],[0.2,0.38]]}]},
           {title:"Into the trees", body:"Walk slowly, and listen. Something is rustling in the leaves! What do you think it is? What do you smell?", areas:[{x:0, y:0, w:1, h:1}]}
-        ]}
+        ]},
+      {cx:.5, cy:.5, title:"A valley of your own", valley:{save:"valley"}}
     ],
     done:[
-      "Here's the secret: this valley isn't a real place. Church built it out of his sketches, with his favorite parts of many places in it.",
-      "He could have painted one real view, exactly the way it was. He decided to make a whole world instead.",
+      "Church could have painted one real view, exactly the way it was. He decided to build a whole world instead, out of his favorite parts of many places.",
+      "Why do you think he did that? What would go in a painting of your favorite parts of everywhere you've ever been?",
       "The real painting is ten feet wide! At the Met, bring binoculars, the way people did in 1859. Stand back and take in the whole view first. Then walk up close, and see if you can find the butterflies again."
     ]
   },

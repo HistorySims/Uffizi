@@ -7,7 +7,7 @@
 <script>
   // The app's version. When a newer one is published, a phone may still have this page saved;
   // version.json is always fetched fresh, and if it's newer the page reloads itself once.
-  window.APP_VERSION = "2026-12-30i";
+  window.APP_VERSION = "2026-12-30j";
   (function(){
     try{
       fetch("version.json?t=" + Date.now(), { cache:"no-store" }).then(function(r){ return r.ok ? r.json() : null; }).then(function(v){
@@ -19,8 +19,9 @@
     }catch(_){}
   })();
 </script>
-<script src="works.js?v=2026-12-30i"></script>
-<script src="sculpture3d.js?v=2026-12-30i"></script>
+<script src="works.js?v=2026-12-30j"></script>
+<script src="sculpture3d.js?v=2026-12-30j"></script>
+<script src="valley.js?v=2026-12-30j" defer></script>
 <title>A Looking Game</title>
 <style>
   :root{
@@ -636,6 +637,9 @@
     </div>
   </section>
 
+  <!-- A VALLEY OF YOUR OWN (cut pieces out of Church's sketches and paste them into one valley; everything inside is made by valley.js) -->
+  <section class="screen viewer" id="valley"></section>
+
   <!-- FIND -->
   <section class="screen viewer" id="find">
     <div class="topbar">
@@ -881,7 +885,7 @@
   var STOPS = currentPainting.stops;
 
   var $ = function(id){ return document.getElementById(id); };
-  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair"), trio:$("trio") };
+  var screens = { home:$("home"), gallery:$("gallery"), start:$("start"), looking:$("looking"), find:$("find"), done:$("done"), tune:$("tune"), demo:$("demo"), pair:$("pair"), trio:$("trio"), valley:$("valley") };
   var prog = $("prog"), R = 27, C = 2*Math.PI*R;
   prog.style.strokeDasharray = C; prog.style.strokeDashoffset = 0;
 
@@ -1138,7 +1142,7 @@
   /* ---------- screens ---------- */
   function show(name){
     Object.keys(screens).forEach(function(k){ screens[k].classList.toggle("active", k===name); });
-    if(name !== "looking" && name !== "find" && name !== "trio"){ stopBgAudio(); }
+    if(name !== "looking" && name !== "find" && name !== "trio" && name !== "valley"){ stopBgAudio(); }
     if(name !== "looking"){ leave3d(); }
     if(name !== "find" && act.mode){ exitActivity(); }
   }
@@ -1693,7 +1697,7 @@
     setFeedback("", "");
     resetReveal();
     if(STOPS[i + 1] && STOPS[i + 1].smooth && look3d.view){ look3d.view.soften().catch(function(){}); }   // have it ready
-    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth || s.story || s.dress || s.trio ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
+    $("findProgress").textContent = (currentPainting.freeTap || s.paint || s.light || s.stickers || s.play || s.night || s.beads || s.circle || s.face || s.collage || s.frames || s.fill || s.deer || s.bloom || s.squiggle || s.through || s.nest || s.count || s.spot || s.smooth || s.story || s.dress || s.trio || s.valley ? "Look " : "Find ") + (i+1) + " of " + STOPS.length;
     if(s.paint){ enterPaint(s); return; }
     if(s.stickers){ enterStickers(s); return; }
     if(s.light){ enterLight(s); return; }
@@ -1716,6 +1720,7 @@
     if(s.story){ enterStory(s); return; }
     if(s.dress){ enterDress(s); return; }
     if(s.trio){ enterTrio(s); return; }
+    if(s.valley){ enterValley(s); return; }
     $("frameFind").classList.add("seeking");
     $("findQ").textContent = currentPainting.freeTap ? s.find : (s.find + " " + (s.tap || "Tap it!"));
     if(currentPainting.explore && i === 0){ setFeedback(window.matchMedia("(pointer:coarse)").matches ? "Pinch or press + to zoom in. Slide to move." : "Scroll or press + to zoom in. Drag to move.", ""); }
@@ -6504,6 +6509,14 @@
   window.addEventListener("resize", function(){ if(screens.trio.classList.contains("active")){ fitTrio(); } });
   document.addEventListener("keydown", function(e){ if(e.key === "Escape" && tr.open >= 0){ trioClose(); } });
 
+  /* ---------- a valley of your own (s.valley): its own screen, in valley.js ---------- */
+  function enterValley(s){
+    exitActivity(); state.findPhase = "valley"; show("valley");
+    var after = function(){ if(state.findIndex + 1 < STOPS.length){ show("find"); beginSeeking(state.findIndex + 1); } else { show("done"); } };
+    if(!window.Valley){ after(); return; }
+    window.Valley.open({ root:$("valley"), his:currentPainting.src, save:s.valley.save, calm:reduceMotion, label:$("findProgress").textContent, finish:after, quit:function(){ if(state.demo){ show("demo"); } else { showGallery(); } } });
+  }
+
   function activityDown(e){ if(act.mode === "paint"){ paintDown(e); } else if(act.mode === "light"){ lightDown(e); } else if(act.mode === "stickers"){ stickerDown(e); } else if(act.mode === "play"){ playDown(e); } else if(act.mode === "night"){ nightDown(e); } else if(act.mode === "beads"){ beadsDown(e); } else if(act.mode === "circle"){ circleDown(e); } else if(act.mode === "face"){ faceDown(e); } else if(act.mode === "collage"){ collageDown(e); } else if(act.mode === "frames"){ framesDown(e); } else if(act.mode === "fill"){ fillDown(e); } else if(act.mode === "deer"){ deerDown(e); } else if(act.mode === "bloom"){ bloomDown(e); } else if(act.mode === "squiggle"){ squiggleDown(e); } else if(act.mode === "through"){ throughDown(e); } else if(act.mode === "nest"){ nestDown(e); } else if(act.mode === "count"){ countDown(e); } }
   function activityMove(e){ if(act.mode === "paint"){ paintMove(e); } else if(act.mode === "light"){ lightMove(e); } else if(act.mode === "stickers"){ stickerMove(e); } else if(act.mode === "play"){ playMove(e); } else if(act.mode === "night"){ nightMove(e); } else if(act.mode === "beads"){ beadsMove(e); } else if(act.mode === "circle"){ circleMove(e); } else if(act.mode === "face"){ faceMove(e); } else if(act.mode === "collage"){ collageMove(e); } else if(act.mode === "frames"){ framesMove(e); } else if(act.mode === "fill"){ fillMove(e); } else if(act.mode === "deer"){ deerMove(e); } else if(act.mode === "bloom"){ bloomMove(e); } else if(act.mode === "squiggle"){ squiggleMove(e); } else if(act.mode === "through"){ throughMove(e); } }
   function activityUp(e){ if(act.mode === "paint"){ paintUp(e); } else if(act.mode === "light"){ lightUp(e); } else if(act.mode === "stickers"){ stickerUp(e); } else if(act.mode === "play"){ playUp(e); } else if(act.mode === "night"){ nightUp(e); } else if(act.mode === "beads"){ beadsUp(e); } else if(act.mode === "circle"){ circleUp(e); } else if(act.mode === "face"){ faceUp(e); } else if(act.mode === "collage"){ collageUp(e); } else if(act.mode === "frames"){ fr.slide = false; } else if(act.mode === "fill"){ fl.slide = false; } else if(act.mode === "deer"){ dr.drag = null; dr.slide = false; redrawActivity(); } else if(act.mode === "bloom"){ bloomUp(e); } else if(act.mode === "squiggle"){ squiggleUp(e); } else if(act.mode === "through"){ throughUp(e); } }
@@ -6819,7 +6832,7 @@
   $("doneBtn").addEventListener("click", function(){ if(state.demo){ show("demo"); } else { showGallery(); } });
 
   /* ---------- hidden demo page for testing: index.html#demo ---------- */
-  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash", story:"Snooty people", dress:"Dress-up", trio:"Three Sargents" };
+  var DEMO_KINDS = { paint:"Paint", light:"Move the sun", stickers:"Stickers", play:"Play the painting", night:"Find the night", beads:"Bead maze", circle:"Circle it", face:"Move the eyebrows", collage:"Wallpaper", frames:"Frames", fill:"Color it", deer:"Move the deer", bloom:"Build a flower", squiggle:"Squiggle along", through:"Choose the view", nest:"Zoom in", count:"Count the colors", spot:"Pick your spot", smooth:"Smooth or splash", story:"Snooty people", dress:"Dress-up", trio:"Three Sargents", valley:"Make a valley" };
   function demoJump(painting, i){
     state.demo = true;
     currentMuseum = MUSEUMS.filter(function(m){ return m.id === painting.museum; })[0] || currentMuseum;
